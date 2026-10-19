@@ -1,0 +1,22 @@
+.stock-in { display: flex; flex-direction: column; gap: 16px; }
+.stock-in ::deep .stock-in-form { display: flex; flex-direction: column; gap: 16px; }
+.head-card { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.f-supplier { flex: 2 1 220px; }
+.f-po { flex: 1 1 140px; }
+.f-small { flex: 1 1 140px; }
+.scan-btn { height: 48px; }
+.scan-bar { max-width: 720px; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.shorts { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; }
+.short { font-size: 14px; color: var(--warn); font-weight: 600; }
+.total-label { font-size: 15px; color: var(--ink2); }
+.total { font-size: 24px; font-weight: 800; }
+.foot-btn { height: 52px; }
+.icon-btn { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--bad); display: flex; align-items: center; justify-content: center; }
+.drafts { display: flex; flex-direction: column; gap: 8px; }
+.draft { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--line); font-size: 15px; }
+.draft-no { width: 90px; font-size: 14px; }
+.draft-who { flex: 1 1 200px; color: var(--ink2); }
+.draft-total { width: 110px; text-align: right; }
+.dim { color: var(--ink2); }
+.strong { font-weight: 700; }

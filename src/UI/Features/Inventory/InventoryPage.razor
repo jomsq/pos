@@ -1,0 +1,131 @@
+@page "/inventory"
+@attribute [Authorize]
+@inherits BackOfficePageBase
+
+<PageTitle>@L["Inventory.Title"]</PageTitle>
+
+@if (!Ready)
+{
+    <StateView Kind="StateKind.Loading" />
+}
+else
+{
+    <div class="page-title">
+        <div class="page-title-text">
+            <h1>@L["Inventory.Heading"]</h1>
+            @if (Stock.Summary is { } summary)
+            {
+                <span class="page-sub">@L["Inventory.Sub", Fmt.Peso(summary.StockValueAtCost), summary.ProductCount]</span>
+            }
+            else if (_summaryStatus is ApiStatus.Offline)
+            {
+                <span class="page-sub">@L["Inventory.SubOffline"]</span>
+            }
+        </div>
+    </div>
+
+    @if (!CanWrite)
+    {
+        <div class="banner banner-info" role="note"><Icon Name="lock" Size="18" /><span>@L["Inventory.ReadOnly"]</span></div>
+    }
+
+    <div class="tabbar" role="tablist" aria-label="@L["Inventory.Tasks"]">
+        @foreach (var tab in Tabs)
+        {
+            <button @key="tab" type="button" role="tab" aria-selected="@(_tab == tab ? "true" : "false")" @onclick="() => Select(tab)">
+                @TabLabel(tab)
+                @if (tab == "exp" && Stock.Summary is { ExpiredLotCount: > 0 } s)
+                {
+                    <span class="count-badge" aria-label="@L["Nav.ExpiredLots", s.ExpiredLotCount]">@s.ExpiredLotCount</span>
+                }
+            </button>
+        }
+    </div>
+
+    @* Stock in and Adjustments keep their unsaved input while another tab is open; the lists reload on each visit. *@
+    @if (_visited.Contains("in"))
+    {
+        <div class="tab-panel" role="tabpanel" aria-label="@TabLabel("in")" hidden="@(_tab != "in")">
+            <StockInTab PoId="Po" ReadOnly="!CanWrite" />
+        </div>
+    }
+    @if (_visited.Contains("adj"))
+    {
+        <div class="tab-panel" role="tabpanel" aria-label="@TabLabel("adj")" hidden="@(_tab != "adj")">
+            <AdjustmentsTab NeedsPin="NeedsPin" />
+        </div>
+    }
+    @switch (_tab)
+    {
+        case "count":
+            <div class="tab-panel" role="tabpanel" aria-label="@TabLabel("count")"><StockCountTab ReadOnly="!CanWrite" /></div>
+            break;
+        case "move":
+            <div class="tab-panel" role="tabpanel" aria-label="@TabLabel("move")"><MovementsTab /></div>
+            break;
+        case "exp":
+            <div class="tab-panel" role="tabpanel" aria-label="@TabLabel("exp")"><ExpiryTab NeedsPin="NeedsPin" CanFlag="CanWrite" /></div>
+            break;
+    }
+}
+
+@code {
+    private static readonly string[] Tabs = ["in", "adj", "count", "move", "exp"];
+    private readonly HashSet<string> _visited = [];
+    private string _tab = "in";
+    private ApiStatus? _summaryStatus;
+
+    [Inject] private InventoryState Stock { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+
+    /// <summary>Stock in against this purchase order.</summary>
+    [SupplyParameterFromQuery(Name = "po")] public Guid? Po { get; set; }
+
+    protected override PermissionKey Permission => PermissionKey.ManageStock;
+
+    protected override string FeatureName => L["Nav.Inventory"];
+
+    private bool NeedsPin => User is { } user && PermissionRules.StockActionNeedsPin(user.Role, Mode);
+
+    /// <summary>Receiving, counts and lot flags need ManageStock = Allowed; Pin roles only view (and adjust with a PIN).</summary>
+    private bool CanWrite => Mode == PermissionMode.Allowed;
+
+    protected override void OnParametersSet()
+    {
+        _tab = Tabs.Contains(Tab) ? Tab! : "in";
+        _visited.Add(_tab);
+    }
+
+    protected override async Task OnReadyAsync()
+    {
+        Stock.Changed += OnStockChanged;
+        var result = await Stock.RefreshAsync(Ct);
+        _summaryStatus = result.Status;
+    }
+
+    private void Select(string tab)
+    {
+        _tab = tab;
+        _visited.Add(tab);
+        var uri = Nav.GetUriWithQueryParameters(new Dictionary<string, object?> { ["tab"] = tab, ["po"] = tab == "in" ? Po : null });
+        Nav.NavigateTo(uri, replace: true);
+    }
+
+    private string TabLabel(string tab) => tab switch
+    {
+        "adj" => L["Inventory.TabAdj"],
+        "count" => L["Inventory.TabCount"],
+        "move" => L["Inventory.TabMove"],
+        "exp" => L["Inventory.TabExp"],
+        _ => L["Inventory.TabIn"],
+    };
+
+    private void OnStockChanged() => _ = InvokeAsync(StateHasChanged);
+
+    protected override ValueTask DisposeCoreAsync()
+    {
+        Stock.Changed -= OnStockChanged;
+        return ValueTask.CompletedTask;
+    }
+}

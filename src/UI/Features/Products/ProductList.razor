@@ -1,0 +1,439 @@
+@page "/products"
+@attribute [Authorize(Roles = "Owner,Manager")]
+@implements IDisposable
+@inject ICatalogClient Catalog
+@inject NavigationManager Nav
+@inject AccessState Access
+@inject IFileSaver Files
+
+<PageTitle>@L["Products.Title"]</PageTitle>
+
+<div class="title-row">
+    <div class="title-text">
+        <h1>@L["Products.Heading"]</h1>
+        @if (_page is not null)
+        {
+            <span class="sub">@L["Products.Sub", _page.TotalCount, _lowCount]</span>
+        }
+    </div>
+    @if (_canLabels)
+    {
+        <button type="button" class="btn" disabled="@_fileBusy" @onclick="() => _importOpen = true">@L["Products.ImportCsv"]</button>
+        <button type="button" class="btn" disabled="@_fileBusy" @onclick="ExportAsync">@L["Products.ExportCsv"]</button>
+    }
+    <a class="btn btn-primary" href="@Routes.ProductNew">@L["Products.Add"]</a>
+</div>
+
+@if (_fileMessage is not null)
+{
+    <div class="banner @(_fileOk ? "banner-ok" : "banner-bad")" role="status">
+        <span class="spacer">@_fileMessage</span>
+        <button type="button" class="btn btn-sm btn-ghost" aria-label="@L["Common.Dismiss"]" @onclick="() => _fileMessage = null"><Icon Name="x" Size="16" /></button>
+    </div>
+}
+
+<div class="filters">
+    <label for="psearch" class="search">
+        <Icon Name="search" />
+        <input id="psearch" type="search" placeholder="@L["Products.SearchPlaceholder"]" aria-label="@L["Products.SearchPlaceholder"]"
+               value="@_search" @oninput="OnSearchInput" @onkeydown="OnSearchKey" />
+    </label>
+    <button type="button" class="low @(_lowOnly ? "on" : null)" aria-pressed="@(_lowOnly ? "true" : "false")" @onclick="ToggleLowAsync">@L["Products.LowOnly"]</button>
+</div>
+
+@if (_categories.Count > 0)
+{
+    <div class="cats" role="group" aria-label="@L["Products.Category"]">
+        <button type="button" class="chip" aria-pressed="@(_categoryId is null ? "true" : "false")" @onclick="() => PickCategoryAsync(null)">@L["Products.All"]</button>
+        @foreach (var category in _categories)
+        {
+            <button @key="category.Id" type="button" class="chip" aria-pressed="@(_categoryId == category.Id ? "true" : "false")" @onclick="() => PickCategoryAsync(category.Id)">@category.Name</button>
+        }
+    </div>
+}
+
+@if (_bulkMessage is not null)
+{
+    <div class="banner @(_bulkOk ? "banner-ok" : "banner-bad")" role="status"><span>@_bulkMessage</span></div>
+}
+
+@if (_selected.Count > 0)
+{
+    <div class="bulk" role="region" aria-label="@L["Products.Selection"]">
+        <span class="bulk-label">@L["Products.Selected", _selected.Count]</span>
+        <span class="spacer"></span>
+        @if (_canLabels)
+        {
+            <a class="bulk-btn light" href="@Routes.LabelsFor(_selected)">@L["Products.PrintLabels"]</a>
+            <button type="button" class="bulk-btn" @onclick="OpenCategoryDialog">@L["Products.ChangeCategory"]</button>
+        }
+        @if (_canStock)
+        {
+            <a class="bulk-btn" href="@Routes.NewPurchaseOrder(null, _selected)">@L["Products.CreatePo"]</a>
+        }
+        <button type="button" class="bulk-clear" @onclick="() => _selected.Clear()">@L["Products.Clear"]</button>
+    </div>
+}
+
+<div class="table panel">
+    @if (_status == ApiStatus.Ok && _page is not null && _page.Items.Count > 0)
+    {
+        <div class="table-inner" role="table" aria-label="@L["Products.Heading"]">
+            <div class="tr head" role="row">
+                <span role="columnheader"><span class="sr-only">@L["Products.Select"]</span></span>
+                <span role="columnheader">@L["Products.ColProduct"]</span>
+                <span role="columnheader">@L["Products.ColCategory"]</span>
+                <span role="columnheader">@L["Products.ColStock"]</span>
+                <span role="columnheader" class="r">@L["Products.ColRetail"]</span>
+                <span role="columnheader">@L["Products.ColTiers"]</span>
+                <span role="columnheader" class="r">@L["Products.ColCost"]</span>
+                <span role="columnheader" class="r">@L["Products.ColMargin"]</span>
+                <span role="columnheader" class="r">@L["Products.ColReorder"]</span>
+            </div>
+            @foreach (var p in _page.Items)
+            {
+                var isSelected = _selected.Contains(p.Id);
+                var isOut = p.StockOnHand <= 0;
+                var isLow = !isOut && p.StockOnHand < p.ReorderLevel;
+                <div @key="p.Id" class="tr @(isSelected ? "sel" : null)" role="row">
+                    <label class="check-cell" role="cell">
+                        <input type="checkbox" checked="@isSelected" aria-label="@L["Products.SelectOne", p.Name]" @onchange="() => Toggle(p.Id)" />
+                    </label>
+                    <a class="product" role="cell" href="@Routes.Product(p.Id)">
+                        <span class="avatar" aria-hidden="true">@Initials(p.Name)</span>
+                        <span class="product-text">
+                            <span class="product-name">@p.Name</span>
+                            <span class="product-sku mono">@p.Sku@(p.Barcode is null ? "" : " · " + p.Barcode)</span>
+                        </span>
+                    </a>
+                    <span role="cell" class="dim">@(p.CategoryName ?? "—")</span>
+                    <span role="cell" class="stock">
+                        <span class="strong">@Fmt.Qty(p.StockOnHand) @Units.Plural(p.BaseUnit, p.StockOnHand)</span>
+                        @if (isOut)
+                        {
+                            <span class="badge badge-out">@L["Products.Out"]</span>
+                        }
+                        else if (isLow)
+                        {
+                            <span class="badge badge-low">@L["Products.Low"]</span>
+                        }
+                    </span>
+                    <span role="cell" class="r strong">@Fmt.Peso(p.RetailPrice)</span>
+                    <span role="cell" class="dim small">@TierSummary(p)</span>
+                    <span role="cell" class="r dim">@Fmt.Peso(p.CostPrice)</span>
+                    <span role="cell" class="r semi">@(p.RetailPrice > 0 ? Fmt.Percent((p.RetailPrice - p.CostPrice) / p.RetailPrice, 0) : "—")</span>
+                    <span role="cell" class="r dim">@Fmt.Qty(p.ReorderLevel) @Units.Plural(p.BaseUnit, p.ReorderLevel)</span>
+                </div>
+            }
+        </div>
+    }
+    else if (_status is null)
+    {
+        <StateView Kind="StateKind.Loading" />
+    }
+    else if (_status is ApiStatus.Offline or ApiStatus.Error or ApiStatus.Forbidden or ApiStatus.Unauthorized or ApiStatus.Invalid)
+    {
+        <StateView Kind="StateView.For(_status.Value)" OnRetry="LoadAsync" />
+    }
+    else if (HasFilters)
+    {
+        <StateView Kind="StateKind.Empty" Title="@L["Products.NoMatch"]" Message="@L["Products.NoMatchBody"]" />
+    }
+    else
+    {
+        <StateView Kind="StateKind.Empty" IconName="box" Title="@L["Products.FirstTitle"]" Message="@(_canLabels ? L["Products.FirstImportBody"] : L["Products.FirstBody"])">
+            <div class="first-actions">
+                <a class="btn btn-primary" href="@Routes.ProductNew">@L["Products.ScanToAdd"]</a>
+                @if (_canLabels)
+                {
+                    <button type="button" class="btn" @onclick="() => _importOpen = true">@L["Products.ImportCsv"]</button>
+                }
+            </div>
+            @if (_canLabels)
+            {
+                <button type="button" class="template-link" disabled="@_fileBusy" @onclick="DownloadTemplateAsync">@L["Products.Template"]</button>
+            }
+        </StateView>
+    }
+</div>
+
+@if (_page is not null && _page.TotalCount > 0)
+{
+    var from = (_page.Page - 1) * _page.PageSize + 1;
+    var to = Math.Min(_page.TotalCount, _page.Page * _page.PageSize);
+    <div class="pager">
+        <span class="sub">@L["Products.Showing", from, to, _page.TotalCount]</span>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-md" disabled="@(_page.Page <= 1)" @onclick="() => GoToAsync(_page.Page - 1)">@L["Products.Prev"]</button>
+        <button type="button" class="btn btn-md" disabled="@(to >= _page.TotalCount)" @onclick="() => GoToAsync(_page.Page + 1)">@L["Products.Next"]</button>
+    </div>
+}
+
+@if (_categoryDialog)
+{
+    <Modal Label="@CategoryTitle" Width="440" OnDismiss="CloseCategoryDialog">
+        <EscapeKey OnEscape="CloseCategoryDialog" />
+        <span class="dialog-title">@CategoryTitle</span>
+        <label class="field">@L["Products.Category"]
+            <select class="input" value="@(_bulkCategoryId?.ToString() ?? "")" @onchange="OnBulkCategoryChanged">
+                <option value="">@L["ProductEdit.NoCategory"]</option>
+                @foreach (var category in _categories)
+                {
+                    <option @key="category.Id" value="@category.Id">@category.Name</option>
+                }
+            </select>
+        </label>
+        @if (_dialogError is not null)
+        {
+            <div class="banner banner-bad" role="alert"><span>@_dialogError</span></div>
+        }
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" @onclick="CloseCategoryDialog">@L["Common.CancelEsc"]</button>
+            <button type="button" class="btn btn-primary" disabled="@_bulkBusy" @onclick="ApplyCategoryAsync">@L["Products.CategoryApply"]</button>
+        </div>
+    </Modal>
+}
+
+@if (_importOpen)
+{
+    <ImportDialog OnImported="OnImportedAsync" OnTemplate="DownloadTemplateAsync" OnClose="() => _importOpen = false" />
+}
+
+@code {
+    private const int PageSize = 25;
+    private readonly CancellationTokenSource _cts = new();
+    private readonly HashSet<Guid> _selected = [];
+    private CancellationTokenSource? _searchCts;
+    private IReadOnlyList<CategoryDto> _categories = [];
+    private PagedResult<ProductListItemDto>? _page;
+    private ApiStatus? _status;
+    private string _search = "";
+    private bool _lowOnly;
+    private Guid? _categoryId;
+    private int _pageNo = 1;
+    private int _lowCount;
+    private bool _canLabels;
+    private bool _canStock;
+    private bool _categoryDialog;
+    private Guid? _bulkCategoryId;
+    private bool _bulkBusy;
+    private string? _dialogError;
+    private string? _bulkMessage;
+    private bool _bulkOk;
+    private bool _importOpen;
+    private bool _fileBusy;
+    private string? _fileMessage;
+    private bool _fileOk;
+
+    private bool HasFilters => !string.IsNullOrWhiteSpace(_search) || _lowOnly || _categoryId is not null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var categories = Catalog.GetCategoriesAsync(_cts.Token);
+        var access = Access.EnsureLoadedAsync(_cts.Token);
+        await LoadAsync();
+        var result = await categories;
+        _categories = result.IsOk ? result.Value!.OrderBy(c => c.Name).ToList() : [];
+        await access;
+        _canLabels = Access.ModeFor(PermissionKey.EditProducts) != PermissionMode.Denied;
+        _canStock = Access.ModeFor(PermissionKey.ManageStock) == PermissionMode.Allowed;
+    }
+
+    private string CategoryTitle => _selected.Count == 1 ? L["Products.CategoryTitleOne"] : L["Products.CategoryTitle", _selected.Count];
+
+    private void OpenCategoryDialog()
+    {
+        _bulkCategoryId = _categoryId;
+        _dialogError = null;
+        _bulkMessage = null;
+        _categoryDialog = true;
+    }
+
+    private void CloseCategoryDialog()
+    {
+        _categoryDialog = false;
+        _dialogError = null;
+    }
+
+    private void OnBulkCategoryChanged(ChangeEventArgs e) =>
+        _bulkCategoryId = Guid.TryParse(e.Value?.ToString(), out var id) ? id : null;
+
+    /// <summary>POST /api/products/bulk/category for the selection, then reload the list.</summary>
+    private async Task ApplyCategoryAsync()
+    {
+        _bulkBusy = true;
+        _dialogError = null;
+        var result = await Catalog.BulkCategoryAsync(new BulkCategoryRequest(_selected.ToList(), _bulkCategoryId), _cts.Token);
+        _bulkBusy = false;
+        if (result.IsOk)
+        {
+            var name = _categories.FirstOrDefault(c => c.Id == _bulkCategoryId)?.Name;
+            var updated = result.Value!.Updated;
+            _bulkMessage = (name, updated) switch
+            {
+                (null, 1) => L["Products.CategoryClearedOne"],
+                (null, _) => L["Products.CategoryCleared", updated],
+                (_, 1) => L["Products.CategoryMovedOne", name],
+                _ => L["Products.CategoryMoved", updated, name],
+            };
+            _bulkOk = true;
+            _categoryDialog = false;
+            _selected.Clear();
+            await LoadAsync();
+            return;
+        }
+
+        _dialogError = result.Status switch
+        {
+            ApiStatus.Cancelled => null,
+            ApiStatus.Offline => L["State.OfflineBody"],
+            ApiStatus.Forbidden => L["ProductEdit.Forbidden"],
+            _ => result.Problem.Message ?? L["State.ErrorBody"].Value,
+        };
+    }
+
+    private async Task LoadAsync()
+    {
+        _status = null;
+        var query = new ProductQuery(_search, _categoryId, _lowOnly, _pageNo, PageSize);
+        var listTask = Catalog.GetProductsAsync(query, _cts.Token);
+        var lowTask = Catalog.GetProductsAsync(new ProductQuery(LowStockOnly: true, Page: 1, PageSize: 1), _cts.Token);
+        var result = await listTask;
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        _status = result.Status == ApiStatus.NoContent ? ApiStatus.Ok : result.Status;
+        _page = result.IsOk ? result.Value : result.Status == ApiStatus.NoContent ? new PagedResult<ProductListItemDto>([], 0, 1, PageSize) : null;
+        var low = await lowTask;
+        _lowCount = low.IsOk ? low.Value!.TotalCount : 0;
+    }
+
+    private async Task OnSearchInput(ChangeEventArgs e)
+    {
+        _search = e.Value?.ToString() ?? "";
+        if (_searchCts is not null)
+        {
+            await _searchCts.CancelAsync();
+            _searchCts.Dispose();
+        }
+
+        _searchCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+        try
+        {
+            await Task.Delay(300, _searchCts.Token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        _pageNo = 1;
+        await LoadAsync();
+    }
+
+    private async Task OnSearchKey(KeyboardEventArgs e)
+    {
+        // A scanner types the barcode and presses Enter: search right away.
+        if (e.Key == "Enter")
+        {
+            _searchCts?.Cancel();
+            _pageNo = 1;
+            await LoadAsync();
+        }
+    }
+
+    private async Task ToggleLowAsync()
+    {
+        _lowOnly = !_lowOnly;
+        _pageNo = 1;
+        await LoadAsync();
+    }
+
+    private async Task PickCategoryAsync(Guid? id)
+    {
+        _categoryId = id;
+        _pageNo = 1;
+        await LoadAsync();
+    }
+
+    private async Task GoToAsync(int page)
+    {
+        _pageNo = Math.Max(1, page);
+        await LoadAsync();
+    }
+
+    private void Toggle(Guid id)
+    {
+        if (!_selected.Remove(id))
+        {
+            _selected.Add(id);
+        }
+    }
+
+    private Task ExportAsync() => SaveAsync(Catalog.ExportProductsAsync(_cts.Token));
+
+    private Task DownloadTemplateAsync() => SaveAsync(Catalog.DownloadImportTemplateAsync(_cts.Token));
+
+    /// <summary>CSV downloads go through the platform file saver (browser download, or the desktop Downloads folder).</summary>
+    private async Task SaveAsync(Task<ApiResult<FileDownload>> download)
+    {
+        _fileBusy = true;
+        _fileMessage = null;
+        var result = await download;
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (!result.IsOk)
+        {
+            _fileBusy = false;
+            _fileOk = false;
+            _fileMessage = result.IsOffline ? L["State.OfflineBody"] : result.Problem.Message ?? L["State.ErrorBody"];
+            return;
+        }
+
+        var file = result.Value!;
+        var saved = await Files.SaveAsync(file.FileName, file.ContentType, file.Bytes, _cts.Token);
+        _fileBusy = false;
+        _fileOk = saved.Succeeded;
+        _fileMessage = saved.Succeeded
+            ? saved.Location is null ? L["Files.Saved", file.FileName] : L["Files.SavedTo", file.FileName, saved.Location]
+            : L["Files.SaveFailed", file.FileName];
+    }
+
+    private async Task OnImportedAsync(ImportResultDto result)
+    {
+        _importOpen = false;
+        _fileOk = true;
+        _fileMessage = L["Import.Done", result.Created, result.Updated, result.Unchanged]
+            + (result.CreatedCategories.Count > 0 ? " " + L["Import.DoneCategories", string.Join(", ", result.CreatedCategories)] : "");
+        var categories = await Catalog.GetCategoriesAsync(_cts.Token);
+        if (categories.IsOk)
+        {
+            _categories = categories.Value!.OrderBy(c => c.Name).ToList();
+        }
+
+        _pageNo = 1;
+        await LoadAsync();
+    }
+
+    private string TierSummary(ProductListItemDto p) => p.TierCount switch
+    {
+        0 => "—",
+        1 => L["Products.OneTier", Fmt.Peso(p.LowestTierPrice ?? 0)],
+        _ => L["Products.Tiers", p.TierCount, Fmt.Peso(p.LowestTierPrice ?? 0)],
+    };
+
+    private static string Initials(string name) =>
+        new string(name.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])).ToArray());
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+        _searchCts?.Dispose();
+    }
+}

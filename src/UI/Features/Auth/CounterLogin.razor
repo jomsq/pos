@@ -1,0 +1,101 @@
+@page "/counter/login"
+@layout CounterLayout
+@implements IAsyncDisposable
+@inject ITerminalClient TerminalApi
+@inject ITerminalStore TerminalStore
+@inject IAuthClient Auth
+@inject AuthSession Session
+@inject CounterSession Counter
+@inject IHardwareStatus Hardware
+@inject INetworkStatus Network
+@inject IHotkeyService Hotkeys
+@inject NavigationManager Nav
+
+<PageTitle>@L["CounterLogin.Title"]</PageTitle>
+
+<div class="counter-screen login">
+    <div class="split">
+        <section class="side" aria-label="@L["CounterLogin.SideLabel"]">
+            <div class="side-brand">
+                <div class="side-mark" aria-hidden="true">MG</div>
+                <div class="side-brand-text">
+                    <span class="side-name">@L["App.StoreShort"]</span>
+                    <span class="side-sub">@CounterLine</span>
+                </div>
+            </div>
+            <div class="clock">
+                <span class="clock-time">@_now.ToString("h:mm", System.Globalization.CultureInfo.InvariantCulture)</span>
+                <span class="clock-date">@_now.ToString("tt", System.Globalization.CultureInfo.InvariantCulture) · @Fmt.DateLong(_now)</span>
+            </div>
+            <div class="spacer"></div>
+            <div class="hw">
+                <span class="hw-title">@L["CounterLogin.HardwareCheck"]</span>
+                @foreach (var item in _hardware)
+                {
+                    <div @key="item.Kind" class="hw-row">
+                        <span class="hw-dot @(item.IsOk ? "ok" : "bad")" aria-hidden="true"></span>
+                        <span class="hw-label">@HardwareText.Label(L, item.Kind)</span>
+                        <span class="hw-state">@HardwareText.State(L, item)</span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="main">
+            @if (_state == LoadState.Loading)
+            {
+                <StateView Kind="StateKind.Loading" Class="grow" />
+            }
+            else if (_state == LoadState.NotRegistered)
+            {
+                <StateView Kind="StateKind.Empty" IconName="lock" Title="@L["CounterLogin.NotRegisteredTitle"]" Message="@L["CounterLogin.NotRegisteredBody"]" Class="grow">
+                    <a class="btn btn-primary" href="@Routes.CounterRegister">@L["CounterLogin.Register"]</a>
+                </StateView>
+            }
+            else if (_state is LoadState.Offline or LoadState.Error)
+            {
+                <StateView Kind="@(_state == LoadState.Offline ? StateKind.Offline : StateKind.Error)" OnRetry="LoadAsync" Class="grow" />
+            }
+            else
+            {
+                <div class="who">
+                    <span class="who-title">@L["CounterLogin.Who"]</span>
+                    @if (_users.Count == 0)
+                    {
+                        <span class="note">@L["CounterLogin.NoUsers"]</span>
+                    }
+                    <div class="tiles">
+                        @foreach (var user in _users)
+                        {
+                            <button @key="user.Id" type="button" class="tile" aria-pressed="@(_selected?.Id == user.Id ? "true" : "false")" @onclick="() => Select(user)">
+                                <span class="tile-avatar" aria-hidden="true">@user.Initials</span>
+                                <span class="tile-text">
+                                    <span class="tile-name">@user.DisplayName</span>
+                                    <span class="tile-role">@(user.Role == UserRole.Owner ? L["CounterLogin.OwnerRole"] : L["Role." + user.Role])</span>
+                                </span>
+                            </button>
+                        }
+                    </div>
+                    <span class="note">@L["CounterLogin.BackOfficeNote"] <a href="@Routes.Login">@L["CounterLogin.BackOfficeLink"]</a></span>
+                </div>
+
+                <div class="pin-panel">
+                    <div class="signing">
+                        <span class="signing-label">@L["CounterLogin.SigningInAs"]</span>
+                        <span class="signing-name">@(_selected?.DisplayName ?? L["CounterLogin.PickYourName"])</span>
+                    </div>
+                    <PinDots Count="_pin.Length" DotSize="18" Class="login-dots" />
+                    <PinPad Value="@_pin" ValueChanged="OnPinChanged" KeyHeight="60" Disabled="@(_selected is null || _busy)" />
+                    @if (_error is not null)
+                    {
+                        <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+                    }
+                    <button type="button" class="sign-in" disabled="@(!CanSubmit)" @onclick="SubmitAsync">
+                        @(_busy ? L["Login.SigningIn"] : L["Login.SignIn"]) <span class="kbd-inline">@L["Key.Enter"]</span>
+                    </button>
+                    <span class="forgot">@L["CounterLogin.ForgotPin"]</span>
+                </div>
+            }
+        </section>
+    </div>
+</div>

@@ -1,0 +1,23 @@
+@page "/"
+@layout BlankLayout
+@inject AuthSession Session
+@inject ITerminalStore Terminals
+@inject NavigationManager Nav
+
+<StateView Kind="StateKind.Loading" Class="full" />
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var user = await Session.GetUserAsync();
+        if (user is null)
+        {
+            var terminal = await Terminals.GetAsync();
+            Nav.NavigateTo(terminal is null ? Routes.Login : Routes.CounterLogin, replace: true);
+        }
+        else
+        {
+            Nav.NavigateTo(user.IsCounterSession ? Routes.Checkout : Routes.Products, replace: true);
+        }
+    }
+}

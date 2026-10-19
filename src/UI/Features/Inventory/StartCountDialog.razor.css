@@ -1,0 +1,7 @@
+.sc-body ::deep .dialog-form { display: flex; flex-direction: column; gap: 14px; }
+.picked { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick-chip {
+    height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 4px 0 12px; border-radius: 999px;
+    background: var(--sunk); font-size: 14px; font-weight: 600; color: var(--ink);
+}
+.pick-chip button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: transparent; color: var(--ink2); display: flex; align-items: center; justify-content: center; }

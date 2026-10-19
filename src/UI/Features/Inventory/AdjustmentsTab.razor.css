@@ -1,0 +1,24 @@
+.new-adj { display: flex; flex-direction: column; gap: 12px; }
+.reasons { display: flex; flex-wrap: wrap; gap: 6px; }
+.reason {
+    height: 48px; padding: 0 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel);
+    color: var(--ink); font-size: 15px; font-weight: 700;
+}
+.reason[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.f-product { flex: 2 1 240px; }
+.f-qty { flex: 1 1 130px; }
+.f-note { flex: 2 1 240px; }
+.save { height: 48px; padding: 0 18px; font-weight: 800; }
+.chosen {
+    height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 12px; border-radius: 10px;
+    border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font-size: 16px; font-weight: 400;
+}
+.chosen-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chosen-clear { width: 36px; height: 36px; border-radius: 8px; border: 0; background: var(--key); color: var(--ink2); display: flex; align-items: center; justify-content: center; }
+.qty-box { position: relative; display: flex; align-items: center; }
+.qty { font-weight: 700; padding-right: 80px; }
+.qty-unit { position: absolute; right: 12px; font-size: 15px; font-weight: 600; color: var(--ink3); pointer-events: none; }
+.live { font-size: 13px; color: var(--ink3); }
+.history { display: flex; flex-direction: column; gap: 10px; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

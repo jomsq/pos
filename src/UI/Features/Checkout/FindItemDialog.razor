@@ -1,0 +1,235 @@
+@implements IAsyncDisposable
+@inject ICatalogClient Catalog
+@inject IHotkeyService Hotkeys
+
+<Modal Label="@L["Find.Title"]" Width="620" OnDismiss="OnClose" FocusOnOpen="false">
+    <div class="head">
+        <span class="dialog-title">@L["Find.Title"]</span>
+        <span class="kbd">F3</span>
+    </div>
+    <label class="search" for="find-input">
+        <Icon Name="search" />
+        <input id="find-input" @ref="_input" class="search-input" type="search" autocomplete="off"
+               placeholder="@L["Find.Placeholder"]" aria-label="@L["Find.Title"]"
+               value="@_query" @oninput="OnInput" @onkeydown="OnKeyDown" />
+    </label>
+
+    <div class="results" role="listbox" aria-label="@L["Find.Results"]">
+        @if (_loading)
+        {
+            <StateView Kind="StateKind.Loading" />
+        }
+        else if (_status is { } failure)
+        {
+            <StateView Kind="StateView.For(failure)" OnRetry="SearchAsync" />
+        }
+        else if (_query.Trim().Length < 2)
+        {
+            <span class="hint">@L["Find.TypeMore"]</span>
+        }
+        else if (_results.Count == 0)
+        {
+            <div class="none">
+                <span class="none-title">@L["Find.NoResults", _query.Trim()]</span>
+                @if (_suggestion is { } suggestion)
+                {
+                    <span class="none-body" data-testid="suggestion">@L["Find.DidYouMeanBefore"] <b>@suggestion.Name</b>@L["Find.DidYouMeanAfter"]</span>
+                }
+                else
+                {
+                    <span class="none-body">@L["Find.NoResultsBody"]</span>
+                }
+            </div>
+        }
+        else
+        {
+            @foreach (var (product, index) in _results.Select((p, i) => (p, i)))
+            {
+                <button @key="product.Id" type="button" role="option" aria-selected="@(index == _highlight ? "true" : "false")"
+                        class="result" @onclick="() => PickAsync(product)">
+                    <span class="result-main">
+                        <span class="result-name">@product.Name</span>
+                        <span class="result-meta mono">@product.Sku@(product.Barcode is null ? "" : " · " + product.Barcode)</span>
+                    </span>
+                    <span class="result-stock @(product.StockOnHand <= 0 ? "out" : null)">@L["Find.InStock", Fmt.Qty(product.StockOnHand), Units.Plural(product.BaseUnit, product.StockOnHand)]</span>
+                    <span class="result-price">@Fmt.Peso(product.RetailPrice)</span>
+                </button>
+            }
+        }
+    </div>
+
+    <div class="dialog-actions">
+        @if (ShowSuggestion)
+        {
+            <button type="button" class="btn use-suggestion" @onclick="UseSuggestionAsync">@L["Find.UseSuggestion"]</button>
+        }
+        else
+        {
+            <button type="button" class="btn btn-outline" @onclick="OnClose">@L["Common.CloseEsc"]</button>
+        }
+        @if (CanAddProduct)
+        {
+            <button type="button" class="btn btn-dark" @onclick="AddNewAsync">@L["Find.AddNew"]</button>
+        }
+    </div>
+</Modal>
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private CancellationTokenSource? _searchCts;
+    private ElementReference _input;
+    private IReadOnlyList<CounterProductDto> _results = [];
+    private string _query = "";
+    private bool _loading;
+    private ApiStatus? _status;
+    private int _highlight;
+    private bool _focused;
+    private CounterProductDto? _suggestion;
+    private IAsyncDisposable? _hotkeys;
+
+    [Parameter] public string InitialQuery { get; set; } = "";
+
+    [Parameter] public bool CanAddProduct { get; set; }
+
+    [Parameter] public EventCallback<CounterProductDto> OnPick { get; set; }
+
+    [Parameter] public EventCallback<string> OnAddNew { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _query = InitialQuery;
+        if (_query.Trim().Length >= 2)
+        {
+            await SearchAsync();
+        }
+    }
+
+    private bool ShowSuggestion => !_loading && _status is null && _results.Count == 0 && _suggestion is not null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // F10 adds the typed name as a new product while the dialog is open (the page's own F10 waits).
+            _hotkeys = await Hotkeys.RegisterAsync(["F10"], _ => InvokeAsync(AddNewAsync));
+        }
+
+        if (!_focused)
+        {
+            _focused = true;
+            await _input.FocusAsync();
+        }
+    }
+
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        _query = e.Value?.ToString() ?? "";
+        _highlight = 0;
+        if (_searchCts is not null)
+        {
+            await _searchCts.CancelAsync();
+            _searchCts.Dispose();
+        }
+
+        _searchCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+        var token = _searchCts.Token;
+        try
+        {
+            await Task.Delay(250, token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        await SearchAsync(token);
+    }
+
+    private Task SearchAsync() => SearchAsync(_cts.Token);
+
+    private async Task SearchAsync(CancellationToken token)
+    {
+        var q = _query.Trim();
+        _status = null;
+        _suggestion = null;
+        if (q.Length < 2)
+        {
+            _results = [];
+            return;
+        }
+
+        _loading = true;
+        StateHasChanged();
+        var result = await Catalog.LookupAsync(q, token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (result.IsOk)
+        {
+            _results = result.Value!;
+            if (_results.Count == 0 && q.Length >= 3)
+            {
+                // "Did you mean": the closest active product by name, if any.
+                var suggest = await Catalog.SuggestAsync(q, token);
+                if (suggest.Status == ApiStatus.Cancelled)
+                {
+                    return;
+                }
+
+                _suggestion = suggest.IsOk ? suggest.Value!.FirstOrDefault() : null;
+            }
+        }
+        else
+        {
+            _results = [];
+            _status = result.Status;
+        }
+
+        _loading = false;
+    }
+
+    private Task UseSuggestionAsync() => _suggestion is { } product ? PickAsync(product) : Task.CompletedTask;
+
+    private Task AddNewAsync() => CanAddProduct ? OnAddNew.InvokeAsync(_query.Trim()) : Task.CompletedTask;
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                _highlight = Math.Min(_highlight + 1, Math.Max(0, _results.Count - 1));
+                break;
+            case "ArrowUp":
+                _highlight = Math.Max(_highlight - 1, 0);
+                break;
+            case "Enter":
+                if (_results.Count > 0)
+                {
+                    await PickAsync(_results[Math.Clamp(_highlight, 0, _results.Count - 1)]);
+                }
+                else if (ShowSuggestion)
+                {
+                    await UseSuggestionAsync();
+                }
+
+                break;
+        }
+    }
+
+    private Task PickAsync(CounterProductDto product) => OnPick.InvokeAsync(product);
+
+    public async ValueTask DisposeAsync()
+    {
+        await _cts.CancelAsync();
+        _cts.Dispose();
+        _searchCts?.Dispose();
+        if (_hotkeys is not null)
+        {
+            await _hotkeys.DisposeAsync();
+        }
+    }
+}

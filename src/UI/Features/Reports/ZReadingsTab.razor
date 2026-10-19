@@ -1,0 +1,283 @@
+@implements IDisposable
+@inject IShiftClient Shifts
+@inject AccessState Access
+@inject ReceiptLayout Layout
+@inject DocumentLayout Documents
+@inject IDocumentPrinter DocumentPrinter
+
+<div class="page-title">
+    <div class="page-title-text">
+        <h1>@L["ZTab.Heading"]</h1>
+        <span class="page-sub">@L["ZTab.Sub"]</span>
+    </div>
+    @if (Terminals.Count > 0)
+    {
+        <label class="sr-only" for="z-counter">@L["Reports.Counter"]</label>
+        <select id="z-counter" class="input counter" value="@(_terminalId?.ToString() ?? "")" @onchange="OnCounterChangedAsync">
+            <option value="">@L["Reports.AllCounters"]</option>
+            @foreach (var t in Terminals)
+            {
+                <option @key="t.Id" value="@t.Id">@t.Name</option>
+            }
+        </select>
+    }
+    @if (CanRun)
+    {
+        <button type="button" class="btn btn-dark" disabled="@(_terminalId is null)" title="@(_terminalId is null ? L["ZTab.PickCounter"].Value : null)"
+                @onclick="() => _running = true">@L["ZTab.Run"]</button>
+    }
+</div>
+
+@if (CanRun && _terminalId is null && Terminals.Count > 0)
+{
+    <span class="muted small">@L["ZTab.PickCounter"]</span>
+}
+@if (_message is not null)
+{
+    <div class="banner @(_messageOk ? "banner-ok" : "banner-bad")" role="status">
+        <span class="spacer">@_message</span>
+        <button type="button" class="btn btn-sm btn-ghost" aria-label="@L["Common.Dismiss"]" @onclick="() => _message = null"><Icon Name="x" Size="16" /></button>
+    </div>
+}
+
+<div class="dgrid" style="--cols: 90px minmax(120px,1fr) 90px minmax(140px,1fr) 100px 130px 150px minmax(120px,1fr); --min: 980px">
+    @if (_status is { } failure)
+    {
+        <StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" />
+    }
+    else if (_page is null)
+    {
+        <StateView Kind="StateKind.Loading" />
+    }
+    else if (_page.Items.Count == 0)
+    {
+        <StateView Kind="StateKind.Empty" IconName="printer" Title="@L["ZTab.NoneTitle"]" Message="@L["ZTab.NoneBody"]" />
+    }
+    else
+    {
+        <div class="dgrid-inner" role="table" aria-label="@L["ZTab.Heading"]">
+            <div class="dgrid-row dgrid-head" role="row">
+                <span role="columnheader">@L["ZTab.ColNo"]</span>
+                <span role="columnheader">@L["ZTab.ColDate"]</span>
+                <span role="columnheader">@L["ZTab.ColCounter"]</span>
+                <span role="columnheader">@L["ZTab.ColRun"]</span>
+                <span role="columnheader" class="r">@L["ZTab.ColTx"]</span>
+                <span role="columnheader" class="r">@L["ZTab.ColNet"]</span>
+                <span role="columnheader" class="r">@L["ZTab.ColAccumulated"]</span>
+                <span role="columnheader">@L["ZTab.ColBy"]</span>
+            </div>
+            @foreach (var z in _page.Items)
+            {
+                <div @key="z.Id" class="dgrid-row" role="row">
+                    <span role="cell"><button type="button" class="z-link mono" @onclick="() => OpenAsync(z.Id)">@z.ZCounter.ToString("D4")</button></span>
+                    <span role="cell" class="strong">@StockText.Day(z.BusinessDate)</span>
+                    <span role="cell" class="dim">@z.TerminalCode</span>
+                    <span role="cell" class="dim">@StockText.When(z.ReportAt)</span>
+                    <span role="cell" class="r">@z.TransactionCount</span>
+                    <span role="cell" class="r strong">@Fmt.Peso(z.NetAmount)</span>
+                    <span role="cell" class="r dim">@Fmt.Peso(z.PresentAccumulatedSales)</span>
+                    <span role="cell" class="dim">@z.CreatedByName</span>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@if (_page is { TotalCount: > 0 } paged && paged.TotalCount > paged.PageSize)
+{
+    var from = (paged.Page - 1) * paged.PageSize + 1;
+    var to = Math.Min(paged.TotalCount, paged.Page * paged.PageSize);
+    <div class="pager">
+        <span class="page-sub">@L["Inventory.Showing", from, to, paged.TotalCount]</span>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-md" disabled="@(paged.Page <= 1)" @onclick="() => GoToAsync(paged.Page - 1)">@L["Products.Prev"]</button>
+        <button type="button" class="btn btn-md" disabled="@(to >= paged.TotalCount)" @onclick="() => GoToAsync(paged.Page + 1)">@L["Products.Next"]</button>
+    </div>
+}
+
+@if (_open)
+{
+    <Modal Label="@L["ZTab.ViewTitle"]" Width="520" OnDismiss="Close">
+        <EscapeKey OnEscape="Close" />
+        <span class="dialog-title">@(_reading is null ? L["ZTab.ViewTitle"] : L["ZTab.ViewHeading", _reading.ZCounter.ToString("D4"), _reading.TerminalCode])</span>
+        @if (_readingStatus is { } readingFailure)
+        {
+            <StateView Kind="StateView.For(readingFailure)" OnRetry="ReloadAsync" />
+        }
+        else if (_reading is null)
+        {
+            <StateView Kind="StateKind.Loading" />
+        }
+        else
+        {
+            <div class="paper-wrap">
+                <ReceiptPreview Document="Layout.BuildZReading(_reading, PaperWidth.Mm80)" AriaLabel="@L["ZTab.ViewTitle"]" />
+            </div>
+        }
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" @onclick="Close">@L["Common.CloseEsc"]</button>
+            <button type="button" class="btn btn-dark" disabled="@(_busy || _reading is null)" @onclick="ReprintAsync">
+                <Icon Name="printer" Size="18" />@L["ZTab.Reprint"]
+            </button>
+        </div>
+    </Modal>
+}
+
+@if (_running && _terminalId is { } runFor)
+{
+    <ZRunDialog TerminalId="runFor" Mode="EndOfDayMode" Width="PaperWidth.Mm80" OnRan="OnRanAsync" OnClose="() => _running = false" />
+}
+
+@code {
+    private const int PageSize = 20;
+    private readonly CancellationTokenSource _cts = new();
+    private PagedResult<ZReadingListItemDto>? _page;
+    private ApiStatus? _status;
+    private Guid? _terminalId;
+    private int _pageNo = 1;
+    private bool _open;
+    private Guid? _openId;
+    private ZReadingDto? _reading;
+    private ApiStatus? _readingStatus;
+    private bool _busy;
+    private bool _running;
+    private string? _message;
+    private bool _messageOk;
+
+    [Parameter] public IReadOnlyList<TerminalDto> Terminals { get; set; } = [];
+
+    private PermissionMode EndOfDayMode => Access.ModeFor(PermissionKey.EndOfDay);
+
+    private bool CanRun => EndOfDayMode != PermissionMode.Denied;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Access.EnsureLoadedAsync(_cts.Token);
+        await LoadAsync();
+    }
+
+    private async Task OnCounterChangedAsync(ChangeEventArgs e)
+    {
+        _terminalId = Guid.TryParse(e.Value?.ToString(), out var id) ? id : null;
+        _pageNo = 1;
+        await LoadAsync();
+    }
+
+    private async Task GoToAsync(int page)
+    {
+        _pageNo = Math.Max(1, page);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _status = null;
+        _page = null;
+        var result = await Shifts.GetZReadingsAsync(_terminalId, _pageNo, PageSize, _cts.Token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (result.IsOk)
+        {
+            _page = result.Value!;
+        }
+        else if (result.Status == ApiStatus.NoContent)
+        {
+            _page = new PagedResult<ZReadingListItemDto>([], 0, 1, PageSize);
+        }
+        else
+        {
+            _status = result.Status;
+        }
+    }
+
+    private async Task OpenAsync(Guid id)
+    {
+        _open = true;
+        _openId = id;
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        if (_openId is not { } id)
+        {
+            return;
+        }
+
+        _reading = null;
+        _readingStatus = null;
+        var result = await Shifts.GetZReadingAsync(id, _cts.Token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (result.IsOk)
+        {
+            _reading = result.Value!;
+        }
+        else
+        {
+            _readingStatus = result.Status;
+        }
+    }
+
+    private async Task ReprintAsync()
+    {
+        if (_reading is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        var result = await Shifts.ReprintZReadingAsync(_reading.Id, _cts.Token);
+        _busy = false;
+        if (result.IsOk)
+        {
+            _reading = result.Value!;
+            await PrintAsync(_reading);
+        }
+        else if (result.Status != ApiStatus.Cancelled)
+        {
+            _messageOk = false;
+            _message = result.IsOffline ? L["State.OfflineBody"] : result.Problem.Message ?? L["State.ErrorBody"];
+        }
+    }
+
+    /// <summary>Ran from the back office: show the stored reading, print it with the system dialog and refresh the list.</summary>
+    private async Task OnRanAsync(ZReadingDto reading)
+    {
+        _running = false;
+        _open = true;
+        _openId = reading.Id;
+        _reading = reading;
+        _readingStatus = null;
+        await PrintAsync(reading);
+        await LoadAsync();
+    }
+
+    private async Task PrintAsync(ZReadingDto reading)
+    {
+        var title = L["ZTab.ViewHeading", reading.ZCounter.ToString("D4"), reading.TerminalCode];
+        var html = Documents.BuildReceiptPage(Layout.BuildZReading(reading, PaperWidth.Mm80), title);
+        var printed = await DocumentPrinter.PrintHtmlAsync(html, PrintPageSize.A4, _cts.Token);
+        _messageOk = printed.Succeeded;
+        _message = printed.Succeeded ? L["ZTab.Printed", reading.ZCounter.ToString("D4"), reading.TerminalCode] : L["Print.Failed"];
+    }
+
+    private void Close()
+    {
+        _open = false;
+        _openId = null;
+        _reading = null;
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

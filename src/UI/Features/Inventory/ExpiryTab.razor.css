@@ -1,0 +1,10 @@
+.buckets { display: flex; flex-wrap: wrap; gap: 12px; }
+.bucket { flex: 1 1 180px; padding: 16px 18px; border-radius: 14px; display: flex; flex-direction: column; gap: 4px; }
+.bucket-expired { background: var(--bad); color: #FFFFFF; }
+.bucket-within7days { background: var(--badSoft); color: var(--bad); }
+.bucket-within30days { background: var(--warnSoft); color: var(--warn); }
+.bucket-label { font-size: 14px; font-weight: 700; }
+.bucket-n { font-size: 34px; line-height: 1; font-weight: 800; }
+.bucket-sub { font-size: 13px; font-weight: 600; opacity: .85; }
+.action { color: var(--ink); }
+.strong { font-weight: 700; }

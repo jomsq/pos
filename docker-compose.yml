@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: appdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d appdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=appdb;Username=postgres;Password=${POSTGRES_PASSWORD}"
+      Jwt__Key: ${JWT_KEY:?Set JWT_KEY in .env (at least 32 characters)}
+      Mailtrap__ApiToken: ${MAILTRAP_API_TOKEN}
+      Mailtrap__FromEmail: ${MAILTRAP_FROM_EMAIL}
+      Mailtrap__FromName: ${MAILTRAP_FROM_NAME}
+      Mailtrap__UseSandbox: ${MAILTRAP_USE_SANDBOX:-true}
+      Mailtrap__InboxId: ${MAILTRAP_INBOX_ID:-}
+      Cors__AllowedOrigins__0: http://localhost:3000   # web in Docker
+      Cors__AllowedOrigins__1: http://localhost:5100   # web via dotnet watch
+    ports:
+      - "${API_PORT:-5000}:8080"   # also used by the desktop app in development
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    restart: unless-stopped
+    environment:
+      API_URL: ${API_URL:-http://localhost:5000}
+    ports:
+      - "3000:8080"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

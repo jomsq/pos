@@ -1,0 +1,7 @@
+.access-notice { align-items: center; }
+.notice-text { flex: 1; }
+.access-notice .btn { color: inherit; border-color: currentColor; }
+.floating {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 60; width: min(640px, calc(100vw - 32px));
+    box-shadow: var(--shadow-dialog);
+}

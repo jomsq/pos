@@ -1,0 +1,293 @@
+@implements IDisposable
+@inject ISalesClient Sales
+@inject ISettingsClient SettingsApi
+@inject ReceiptLayout Layout
+@inject DocumentLayout Documents
+@inject IDocumentPrinter DocumentPrinter
+
+<div class="page-title">
+    <div class="page-title-text">
+        <h1>@L["SalesTab.Heading"]</h1>
+        <span class="page-sub">@L["SalesTab.Sub"]</span>
+    </div>
+</div>
+
+<form class="filters card" @onsubmit="SearchAsync" @onsubmit:preventDefault="true">
+    <label class="field">@L["Reports.From"]
+        <input class="input" type="date" @bind="_from" />
+    </label>
+    <label class="field">@L["Reports.To"]
+        <input class="input" type="date" @bind="_to" />
+    </label>
+    @if (Terminals.Count > 0)
+    {
+        <label class="field">@L["Reports.Counter"]
+            <select class="input" value="@(_terminalId?.ToString() ?? "")" @onchange="e => _terminalId = ParseId(e.Value)">
+                <option value="">@L["Reports.AllCounters"]</option>
+                @foreach (var t in Terminals)
+                {
+                    <option @key="t.Id" value="@t.Id">@t.Name</option>
+                }
+            </select>
+        </label>
+    }
+    @if (_users.Count > 0)
+    {
+        <label class="field">@L["SalesTab.Cashier"]
+            <select class="input" value="@(_cashierId?.ToString() ?? "")" @onchange="e => _cashierId = ParseId(e.Value)">
+                <option value="">@L["SalesTab.AllCashiers"]</option>
+                @foreach (var u in _users)
+                {
+                    <option @key="u.Id" value="@u.Id">@u.DisplayName</option>
+                }
+            </select>
+        </label>
+    }
+    <label class="field si">@L["SalesTab.SiNo"]
+        <input class="input" type="search" autocomplete="off" placeholder="@L["SalesTab.SiPlaceholder"]" @bind="_siNo" />
+    </label>
+    <button type="submit" class="btn btn-dark">@L["SalesTab.Search"]</button>
+</form>
+@if (_filterError is not null)
+{
+    <span class="field-error" role="alert">@_filterError</span>
+}
+
+<div class="dgrid" style="--cols: 120px minmax(130px,1fr) 80px minmax(110px,1fr) minmax(110px,1fr) 60px 110px 110px minmax(110px,1fr); --min: 1080px">
+    @if (_status is { } failure)
+    {
+        <StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" />
+    }
+    else if (_page is null)
+    {
+        <StateView Kind="StateKind.Loading" />
+    }
+    else if (_page.Items.Count == 0)
+    {
+        <StateView Kind="StateKind.Empty" IconName="search" Title="@L["SalesTab.NoneTitle"]" Message="@L["SalesTab.NoneBody"]" />
+    }
+    else
+    {
+        <div class="dgrid-inner" role="table" aria-label="@L["SalesTab.Heading"]">
+            <div class="dgrid-row dgrid-head" role="row">
+                <span role="columnheader">@L["SalesTab.ColSi"]</span>
+                <span role="columnheader">@L["SalesTab.ColDate"]</span>
+                <span role="columnheader">@L["SalesTab.ColCounter"]</span>
+                <span role="columnheader">@L["SalesTab.ColCashier"]</span>
+                <span role="columnheader">@L["SalesTab.ColCustomer"]</span>
+                <span role="columnheader" class="r">@L["SalesTab.ColLines"]</span>
+                <span role="columnheader" class="r">@L["SalesTab.ColTotal"]</span>
+                <span role="columnheader" class="r">@L["SalesTab.ColRefunded"]</span>
+                <span role="columnheader">@L["SalesTab.ColPaid"]</span>
+            </div>
+            @foreach (var s in _page.Items)
+            {
+                <div @key="s.Id" class="dgrid-row" role="row">
+                    <span role="cell"><button type="button" class="si-link mono" @onclick="() => OpenAsync(s.Id)">@L["Sales.SiTitle", s.SiNo]</button></span>
+                    <span role="cell" class="dim">@StockText.When(s.CreatedAt)</span>
+                    <span role="cell" class="dim">@s.TerminalCode</span>
+                    <span role="cell">@s.CashierName</span>
+                    <span role="cell" class="dim">@(s.CustomerName ?? L["Customer." + s.CustomerType])</span>
+                    <span role="cell" class="r dim">@s.LineCount</span>
+                    <span role="cell" class="r strong">@Fmt.Peso(s.Total)</span>
+                    <span role="cell" class="r @(s.RefundedTotal > 0 ? "num-bad" : "dim")">@(s.RefundedTotal > 0 ? Fmt.Less(s.RefundedTotal) : "—")</span>
+                    <span role="cell" class="dim">@string.Join(" + ", s.Methods.Select(Layout.MethodName))</span>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@if (_page is { TotalCount: > 0 } paged && paged.TotalCount > paged.PageSize)
+{
+    var from = (paged.Page - 1) * paged.PageSize + 1;
+    var to = Math.Min(paged.TotalCount, paged.Page * paged.PageSize);
+    <div class="pager">
+        <span class="page-sub">@L["Inventory.Showing", from, to, paged.TotalCount]</span>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-md" disabled="@(paged.Page <= 1)" @onclick="() => GoToAsync(paged.Page - 1)">@L["Products.Prev"]</button>
+        <button type="button" class="btn btn-md" disabled="@(to >= paged.TotalCount)" @onclick="() => GoToAsync(paged.Page + 1)">@L["Products.Next"]</button>
+    </div>
+}
+
+@if (_open)
+{
+    <Modal Label="@L["SalesTab.DetailTitle"]" Width="560" OnDismiss="Close">
+        <EscapeKey OnEscape="Close" />
+        @if (_detailStatus is { } detailFailure)
+        {
+            <StateView Kind="StateView.For(detailFailure)" OnRetry="ReloadAsync" />
+        }
+        else if (_detail is null)
+        {
+            <StateView Kind="StateKind.Loading" />
+        }
+        else
+        {
+            <SaleDetailView Detail="_detail" Width="PaperWidth.Mm80" Busy="_busy" ShowRefund="false" Note="@L["SalesTab.RefundAtCounter"]"
+                            OnReprint="ReprintAsync" />
+        }
+        @if (_message is not null)
+        {
+            <div class="banner @(_messageOk ? "banner-ok" : "banner-bad")" role="status"><span>@_message</span></div>
+        }
+        <button type="button" class="btn btn-outline close" @onclick="Close">@L["Common.CloseEsc"]</button>
+    </Modal>
+}
+
+@code {
+    private const int PageSize = 25;
+    private readonly CancellationTokenSource _cts = new();
+    private PagedResult<SaleListItemDto>? _page;
+    private ApiStatus? _status;
+    private IReadOnlyList<UserDto> _users = [];
+    private DateOnly? _from;
+    private DateOnly? _to;
+    private Guid? _terminalId;
+    private Guid? _cashierId;
+    private string? _siNo;
+    private string? _filterError;
+    private int _pageNo = 1;
+    private bool _open;
+    private Guid? _openId;
+    private SaleDetailDto? _detail;
+    private ApiStatus? _detailStatus;
+    private bool _busy;
+    private string? _message;
+    private bool _messageOk;
+
+    [Parameter] public IReadOnlyList<TerminalDto> Terminals { get; set; } = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        (_from, _to) = (today.AddDays(-6), today);
+        var users = SettingsApi.GetUsersAsync(_cts.Token);
+        await LoadAsync();
+        var result = await users;
+
+        // Only the owner may list users; others search without the cashier filter.
+        _users = result.IsOk ? result.Value!.OrderBy(u => u.DisplayName).ToList() : [];
+    }
+
+    private static Guid? ParseId(object? value) => Guid.TryParse(value?.ToString(), out var id) ? id : null;
+
+    private async Task SearchAsync()
+    {
+        _filterError = _from is { } f && _to is { } t && f > t ? L["Reports.CustomOrder"].Value : null;
+        if (_filterError is not null)
+        {
+            return;
+        }
+
+        _pageNo = 1;
+        await LoadAsync();
+    }
+
+    private async Task GoToAsync(int page)
+    {
+        _pageNo = Math.Max(1, page);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _status = null;
+        _page = null;
+        var query = string.IsNullOrWhiteSpace(_siNo)
+            ? new SaleQuery(_from, _to, null, _terminalId, _cashierId, _pageNo, PageSize)
+            : new SaleQuery(SiNo: _siNo, TerminalId: _terminalId, Page: _pageNo, PageSize: PageSize);
+        var result = await Sales.GetSalesAsync(query, _cts.Token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (result.IsOk)
+        {
+            _page = result.Value!;
+        }
+        else if (result.Status == ApiStatus.NoContent)
+        {
+            _page = new PagedResult<SaleListItemDto>([], 0, 1, PageSize);
+        }
+        else
+        {
+            _status = result.Status;
+        }
+    }
+
+    private async Task OpenAsync(Guid id)
+    {
+        _open = true;
+        _openId = id;
+        _message = null;
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        if (_openId is not { } id)
+        {
+            return;
+        }
+
+        _detail = null;
+        _detailStatus = null;
+        var result = await Sales.GetSaleAsync(id, _cts.Token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (result.IsOk)
+        {
+            _detail = result.Value!;
+        }
+        else
+        {
+            _detailStatus = result.Status;
+        }
+    }
+
+    /// <summary>Back office reprint: logged by the API, printed with the browser / system print dialog.</summary>
+    private async Task ReprintAsync()
+    {
+        if (_detail is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        _message = null;
+        var result = await Sales.ReprintAsync(_detail.Receipt.Id, _cts.Token);
+        if (result.IsOk)
+        {
+            _detail = _detail with { Receipt = result.Value! };
+            var document = Layout.BuildReceipt(result.Value!, PaperWidth.Mm80, reprint: true, _detail.VatRate);
+            var printed = await DocumentPrinter.PrintHtmlAsync(Documents.BuildReceiptPage(document, L["Sales.SiTitle", result.Value!.SiNo]), PrintPageSize.A4, _cts.Token);
+            _messageOk = printed.Succeeded;
+            _message = printed.Succeeded ? L["CounterSales.Reprinted", result.Value!.SiNo] : L["Print.Failed"];
+        }
+        else if (result.Status != ApiStatus.Cancelled)
+        {
+            _messageOk = false;
+            _message = result.IsOffline ? L["State.OfflineBody"] : result.Problem.Message ?? L["State.ErrorBody"];
+        }
+
+        _busy = false;
+    }
+
+    private void Close()
+    {
+        _open = false;
+        _openId = null;
+        _detail = null;
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

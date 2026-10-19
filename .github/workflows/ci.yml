@@ -1,0 +1,170 @@
+name: CI
+
+# Linux CI for all NON-desktop projects.
+# MAUI does not build on Linux, so src/Desktop is intentionally never built here.
+# The desktop app is built and packaged by .github/workflows/desktop-windows.yml.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+  CONFIGURATION: Release
+  # Non-desktop projects, in dependency order. src/Desktop is deliberately excluded.
+  NON_DESKTOP_PROJECTS: >-
+    src/Contracts/Contracts.csproj
+    src/Pricing/Pricing.csproj
+    src/Domain/Domain.csproj
+    src/Application/Application.csproj
+    src/Infrastructure/Infrastructure.csproj
+    src/Api/Api.csproj
+    src/UI/UI.csproj
+    src/Web/Web.csproj
+    src/Offline/Offline.csproj
+
+jobs:
+  build-and-format:
+    name: Build + format (ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      # Cache the global NuGet package folder. Keyed on all project files so a
+      # dependency change invalidates the cache.
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Restore (per project, skips src/Desktop)
+        run: |
+          set -euo pipefail
+          for proj in $NON_DESKTOP_PROJECTS; do
+            echo "::group::restore $proj"
+            dotnet restore "$proj"
+            echo "::endgroup::"
+          done
+
+      - name: Build (per project, skips src/Desktop)
+        run: |
+          set -euo pipefail
+          for proj in $NON_DESKTOP_PROJECTS; do
+            echo "::group::build $proj"
+            dotnet build "$proj" -c "$CONFIGURATION" --no-restore
+            echo "::endgroup::"
+          done
+
+      # Run format per project rather than on App.slnx, because the solution
+      # includes src/Desktop which cannot load on Linux (MAUI).
+      - name: Format check (dotnet format --verify-no-changes)
+        run: |
+          set -euo pipefail
+          for proj in $NON_DESKTOP_PROJECTS; do
+            echo "::group::format $proj"
+            dotnet format "$proj" --verify-no-changes --no-restore
+            echo "::endgroup::"
+          done
+
+  test-unit:
+    name: Unit tests (ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Test Application / UI / Offline
+        run: |
+          set -euo pipefail
+          for proj in \
+            tests/Application.Tests/Application.Tests.csproj \
+            tests/UI.Tests/UI.Tests.csproj \
+            tests/Offline.Tests/Offline.Tests.csproj; do
+            echo "::group::test $proj"
+            dotnet test "$proj" -c "$CONFIGURATION"
+            echo "::endgroup::"
+          done
+
+  # Api.Tests uses Testcontainers (spins up PostgreSQL in Docker). ubuntu-latest
+  # runners ship a working Docker daemon, so this works unchanged. It is the
+  # longest job because it pulls the postgres image and starts containers.
+  test-integration:
+    name: Integration tests - Api.Tests / Testcontainers + Docker (ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Verify Docker is available
+        run: docker info
+
+      - name: Test Api.Tests (Testcontainers)
+        run: dotnet test tests/Api.Tests/Api.Tests.csproj -c "$CONFIGURATION"
+
+  docker-build:
+    name: Docker image build (api + web)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Build the production images from the repo root (context: .) exactly as
+      # docker-compose.yml does. No push - this only proves the images build.
+      - name: Build API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/api.Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build Web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/web.Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

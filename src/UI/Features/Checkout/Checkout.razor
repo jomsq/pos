@@ -1,0 +1,319 @@
+@page "/counter"
+@layout CounterLayout
+@inherits CounterPageBase
+
+<PageTitle>@L["Checkout.Title"]</PageTitle>
+
+<div class="counter-screen">
+    <header class="counter-header top">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">MG</div>
+            <div class="brand-text">
+                <span class="brand-name">@L["Checkout.StoreCounter", L["App.StoreShort"], Counter.CounterName]</span>
+                <span class="brand-sub">@ShiftLine</span>
+            </div>
+        </div>
+        <span class="spacer"></span>
+        @if (CanUseEServices)
+        {
+            <button type="button" class="btn btn-md eservices-btn" disabled="@(!Connection.IsOnline)" @onclick="OpenEServices">
+                @L["Checkout.EServices"] <span class="kbd-inline eservices-key">@(Connection.IsOnline ? "Ctrl+E" : L["Sync.NeedsInternet"])</span>
+            </button>
+        }
+        <div class="who">
+            <Icon Name="user" Size="18" />
+            <span>@Counter.User?.Name · @(Counter.User is null ? "" : L["Role." + Counter.User.Role])</span>
+        </div>
+        <button type="button" class="btn btn-md menu-btn" @onclick="() => OpenModal(CheckoutModal.Menu)">@L["Checkout.Menu"] <span class="kbd">F1</span></button>
+    </header>
+
+    @if (!Connection.IsOnline && !OfflineCapable)
+    {
+        <div class="offline" role="status">
+            <Icon Name="wifi-off" Size="18" />
+            <span>@L["Checkout.OfflineBanner"]</span>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-sm btn-outline" @onclick="RetryConnectionAsync">@L["State.Retry"]</button>
+        </div>
+    }
+
+    <OfflineStatus />
+
+    @if (LoadFailure is { } failure)
+    {
+        <StateView Kind="StateView.For(failure)" OnRetry="LoadSessionAsync" Class="fill" />
+    }
+    else if (!Ready)
+    {
+        <StateView Kind="StateKind.Loading" Class="fill" />
+    }
+    else
+    {
+        <main class="counter-main">
+            <section class="cart" aria-label="@L["Checkout.Cart"]">
+                <div class="scan-row">
+                    <label for="scan" class="scan @(_notFoundCode is null ? null : "error")">
+                        <Icon Name="barcode" Size="26" />
+                        <input id="scan" @ref="_scanInput" class="scan-input" type="text" autocomplete="off" spellcheck="false"
+                               placeholder="@L["Checkout.ScanPlaceholder"]" aria-label="@L["Checkout.ScanPlaceholder"]"
+                               @bind="_scan" @bind:event="oninput" @onkeydown="OnScanKeyDown" disabled="@_scanBusy" />
+                        @if (_flash is not null && _notFoundCode is null)
+                        {
+                            <span class="flash" role="status"><Icon Name="speaker" Size="16" StrokeWidth="2.2" />@_flash</span>
+                        }
+                        <span class="kbd big">F2</span>
+                    </label>
+                    <button type="button" class="btn find-btn" @onclick="() => OpenFind(_scan)">
+                        <Icon Name="search" />@L["Checkout.FindItem"]<span class="kbd big">F3</span>
+                    </button>
+                </div>
+
+                @if (_notFoundCode is not null)
+                {
+                    <div class="not-found" role="alert">
+                        <Icon Name="alert" Size="24" Stroke="var(--bad)" StrokeWidth="2.2" />
+                        <div class="nf-text">
+                            <span class="nf-title">@L["Checkout.NotFoundTitle"]</span>
+                            <span class="nf-body">@L["Checkout.NotFoundBefore"] <span class="mono code">@_notFoundCode</span> @L["Checkout.NotFoundAfter"]</span>
+                        </div>
+                        <button type="button" class="btn btn-dark" @onclick="AddNewProduct">@L["Checkout.AddNewProduct"] <span class="kbd-inline">F10</span></button>
+                        <button type="button" class="btn" @onclick="() => OpenFind(_notFoundText ?? string.Empty)">@L["Checkout.SearchByName"]</button>
+                        <button type="button" class="btn btn-ghost" @onclick="DismissNotFound">@L["Checkout.Dismiss"]</button>
+                    </div>
+                }
+
+                @if (_message is not null)
+                {
+                    <div class="banner banner-warn" role="alert">
+                        <Icon Name="warning" Size="18" StrokeWidth="2.2" />
+                        <span class="spacer">@_message</span>
+                        <button type="button" class="btn btn-sm btn-ghost" aria-label="@L["Common.Close"]" @onclick="() => _message = null"><Icon Name="x" Size="16" /></button>
+                    </div>
+                }
+
+                <div class="grid panel">
+                    <div class="grid-head">
+                        <span>@L["Checkout.ColItem"]</span>
+                        <span class="center">@L["Checkout.ColQty"]</span>
+                        <span>@L["Checkout.ColTier"]</span>
+                        <span class="right">@L["Checkout.ColUnitPrice"]</span>
+                        <span class="right">@L["Checkout.ColLineTotal"]</span>
+                        <span><span class="sr-only">@L["Checkout.ColActions"]</span></span>
+                    </div>
+                    <div class="grid-body" role="list">
+                        @if (Cart.IsEmpty)
+                        {
+                            <div class="empty">
+                                <Icon Name="barcode" Size="64" Stroke="var(--acc)" StrokeWidth="1.6" />
+                                <span class="empty-title">@L["Checkout.EmptyTitle"]</span>
+                                <span class="empty-body">@L["Checkout.EmptyBody"]</span>
+                                <div class="empty-actions">
+                                    <button type="button" class="btn" @onclick="() => OpenModal(CheckoutModal.Held)">@L["Checkout.ResumeHeld"]</button>
+                                    <button type="button" class="btn" @onclick="ReprintLastAsync" disabled="@(_lastReceipt is null)">@L["Checkout.ReprintLast"]</button>
+                                </div>
+                                @if (_lastReceipt is not null)
+                                {
+                                    <span class="empty-last">@LastSaleLine</span>
+                                }
+                            </div>
+                        }
+                        @foreach (var priced in Cart.PricedLines)
+                        {
+                            var line = priced.Line;
+                            var scanned = line.Id == Cart.LastAddedLineId && _notFoundCode is null;
+                            var selected = line.Id == SelectedLineId;
+                            <div @key="line.Id" role="listitem" class="line @(scanned ? "scanned" : null) @(selected ? "selected" : null)">
+                                <button type="button" class="line-info" aria-pressed="@(selected ? "true" : "false")" @onclick="() => SelectLine(line.Id)">
+                                    <span class="line-name-row">
+                                        <span class="line-name">@line.Product.Name</span>
+                                        @if (scanned)
+                                        {
+                                            <span class="scanned-badge">@L["Checkout.Scanned"]</span>
+                                        }
+                                    </span>
+                                    <span class="line-meta">@L["Checkout.LineMeta", line.Product.Sku, line.Product.BaseUnit]</span>
+                                    @if (priced.Hint is { } hint)
+                                    {
+                                        <span class="line-hint">@L["Checkout.UpsellHint", Fmt.Qty(hint.QtyNeeded), hint.TierName, Fmt.Peso(hint.Price)]</span>
+                                    }
+                                </button>
+                                <div class="qty">
+                                    <button type="button" class="step" aria-label="@L["Checkout.DecreaseQty", line.Product.Name]" @onclick="() => StepQty(line.Id, -1)">&#x2212;</button>
+                                    <button type="button" class="qty-value" aria-label="@L["Checkout.SetQty", line.Product.Name]" @onclick="() => OpenQuantity(line.Id)">
+                                        <span class="qty-num">@Fmt.Qty(line.Qty)</span>
+                                        <span class="qty-unit">@Units.Plural(line.Product.BaseUnit, line.Qty)</span>
+                                    </button>
+                                    <button type="button" class="step" aria-label="@L["Checkout.IncreaseQty", line.Product.Name]" @onclick="() => StepQty(line.Id, 1)">+</button>
+                                </div>
+                                <button type="button" class="tier @TierClass(priced)" aria-label="@L["Checkout.TierAria", priced.TierName]"
+                                        disabled="@(Counter.ModeFor(PermissionKey.OverrideTier) == PermissionMode.Denied)" @onclick="() => CycleTier(line.Id)">
+                                    <span class="tier-name">@priced.TierName</span>
+                                    <span class="tier-src">@L["Checkout.TierSource", TierSourceName(priced.Tier.Source)]</span>
+                                </button>
+                                <div class="price">
+                                    <span class="unit-price">@Fmt.Peso(priced.Tier.UnitPrice)</span>
+                                    @if (priced.Tier.UnitPrice != line.Product.RetailPrice)
+                                    {
+                                        <span class="retail-price">@Fmt.Peso(line.Product.RetailPrice)</span>
+                                    }
+                                </div>
+                                <div class="total">
+                                    <span class="line-total">@Fmt.Peso(priced.Total)</span>
+                                    @if (priced.Savings > 0)
+                                    {
+                                        <span class="saves">@L["Checkout.Saves", Fmt.Peso(priced.Savings)]</span>
+                                    }
+                                </div>
+                                <button type="button" class="void" aria-label="@L["Checkout.VoidLineAria", line.Product.Name]" @onclick="() => RequestVoid(line.Id)">
+                                    <Icon Name="trash" Size="22" />
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="actions">
+                    @foreach (var action in Actions)
+                    {
+                        <button @key="action.Key" type="button" class="action @(action.Danger ? "danger" : null)" disabled="@action.Disabled" @onclick="action.Run">
+                            <span>@action.Label</span>
+                            <span class="kbd">@action.Key</span>
+                        </button>
+                    }
+                </div>
+            </section>
+
+            <aside class="summary" aria-label="@L["Checkout.Summary"]">
+                <div class="panel customer">
+                    <div class="customer-head">
+                        <span class="eyebrow small">@L["Checkout.CustomerType"]</span>
+                        <span class="kbd">F8</span>
+                    </div>
+                    <div class="seg three" role="group" aria-label="@L["Checkout.CustomerType"]">
+                        @foreach (var type in CustomerTypes)
+                        {
+                            <button @key="type" type="button" aria-pressed="@(Cart.CustomerType == type ? "true" : "false")" @onclick="() => SetCustomerTypeAsync(type)">@L["Customer." + type]</button>
+                        }
+                    </div>
+                    @if (Cart.CustomerType != CustomerType.Retail)
+                    {
+                        <label class="sr-only" for="customer">@L["Checkout.Customer"]</label>
+                        <select id="customer" class="input customer-select" value="@(Cart.Customer?.Id.ToString() ?? "")" @onchange="OnCustomerChanged">
+                            <option value="">@L["Checkout.NoCustomer"]</option>
+                            @foreach (var customer in _customers)
+                            {
+                                <option @key="customer.Id" value="@customer.Id">@customer.Name</option>
+                            }
+                        </select>
+                    }
+                    <span class="customer-note">@CustomerNote</span>
+                </div>
+
+                <div class="panel totals">
+                    @{ var t = Cart.Totals; }
+                    <div class="row muted"><span>@L["Checkout.Items"]</span><span>@L["Checkout.ItemsValue", Fmt.Qty(t.UnitCount), t.LineCount]</span></div>
+                    <div class="row big"><span>@L["Checkout.SubtotalRetail"]</span><span>@Fmt.Peso(t.RetailGross)</span></div>
+                    <div class="row save"><span>@L["Checkout.TierSavings"]</span><span>@Fmt.Less(t.TierSavings)</span></div>
+                    @if (t.LessVat > 0)
+                    {
+                        <div class="row save"><span>@L["Checkout.LessVat", Fmt.Rate(Counter.Store.VatRate)]</span><span>@Fmt.Less(t.LessVat)</span></div>
+                    }
+                    @if (t.DiscountAmount > 0)
+                    {
+                        <div class="row save"><span>@DiscountLabel</span><span>@Fmt.Less(t.DiscountAmount)</span></div>
+                    }
+                    <div class="row muted"><span>@L["Checkout.VatableSales"]</span><span>@Fmt.Peso(t.VatableSales)</span></div>
+                    <div class="row muted"><span>@L["Checkout.Vat", Fmt.Rate(Counter.Store.VatRate)]</span><span>@Fmt.Peso(t.VatAmount)</span></div>
+                    @if (t.VatExemptSales > 0)
+                    {
+                        <div class="row muted"><span>@L["Checkout.VatExempt"]</span><span>@Fmt.Peso(t.VatExemptSales)</span></div>
+                    }
+                    <div class="spacer"></div>
+                    <div class="due">
+                        <span class="eyebrow">@L["Checkout.TotalDue"]</span>
+                        <span class="due-total" data-testid="total-due">@Fmt.Peso(t.Total)</span>
+                        @if (t.CustomerSavings > 0)
+                        {
+                            <span class="pill pill-ok due-save">@L["Checkout.CustomerSaves", Fmt.Peso(t.CustomerSavings)]</span>
+                        }
+                    </div>
+                </div>
+
+                <button type="button" class="cta pay" disabled="@(!CanPay)" @onclick="GoToPay">
+                    @if (!Connection.IsOnline && !OfflineCapable)
+                    {
+                        <span class="pay-off">@L["Checkout.Reconnect"]</span>
+                    }
+                    else
+                    {
+                        <span class="pay-text"><span class="pay-title">@L["Checkout.Pay"]</span><span class="pay-sub">@L["Checkout.PaySub"]</span></span>
+                        <span class="kbd-outline pay-key">F12</span>
+                    }
+                </button>
+            </aside>
+        </main>
+    }
+
+    <StatusFooter />
+
+    @if (ShowPrinterToast)
+    {
+        <div class="toast" role="alert">
+            <Icon Name="printer" Size="24" Stroke="var(--bad)" />
+            <div class="toast-text">
+                <span class="toast-title">@(Counter.PrinterStatus == PrinterStatus.OutOfPaper ? L["Printer.OutOfPaperTitle"] : L["Printer.OfflineTitle"])</span>
+                <span class="toast-body">@PrinterToastBody</span>
+                <div class="toast-actions">
+                    <button type="button" class="btn btn-md btn-dark" @onclick="ReprintLastAsync">@L["Printer.ReprintLast"]</button>
+                    <button type="button" class="btn btn-md btn-outline" @onclick="() => _toastDismissed = true">@L["Common.Close"]</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @switch (_modal)
+    {
+        case CheckoutModal.Find:
+            <FindItemDialog InitialQuery="@_findQuery" CanAddProduct="CanAddProducts" OnPick="PickFoundAsync" OnAddNew="AddNewFromFind" OnClose="CloseModal" />
+            break;
+        case CheckoutModal.Quantity when SelectedLine is { } qtyLine:
+            <QuantityDialog Line="qtyLine" OnApply="qty => Cart.SetQty(qtyLine.Id, qty)" OnClose="CloseModal" />
+            break;
+        case CheckoutModal.Discount:
+            <DiscountDialog Current="Cart.Discount" ScPwdRate="Counter.Store.ScPwdRate" BnpcRate="Counter.Store.BnpcRate" Cap="Counter.ManualDiscountCap"
+                            ScPwdMode="Counter.ModeFor(PermissionKey.ScPwdDiscount)" ManualMode="Counter.ModeFor(PermissionKey.ManualDiscount)"
+                            IneligibleNames="IneligibleNames" OnApply="ApplyDiscountAsync" OnClose="CloseModal" />
+            break;
+        case CheckoutModal.ManualDiscountPin when _pendingDiscount is not null:
+            <ApprovalDialog Action="ApprovalAction.ManualDiscount" Title="@L["Discount.PinTitle"]"
+                            Subject="@L["Discount.PinSubject", Fmt.Rate(_pendingDiscount.ManualRate)]"
+                            Detail="@L["Discount.PinDetail", Fmt.Peso(PendingDiscountAmount)]"
+                            ApproveText="@L["Discount.PinApprove"]" Amount="PendingDiscountAmount"
+                            Context="@_pendingDiscount.ManualRate.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                            OnApproved="OnManualDiscountApproved" OnCancel="CloseModal" />
+            break;
+        case CheckoutModal.Held:
+            <HeldSalesDialog CartIsEmpty="Cart.IsEmpty" Error="@_heldError" OnHold="HoldAsync" OnResume="ResumeAsync" OnClose="CloseModal" />
+            break;
+        case CheckoutModal.Void when _voidLine is { } voidLine:
+            var voidPriced = Cart.Price(voidLine);
+            <ApprovalDialog Action="ApprovalAction.VoidLine" Title="@L["Void.Title"]"
+                            Subject="@L["Void.Subject", voidLine.Product.Name, Fmt.Qty(voidLine.Qty)]"
+                            Detail="@L["Void.Detail", Fmt.Peso(voidPriced.Total)]"
+                            Reasons="VoidReasons" ApproveText="@L["Void.Approve"]" Danger="true" Amount="voidPriced.Total"
+                            Context="@voidLine.Product.Sku"
+                            OnApproved="OnVoidApproved" OnCancel="CloseModal" />
+            break;
+        case CheckoutModal.Menu:
+            <CounterMenu CartIsEmpty="Cart.IsEmpty" CanUseBackOffice="CanUseBackOffice" OnPick="OnMenuAsync" OnClose="CloseModal" Online="Connection.IsOnline"
+                         CanViewSales="@(Counter.ModeFor(PermissionKey.Sell) != PermissionMode.Denied)"
+                         CanPaidOut="@(Counter.ModeFor(PermissionKey.PaidOut) != PermissionMode.Denied)"
+                         CanEndOfDay="@(Counter.ModeFor(PermissionKey.EndOfDay) != PermissionMode.Denied)" />
+            break;
+        case CheckoutModal.PaidOut:
+            <PaidOutDialog Mode="Counter.ModeFor(PermissionKey.PaidOut)" OnDone="OnPaidOutDone" OnClose="CloseModal" />
+            break;
+    }
+
+    <DrawerOpener @ref="_drawer" OnDone="OnDrawerDone" />
+</div>

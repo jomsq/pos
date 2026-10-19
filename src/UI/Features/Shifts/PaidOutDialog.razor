@@ -1,0 +1,204 @@
+@* Paid-out: cash taken from the drawer for a store expense. Asks for a manager PIN when the role needs one,
+   then records it, prints a slip and opens the drawer. *@
+@implements IDisposable
+@inject CounterSession Counter
+@inject IShiftClient Shifts
+@inject ReceiptPrinting Printing
+
+@if (_asking)
+{
+    <ApprovalDialog Action="ApprovalAction.PaidOut" Title="@L["PaidOut.PinTitle"]"
+                    Subject="@L["PaidOut.PinSubject", Fmt.Peso(Amount ?? 0)]" Detail="@_description.Trim()"
+                    ApproveText="@L["PaidOut.PinApprove"]" Amount="Amount"
+                    OnApproved="OnApprovedAsync" OnCancel="() => _asking = false" />
+}
+else
+{
+    <Modal Label="@L["PaidOut.Title"]" Width="480" OnDismiss="OnClose" FocusOnOpen="false">
+        <EscapeKey OnEscape="OnClose" />
+        <form class="form" @onsubmit="SubmitAsync" @onsubmit:preventDefault="true">
+            <div class="head">
+                <span class="dialog-title">@L["PaidOut.Title"]</span>
+                @if (Mode == PermissionMode.Pin)
+                {
+                    <span class="pill pill-warn"><Icon Name="lock" Size="14" />@L["PaidOut.NeedsPin"]</span>
+                }
+            </div>
+            <span class="intro">@L["PaidOut.Intro"]</span>
+            <label class="field">@L["PaidOut.Amount"]
+                <input @ref="_amountInput" class="input amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"
+                       aria-invalid="@(AmountError is null ? null : "true")" @bind="_amountText" @bind:event="oninput" />
+                @if (AmountError is { } amountError)
+                {
+                    <span class="field-error">@amountError</span>
+                }
+            </label>
+            <label class="field">@L["PaidOut.Description"]
+                <input class="input" type="text" autocomplete="off" maxlength="120" placeholder="@L["PaidOut.DescriptionPlaceholder"]"
+                       aria-invalid="@(DescriptionError is null ? null : "true")" @bind="_description" @bind:event="oninput" />
+                @if (DescriptionError is { } descriptionError)
+                {
+                    <span class="field-error">@descriptionError</span>
+                }
+            </label>
+            @if (_error is not null)
+            {
+                <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+            }
+            <span class="note">@(Printing.Capabilities.SupportsDrawer ? L["PaidOut.NoteDrawer"] : L["PaidOut.NoteNoDrawer"])</span>
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-outline" @onclick="OnClose">@L["Common.CancelEsc"]</button>
+                <button type="submit" class="btn btn-dark submit" disabled="@_busy">
+                    @if (Mode == PermissionMode.Pin)
+                    {
+                        <Icon Name="lock" Size="18" />
+                    }
+                    @(_busy ? L["PaidOut.Saving"] : L["PaidOut.Submit"])
+                </button>
+            </div>
+        </form>
+    </Modal>
+}
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private ElementReference _amountInput;
+    private Guid _attemptId = Guid.NewGuid();
+    private string _amountText = "";
+    private string _description = "";
+    private bool _showErrors;
+    private bool _asking;
+    private bool _busy;
+    private bool _focused;
+    private string? _error;
+    private string? _serverAmountError;
+    private string? _serverDescriptionError;
+
+    /// <summary>The role's PaidOut permission: Allowed posts directly, Pin asks a manager first.</summary>
+    [Parameter] public PermissionMode Mode { get; set; } = PermissionMode.Pin;
+
+    /// <summary>Called with the confirmation text (or a print warning) once the paid-out is saved.</summary>
+    [Parameter] public EventCallback<string> OnDone { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private decimal? Amount => Fmt.ParseDecimal(_amountText) is { } v && v >= 0.01m && v <= 1_000_000m ? decimal.Round(v, 2) : null;
+
+    private string? AmountError => _serverAmountError ?? (_showErrors && Amount is null ? L["PaidOut.AmountInvalid"].Value : null);
+
+    private string? DescriptionError => _serverDescriptionError ?? (_showErrors && _description.Trim().Length < 2 ? L["PaidOut.DescriptionRequired"].Value : null);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_focused && !_asking)
+        {
+            _focused = true;
+            try
+            {
+                await _amountInput.FocusAsync();
+            }
+            catch (InvalidOperationException)
+            {
+                // not rendered yet
+            }
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        _showErrors = true;
+        _serverAmountError = null;
+        _serverDescriptionError = null;
+        _error = null;
+        if (_busy || Amount is null || _description.Trim().Length < 2)
+        {
+            return;
+        }
+
+        switch (Mode)
+        {
+            case PermissionMode.Denied:
+                _error = L["PaidOut.Denied"];
+                return;
+            case PermissionMode.Pin:
+                _asking = true;
+                return;
+            default:
+                await PostAsync(null);
+                return;
+        }
+    }
+
+    private async Task OnApprovedAsync(ApprovalOutcome outcome)
+    {
+        _asking = false;
+        await PostAsync(outcome.Token);
+    }
+
+    private async Task PostAsync(string? approvalToken)
+    {
+        if (Amount is not { } amount)
+        {
+            return;
+        }
+
+        _busy = true;
+        var description = _description.Trim();
+        var result = await Shifts.CreatePaidOutAsync(new CreatePaidOutRequest(_attemptId, amount, description, approvalToken), _cts.Token);
+        _busy = false;
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (!result.IsOk)
+        {
+            ShowFailure(result);
+            return;
+        }
+
+        var paidOut = result.Value!;
+        var printed = await Printing.PrintPaidOutAsync(paidOut, openDrawer: true, CancellationToken.None);
+        var done = L["PaidOut.Done", Fmt.Peso(paidOut.Amount), paidOut.Description].Value;
+        if (!printed.Succeeded && printed.Status != PrinterStatus.Unsupported)
+        {
+            done += " " + L["PaidOut.PrintFailed"].Value;
+        }
+
+        await OnDone.InvokeAsync(done);
+    }
+
+    private void ShowFailure(ApiResult<PaidOutDto> result)
+    {
+        switch (result.Status)
+        {
+            case ApiStatus.Offline:
+                // Same request id on retry, so the paid-out is never recorded twice.
+                _error = L["State.OfflineBody"];
+                break;
+            case ApiStatus.Invalid:
+                _serverAmountError = result.Problem.For("amount").FirstOrDefault();
+                _serverDescriptionError = result.Problem.For("description").FirstOrDefault();
+                _error = _serverAmountError is null && _serverDescriptionError is null ? result.Problem.Message ?? L["State.ErrorBody"] : null;
+                _attemptId = Guid.NewGuid();
+                break;
+            case ApiStatus.Forbidden:
+                _error = result.Problem.Message ?? L["PaidOut.Forbidden"];
+                _attemptId = Guid.NewGuid();
+                break;
+            case ApiStatus.Conflict:
+                _error = result.Problem.Message ?? L["PaidOut.NoShift"];
+                _attemptId = Guid.NewGuid();
+                break;
+            default:
+                _error = result.Problem.Message ?? L["State.ErrorBody"];
+                break;
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

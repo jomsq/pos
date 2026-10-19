@@ -1,0 +1,5 @@
+.counter { width: auto; min-width: 160px; height: 48px; background: var(--panel); }
+.small { font-size: 13px; }
+.z-link { border: 0; background: transparent; padding: 0; color: var(--info); font-weight: 700; font-size: 14px; text-decoration: underline; }
+.pager { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.paper-wrap { display: flex; justify-content: center; padding: 16px; border-radius: 12px; background: var(--sunk); max-height: 60vh; overflow: auto; }

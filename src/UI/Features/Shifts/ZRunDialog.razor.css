@@ -1,0 +1,5 @@
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.intro { font-size: 14px; color: var(--ink2); line-height: 1.4; }
+.summary { font-size: 15px; font-weight: 700; }
+.paper-wrap { display: flex; justify-content: center; padding: 16px; border-radius: 12px; background: var(--sunk); max-height: 420px; overflow: auto; }
+.run { gap: 8px; }

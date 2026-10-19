@@ -1,0 +1,124 @@
+<EditForm EditContext="_ctx" FormName="adjustment" class="adj">
+    <ContractValidator @ref="_validator" Build="() => _form.ToRequest(null)" Extra="ExtraProblems" />
+    <section class="card new-adj" aria-labelledby="h-new-adj">
+        <span id="h-new-adj" class="card-title">@L["Adj.New"]</span>
+        <div class="reasons" role="group" aria-label="@L["Adj.Reason"]">
+            @foreach (var reason in Reasons)
+            {
+                <button @key="reason" type="button" class="reason" aria-pressed="@(_form.Reason == reason ? "true" : "false")" @onclick="() => PickReason(reason)">@StockText.Reason(L, reason)</button>
+            }
+        </div>
+        <div class="fields">
+            <div class="field f-product">
+                <span id="adj-product-label">@L["Adj.Product"]</span>
+                @if (_product is { } chosen)
+                {
+                    <div class="chosen" aria-labelledby="adj-product-label">
+                        <span class="chosen-text">@chosen.Name · <span class="mono">@chosen.Sku</span></span>
+                        <button type="button" class="chosen-clear" aria-label="@L["Adj.ChangeProduct"]" @onclick="ClearProduct"><Icon Name="x" Size="16" /></button>
+                    </div>
+                }
+                else
+                {
+                    <ProductPicker Label="@L["Adj.Product"]" Placeholder="@L["Adj.ProductPlaceholder"]" OnPick="PickProductAsync" Disabled="_loadingProduct" />
+                }
+                <ValidationMessage For="() => _form.ProductId" />
+            </div>
+            <label class="field f-qty">@(_form.RemovesStock ? L["Adj.QtyRemove"] : L["Adj.QtySigned"])
+                <span class="qty-box">
+                    <input class="input qty" inputmode="decimal" autocomplete="off" placeholder="@(_form.RemovesStock ? "2" : "+3")"
+                           value="@_form.QtyText" @oninput="OnQtyInput" />
+                    @if (_product is not null)
+                    {
+                        <span class="qty-unit">@Units.Plural(_product.BaseUnit, Math.Abs(_form.Qty ?? 2))</span>
+                    }
+                </span>
+                <ValidationMessage For="() => _form.Qty" />
+            </label>
+            <label class="field f-note">@L["Adj.Note"]
+                <InputText class="input" placeholder="@L["Adj.NotePlaceholder"]" @bind-Value="_form.Note" />
+                <ValidationMessage For="() => _form.Note" />
+            </label>
+            <button type="button" class="btn btn-dark save" disabled="@_busy" @onclick="SaveAsync">@(NeedsPin ? L["Adj.SavePin"] : L["Adj.Save"])</button>
+        </div>
+        @if (LiveLine is { } live)
+        {
+            <span class="live" role="status" data-testid="adj-live">@live</span>
+        }
+        @if (_banner is not null)
+        {
+            <div class="banner banner-ok" role="status"><Icon Name="check" Size="18" /><span>@_banner</span></div>
+        }
+        @if (_error is not null)
+        {
+            <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+        }
+    </section>
+</EditForm>
+
+<section class="history" aria-labelledby="h-adj-history">
+    <span id="h-adj-history" class="card-title">@L["Adj.History"]</span>
+    <div class="dgrid" style="--cols: 130px minmax(200px,2fr) 150px 100px 110px 110px 110px; --min: 900px">
+        @if (_history is { Items.Count: > 0 } page)
+        {
+            <div class="dgrid-inner" role="table" aria-label="@L["Adj.History"]">
+                <div class="dgrid-row dgrid-head" role="row">
+                    <span role="columnheader">@L["Adj.ColDate"]</span>
+                    <span role="columnheader">@L["Adj.ColProduct"]</span>
+                    <span role="columnheader">@L["Adj.ColReason"]</span>
+                    <span role="columnheader" class="r">@L["Adj.ColQty"]</span>
+                    <span role="columnheader" class="r">@L["Adj.ColValue"]</span>
+                    <span role="columnheader">@L["Adj.ColBy"]</span>
+                    <span role="columnheader">@L["Adj.ColApproved"]</span>
+                </div>
+                @foreach (var a in page.Items)
+                {
+                    <div @key="a.Id" class="dgrid-row" role="row">
+                        <span role="cell" class="dim">@StockText.When(a.CreatedAt)</span>
+                        <span role="cell" class="cell-name"><span>@a.ProductName</span>@if (!string.IsNullOrWhiteSpace(a.Note))
+                            {
+                                <span class="cell-sub">@a.Note</span>
+                            }</span>
+                        <span role="cell"><span class="tag @StockText.ReasonTag(a.Reason)">@StockText.ReasonShort(L, a.Reason)</span></span>
+                        <span role="cell" class="r @(a.Qty < 0 ? "num-bad" : "num-good")">@StockText.Signed(a.Qty) @Units.Plural(a.BaseUnit, Math.Abs(a.Qty))</span>
+                        <span role="cell" class="r">@Fmt.Peso(a.ValueAtCost)</span>
+                        <span role="cell" class="dim">@a.CreatedByName</span>
+                        <span role="cell" class="dim">@(a.ApprovedByName ?? "—")</span>
+                    </div>
+                }
+            </div>
+        }
+        else if (_historyStatus is { } failure)
+        {
+            <StateView Kind="StateView.For(failure)" OnRetry="() => LoadHistoryAsync(_historyPage)" />
+        }
+        else if (_history is null)
+        {
+            <StateView Kind="StateKind.Loading" />
+        }
+        else
+        {
+            <StateView Kind="StateKind.Empty" IconName="box" Title="@L["Adj.NoneTitle"]" Message="@L["Adj.NoneBody"]" />
+        }
+    </div>
+    @if (_history is { TotalCount: > 0 } paged && paged.TotalCount > paged.PageSize)
+    {
+        var from = (paged.Page - 1) * paged.PageSize + 1;
+        var to = Math.Min(paged.TotalCount, paged.Page * paged.PageSize);
+        <div class="pager">
+            <span class="page-sub">@L["Inventory.Showing", from, to, paged.TotalCount]</span>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-md" disabled="@(paged.Page <= 1)" @onclick="() => LoadHistoryAsync(paged.Page - 1)">@L["Products.Prev"]</button>
+            <button type="button" class="btn btn-md" disabled="@(to >= paged.TotalCount)" @onclick="() => LoadHistoryAsync(paged.Page + 1)">@L["Products.Next"]</button>
+        </div>
+    }
+</section>
+
+@if (_approving && _product is not null && _form.Qty is { } qty)
+{
+    <ApprovalDialog Action="ApprovalAction.StockAdjustment" Title="@L["Adj.PinTitle"]"
+                    Subject="@L["Adj.PinSubject", StockText.Reason(L, _form.Reason), _product.Name, StockText.Signed(qty) + " " + Units.Plural(_product.BaseUnit, Math.Abs(qty))]"
+                    Detail="@L["Adj.PinDetail", Fmt.Peso(ValueAtCost)]"
+                    ApproveText="@L["Adj.PinApprove"]" Danger="@(qty < 0)" Amount="ValueAtCost" Context="@_product.Sku"
+                    OnApproved="OnApprovedAsync" OnCancel="() => _approving = false" />
+}

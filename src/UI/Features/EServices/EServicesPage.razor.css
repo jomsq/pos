@@ -1,0 +1,105 @@
+::deep .fill { flex: 1; justify-content: center; }
+
+.back { gap: 8px; }
+.who { font-size: 14px; color: var(--ink2); }
+.offline {
+    flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 10px 20px;
+    background: var(--warnSoft); color: var(--warn); font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--line);
+}
+
+/* Left: service tabs, balances, today */
+.side { width: 260px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+.tabs { display: flex; flex-direction: column; gap: 8px; }
+.tab {
+    min-height: 68px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-radius: 12px; text-align: left;
+    border: 2px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; cursor: pointer;
+}
+.tab[aria-selected="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.tab-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.tab-label { font-size: 17px; font-weight: 800; }
+.tab-sub { font-size: 12px; font-weight: 600; opacity: .8; }
+.tab-key { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; opacity: .75; }
+.box { padding: 14px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.box.small { gap: 6px; font-size: 13px; }
+.box-title { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
+.box-row { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.box.small .box-row { font-size: 13px; }
+.box-label { color: var(--ink2); }
+.box-value { font-weight: 800; }
+.box-value.warn { color: var(--warn); }
+.box-value.acc { color: var(--acc); }
+.strong { font-weight: 700; }
+
+/* Middle: the form */
+.form { flex: 1; min-width: 0; padding: 18px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.form-title { font-size: 22px; font-weight: 800; }
+.small { font-size: 13px; }
+.steps {
+    margin: 0; padding: 12px 14px 12px 32px; border-radius: 11px; background: var(--sunk);
+    display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--ink2);
+}
+.two { display: flex; gap: 12px; }
+.two > .field { flex: 1; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.big-input { height: 52px; font-size: 19px; }
+.big-input.name { font-size: 16px; font-weight: 700; }
+.mid-input { height: 50px; font-size: 17px; }
+.load-row { display: flex; gap: 12px; align-items: flex-end; }
+.grow { flex: 1; }
+.networks { padding: 4px; }
+.networks > button { height: 44px; padding: 0 12px; font-size: 14px; }
+.seg > button { height: 44px; font-size: 14px; }
+.cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.billers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.biller {
+    height: 56px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); color: var(--ink);
+    font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.biller[aria-pressed="true"] { border-color: var(--acc); background: var(--accSoft); }
+
+.amount { display: flex; flex-direction: column; gap: 8px; }
+.amount-box {
+    height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px;
+    border-radius: 12px; border: 2px solid var(--acc); box-shadow: 0 0 0 4px var(--accSoft);
+}
+.amount-hint { font-size: 14px; color: var(--ink3); white-space: nowrap; }
+.amount-text { font-size: 40px; font-weight: 800; }
+.amount-input {
+    min-width: 0; flex: 1; height: 60px; border: 0; outline: 0; background: transparent; color: var(--ink);
+    text-align: right; font: inherit; font-size: 40px; font-weight: 800;
+}
+.chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.amount-chip {
+    min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px 6px;
+    border-radius: 10px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; cursor: pointer;
+}
+.amount-chip[aria-pressed="true"] { border-color: var(--acc); background: var(--accSoft); }
+.chip-label { font-size: 16px; font-weight: 800; }
+.chip-sub { font-size: 11px; font-weight: 600; opacity: .8; }
+
+/* Right: summary and confirm */
+.summary { width: 400px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
+.sum { flex: 1; min-height: 0; padding: 16px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; }
+.sum-row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 500; color: var(--ink); }
+.sum-row.big { font-size: 17px; font-weight: 800; }
+.sum-row.good { color: var(--acc); }
+.sum-row.bad { color: var(--bad); }
+.sum-row.muted { color: var(--ink3); }
+.sum-value { text-align: right; }
+.alert { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.alert.bad { background: var(--badSoft); color: var(--bad); }
+.alert.warn { background: var(--warnSoft); color: var(--warn); }
+.alert.info { background: var(--infoSoft); color: var(--info); }
+.collect { border-top: 1px dashed var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 2px; color: var(--ink); }
+.collect.give { color: var(--bad); }
+.big-label { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.big-value { font-size: 50px; line-height: 1; font-weight: 800; }
+.confirm {
+    height: 76px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 0 22px;
+    border-radius: 14px; border: 0; background: var(--key); color: var(--ink3); font: inherit; font-size: 19px; font-weight: 800;
+}
+.confirm:disabled { cursor: not-allowed; }
+.confirm.ready { justify-content: space-between; background: var(--acc); color: var(--accInk); cursor: pointer; }
+.confirm.ready:disabled { opacity: .7; }
+.confirm-label { font-size: 21px; font-weight: 800; }

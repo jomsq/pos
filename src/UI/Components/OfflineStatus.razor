@@ -1,0 +1,146 @@
+@* Desktop offline selling status: the "keep selling" banner, the sync-pending panel, rejected alerts and the
+   price-changed notice. Driven by ISyncService; renders nothing on an online-only host (web), where the sync
+   service is the no-op and never offline-capable. Reached only on the desktop counter. *@
+@implements IDisposable
+@inject ISyncService Sync
+@inject IOfflineCapability Offline
+@inject ConnectionState Connection
+
+@if (Offline.IsOfflineCapable)
+{
+    var state = Sync.State;
+
+    @if (!Connection.IsOnline)
+    {
+        <div class="offline sync-offline" role="status">
+            <Icon Name="wifi-off" Size="18" />
+            <span>@L["Sync.OfflineBanner", state.PendingCount] @LastSyncText</span>
+        </div>
+    }
+
+    @if (state.PriceChanges.Count > 0)
+    {
+        <div class="banner banner-warn sync-prices" role="alert">
+            <Icon Name="warning" Size="18" StrokeWidth="2.2" />
+            <div class="sync-prices-text">
+                <span class="sync-title">@L["Sync.PriceChangedTitle", state.PriceChanges.Count]</span>
+                <span class="sync-body">@L["Sync.PriceChangedBody"]</span>
+                <ul class="sync-price-list">
+                    @foreach (var change in state.PriceChanges)
+                    {
+                        <li @key="change.ProductId + change.Scope">
+                            <span>@L["Sync.PriceChangeRow", change.Name, change.Scope]</span>
+                            <span class="mono">@L["Sync.PriceChangeDelta", Fmt.Peso(change.OldPrice), Fmt.Peso(change.NewPrice)]</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+            <button type="button" class="btn btn-sm btn-dark" @onclick="Sync.AcknowledgePriceChanges">@L["Sync.AckPriceChanges"]</button>
+        </div>
+    }
+
+    @if (state.RejectedMessages.Count > 0)
+    {
+        <div class="banner banner-bad sync-rejected" role="alert">
+            <Icon Name="alert" Size="18" StrokeWidth="2.2" />
+            <div class="sync-rejected-text">
+                <span class="sync-title">@L["Sync.RejectedTitle"]</span>
+                <ul>
+                    @foreach (var message in state.RejectedMessages)
+                    {
+                        <li @key="message">@message</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+
+    @if (state.PendingCount > 0)
+    {
+        <div class="banner sync-pending" role="status">
+            <Icon Name="wifi-off" Size="18" />
+            <div class="sync-pending-text">
+                <span class="sync-title" data-testid="sync-pending-title">@L["Sync.PendingTitle", state.PendingCount]</span>
+                <span class="sync-body">@L["Sync.PendingBody"]</span>
+            </div>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-sm btn-outline" disabled="@_busy" @onclick="RetryAsync">
+                @(_busy ? L["Sync.Syncing"] : L["Sync.RetryNow"])
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost" @onclick="TogglePendingAsync">
+                @(_showPending ? L["Sync.HidePending"] : L["Sync.ViewPending"])
+            </button>
+        </div>
+
+        @if (_showPending)
+        {
+            <div class="panel sync-pending-list" role="list" aria-label="@L["Sync.ViewPending"]">
+                @if (_pending.Count == 0)
+                {
+                    <span class="sync-body">@L["Sync.NoPending"]</span>
+                }
+                else
+                {
+                    @foreach (var op in _pending)
+                    {
+                        <div @key="op.ClientId" role="listitem" class="sync-pending-row">
+                            <span class="sync-op-label">@op.Label</span>
+                            <span class="mono">@Fmt.Peso(op.Amount)</span>
+                            <span class="sync-op-time">@Fmt.Time(op.CreatedAt.ToLocalTime())</span>
+                        </div>
+                    }
+                }
+            </div>
+        }
+    }
+}
+
+@code {
+    private IReadOnlyList<PendingOp> _pending = [];
+    private bool _showPending;
+    private bool _busy;
+
+    private string LastSyncText => Sync.State.LastSyncAt is { } at
+        ? L["Sync.LastSync", Fmt.Time(at.ToLocalTime())]
+        : L["Sync.LastSyncNever"];
+
+    protected override void OnInitialized()
+    {
+        Sync.Changed += OnChanged;
+        Connection.Changed += OnChanged;
+    }
+
+    private async Task RetryAsync()
+    {
+        _busy = true;
+        try
+        {
+            await Sync.SyncNowAsync();
+            if (_showPending)
+            {
+                _pending = await Sync.GetPendingAsync();
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task TogglePendingAsync()
+    {
+        _showPending = !_showPending;
+        if (_showPending)
+        {
+            _pending = await Sync.GetPendingAsync();
+        }
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Sync.Changed -= OnChanged;
+        Connection.Changed -= OnChanged;
+    }
+}

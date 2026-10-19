@@ -1,0 +1,53 @@
+@* On-screen paper receipt, rendered from the same ReceiptDocument that is printed. *@
+<div class="paper @(Document.PaperWidth == PaperWidth.Mm80 ? "paper-80" : "paper-58") @(Selected ? "selected" : null)"
+     role="document" aria-label="@AriaLabel">
+    @foreach (var (line, index) in Document.Lines.Select((l, i) => (l, i)))
+    {
+        @switch (line.Kind)
+        {
+            case ReceiptLineKind.Separator:
+                <div @key="index" class="rule"></div>
+                break;
+            case ReceiptLineKind.Blank:
+                <div @key="index" class="blank"></div>
+                break;
+            case ReceiptLineKind.Boxed:
+                <div @key="index" class="boxed">@line.Left</div>
+                break;
+            case ReceiptLineKind.Barcode:
+                <div @key="index" class="barcode-block">
+                    <div class="bars" aria-hidden="true">
+                        @foreach (var (bar, b) in Code39.Encode(line.Left).Select((e, i) => (e, i)))
+                        {
+                            <span @key="b" style="width:@(BarWidth(bar.Width))px;background:@(bar.IsBar ? "#111" : "transparent")"></span>
+                        }
+                    </div>
+                    <div class="barcode-text">@line.Left</div>
+                </div>
+                break;
+            case ReceiptLineKind.Pair:
+                <div @key="index" class="pair @SizeClass(line) @(line.Bold ? "bold" : null)"><span>@line.Left</span><span>@line.Right</span></div>
+                break;
+            default:
+                <div @key="index" class="text @SizeClass(line) @(line.Bold ? "bold" : null) align-@line.Align.ToString().ToLowerInvariant()">@line.Left</div>
+                break;
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ReceiptDocument Document { get; set; } = default!;
+
+    [Parameter] public bool Selected { get; set; }
+
+    [Parameter] public string? AriaLabel { get; set; }
+
+    private double BarWidth(int modules) => modules * (Document.PaperWidth == PaperWidth.Mm80 ? 1.4 : 1.0);
+
+    private static string? SizeClass(ReceiptLine line) => line.Size switch
+    {
+        ReceiptTextSize.Double => "size-double",
+        ReceiptTextSize.Tall => "size-tall",
+        _ => null,
+    };
+}

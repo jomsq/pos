@@ -1,0 +1,3 @@
+.sd-body ::deep .dialog-form { display: flex; flex-direction: column; gap: 14px; }
+.row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+::deep .notes { height: 84px; padding: 10px 12px; resize: vertical; }

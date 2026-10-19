@@ -1,0 +1,187 @@
+<div class="stock-in">
+    @if (ReadOnly)
+    {
+        <div class="card">
+            <StateView Kind="StateKind.Empty" IconName="lock" Title="@L["StockIn.ReadOnlyTitle"]" Message="@L["StockIn.ReadOnlyBody"]" />
+        </div>
+    }
+    else if (_loadStatus is { } failure)
+    {
+        <div class="card"><StateView Kind="StateView.For(failure)" OnRetry="RetryAsync" /></div>
+    }
+    else if (_loading)
+    {
+        <div class="card"><StateView Kind="StateKind.Loading" /></div>
+    }
+    else
+    {
+        <EditForm EditContext="_ctx" FormName="stock-in" class="stock-in-form">
+            <ContractValidator @ref="_validator" Build="() => _form.ToRequest(_posting)" Extra="ExtraProblems" ResolveField="ResolveServerField" />
+
+            @if (_banner is not null)
+            {
+                <div class="banner banner-ok" role="status"><Icon Name="check" Size="18" /><span>@_banner</span></div>
+            }
+            @if (_error is not null)
+            {
+                <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+            }
+
+            <section class="card head-card" aria-label="@L["StockIn.Details"]">
+                <label class="field f-supplier">@L["StockIn.Supplier"]
+                    <InputSelect class="input" TValue="Guid?" @bind-Value="_form.SupplierId" @bind-Value:after="OnSupplierChangedAsync" disabled="@_busy">
+                        <option value="">@L["StockIn.PickSupplier"]</option>
+                        @foreach (var supplier in _suppliers)
+                        {
+                            <option @key="supplier.Id" value="@supplier.Id">@supplier.Name</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => _form.SupplierId" />
+                </label>
+                <label class="field f-po">@L["StockIn.AgainstPo"]
+                    <InputSelect class="input mono" TValue="Guid?" @bind-Value="_form.PurchaseOrderId" @bind-Value:after="OnPoChangedAsync" disabled="@(_busy || _form.SupplierId is null)">
+                        <option value="">@(_openPos.Count == 0 ? L["StockIn.NoOpenPo"] : L["StockIn.NoPo"])</option>
+                        @foreach (var po in _openPos)
+                        {
+                            <option @key="po.Id" value="@po.Id">@po.Number</option>
+                        }
+                    </InputSelect>
+                </label>
+                <label class="field f-small">@L["StockIn.InvoiceNo"]
+                    <InputText class="input mono" @bind-Value="_form.SupplierInvoiceNo" />
+                    <ValidationMessage For="() => _form.SupplierInvoiceNo" />
+                </label>
+                <label class="field f-small">@L["StockIn.Received"]
+                    <InputDate class="input" @bind-Value="_form.ReceivedDate" />
+                </label>
+                <button type="button" class="btn scan-btn" @onclick="OpenScanAsync"><Icon Name="barcode" Size="18" />@L["StockIn.ScanIn"]</button>
+            </section>
+
+            @if (_scanOpen || _form.Lines.Count == 0)
+            {
+                <div class="scan-bar">
+                    <ProductPicker @ref="_picker" Label="@L["StockIn.ScanLabel"]" Placeholder="@L["StockIn.ScanPlaceholder"]" OnPick="AddPickedAsync" AutoFocus="_scanOpen" Disabled="_busy" />
+                </div>
+            }
+
+            @if (_loadingLines)
+            {
+                <div class="card"><StateView Kind="StateKind.Loading" /></div>
+            }
+            else if (_form.Lines.Count == 0)
+            {
+                <div class="card">
+                    <StateView Kind="StateKind.Empty" IconName="box" Title="@L["StockIn.EmptyTitle"]" Message="@L["StockIn.EmptyBody"]" />
+                </div>
+            }
+            else
+            {
+                <div class="dgrid" style="--cols: minmax(160px,2fr) 72px 136px 120px 96px 96px 140px 100px 36px; --min: 1080px">
+                    <div class="dgrid-inner" role="table" aria-label="@L["StockIn.Lines"]">
+                        <div class="dgrid-row dgrid-head" role="row">
+                            <span role="columnheader">@L["StockIn.ColProduct"]</span>
+                            <span role="columnheader" class="r">@L["StockIn.ColOrdered"]</span>
+                            <span role="columnheader" class="r">@L["StockIn.ColReceived"]</span>
+                            <span role="columnheader">@L["StockIn.ColUnit"]</span>
+                            <span role="columnheader" class="r">@L["StockIn.ColBase"]</span>
+                            <span role="columnheader" class="r">@L["StockIn.ColCost"]</span>
+                            <span role="columnheader">@L["StockIn.ColExpiry"]</span>
+                            <span role="columnheader" class="r">@L["StockIn.ColLineCost"]</span>
+                            <span role="columnheader"><span class="sr-only">@L["Common.Remove"]</span></span>
+                        </div>
+                        @foreach (var row in _form.Lines)
+                        {
+                            <div @key="row.Key" class="dgrid-row @(row.ShortQty > 0 ? "warn" : null)" role="row" data-product="@row.ProductName">
+                                <span role="cell" class="cell-name"><span>@row.ProductName</span></span>
+                                <span role="cell" class="r dim">@(row.IsFromPo ? StockText.PackQty(row.OrderedQty, row.OrderedUnit) : "—")</span>
+                                <span role="cell" class="r">
+                                    <span class="stepper">
+                                        <button type="button" aria-label="@L["StockIn.Less", row.ProductName]" @onclick="() => Step(row, -1)">−</button>
+                                        <input type="text" inputmode="decimal" class="@(row.ShortQty > 0 ? "num-bad" : null)" aria-label="@L["StockIn.ReceivedOf", row.ProductName]"
+                                               value="@Fmt.Qty(row.ReceivedQty)" @onchange="e => SetReceived(row, e)" />
+                                        <button type="button" aria-label="@L["StockIn.More", row.ProductName]" @onclick="() => Step(row, 1)">+</button>
+                                    </span>
+                                    <ValidationMessage For="() => row.ReceivedQty" />
+                                </span>
+                                <span role="cell">
+                                    @if (row.Units.Count == 0)
+                                    {
+                                        <span class="dim">@UnitLabel(row.UnitName, row.QtyInBase, row.BaseUnit)</span>
+                                    }
+                                    else
+                                    {
+                                        <select class="input" aria-label="@L["StockIn.UnitOf", row.ProductName]" value="@row.UnitName" @onchange="e => SetUnit(row, e)">
+                                            <option value="@row.BaseUnit">@row.BaseUnit</option>
+                                            @foreach (var unit in row.Units.Where(u => u.Name != row.BaseUnit))
+                                            {
+                                                <option @key="unit.Name" value="@unit.Name">@UnitLabel(unit.Name, unit.QtyInBase, row.BaseUnit)</option>
+                                            }
+                                        </select>
+                                    }
+                                </span>
+                                <span role="cell" class="r">@StockText.BaseQty(row.BaseQty, row.BaseUnit)</span>
+                                <span role="cell" class="r">
+                                    <input type="text" inputmode="decimal" class="input r" aria-label="@L["StockIn.CostOf", row.ProductName]"
+                                           title="@(Fmt.HasSubCents(row.CostPerUnit) ? Fmt.PesoExact(row.CostPerUnit) : null)"
+                                           value="@row.CostPerUnit.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" @onchange="e => SetCost(row, e)" />
+                                    <ValidationMessage For="() => row.CostPerUnit" />
+                                </span>
+                                <span role="cell">
+                                    @if (row.TrackExpiry)
+                                    {
+                                        <input type="date" class="input" aria-label="@L["StockIn.ExpiryOf", row.ProductName]"
+                                               value="@(row.ExpiryDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))" @onchange="e => SetExpiry(row, e)" />
+                                        <ValidationMessage For="() => row.ExpiryDate" />
+                                    }
+                                    else
+                                    {
+                                        <span class="dim">@L["StockIn.NoExpiry"]</span>
+                                    }
+                                </span>
+                                <span role="cell" class="r strong">@Fmt.Peso(row.LineCost)</span>
+                                <span role="cell">
+                                    @if (!row.IsFromPo)
+                                    {
+                                        <button type="button" class="icon-btn" aria-label="@L["StockIn.RemoveLine", row.ProductName]" @onclick="() => RemoveLine(row)"><Icon Name="x" Size="18" /></button>
+                                    }
+                                </span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="foot">
+                    <div class="shorts">
+                        @foreach (var row in _form.ShortLines)
+                        {
+                            <span @key="row.Key" class="short" role="status">@L["StockIn.Short", row.ProductName, StockText.PackQty(row.ShortQty, row.OrderedUnit)]</span>
+                        }
+                    </div>
+                    <span class="total-label">@L["StockIn.TotalAtCost"]</span>
+                    <span class="total">@Fmt.Peso(_form.Total)</span>
+                    <button type="button" class="btn foot-btn" disabled="@_busy" @onclick="() => SubmitAsync(post: false)">@L["StockIn.SaveDraft"]</button>
+                    <button type="button" class="btn btn-primary foot-btn" disabled="@_busy" @onclick="() => SubmitAsync(post: true)">@(_busy && _posting ? L["StockIn.Posting"] : L["StockIn.Post"])</button>
+                </div>
+            }
+        </EditForm>
+
+        @if (_drafts.Count > 0)
+        {
+            <section class="card drafts" aria-labelledby="h-drafts">
+                <span id="h-drafts" class="card-title">@L["StockIn.Drafts"]</span>
+                @foreach (var draft in _drafts)
+                {
+                    <div @key="draft.Id" class="draft">
+                        <span class="mono draft-no">@draft.Number</span>
+                        <span class="draft-who">@draft.SupplierName@(draft.PurchaseOrderNumber is null ? "" : " · " + draft.PurchaseOrderNumber)</span>
+                        <span class="dim">@StockText.Day(draft.ReceivedDate)</span>
+                        <span class="strong draft-total">@Fmt.Peso(draft.Total)</span>
+                        <button type="button" class="btn btn-sm" disabled="@(_busy || _draftId == draft.Id)" @onclick="() => OpenDraftAsync(draft.Id)">
+                            @(_draftId == draft.Id ? L["StockIn.DraftOpen"] : L["StockIn.DraftContinue"])
+                        </button>
+                    </div>
+                }
+            </section>
+        }
+    }
+</div>

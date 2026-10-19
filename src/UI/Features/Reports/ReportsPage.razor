@@ -1,0 +1,69 @@
+@page "/reports"
+@attribute [Authorize]
+@inherits BackOfficePageBase
+@inject ITerminalClient TerminalsApi
+
+<PageTitle>@L["Reports.Title"]</PageTitle>
+
+@if (!Ready)
+{
+    <StateView Kind="StateKind.Loading" />
+}
+else
+{
+    <div class="tabbar" role="tablist" aria-label="@L["Reports.Tabs"]">
+        @foreach (var tab in Tabs)
+        {
+            <button @key="tab" type="button" role="tab" aria-selected="@(_tab == tab ? "true" : "false")" @onclick="() => Select(tab)">@TabLabel(tab)</button>
+        }
+    </div>
+
+    <div class="tab-panel" role="tabpanel" aria-label="@TabLabel(_tab)">
+        @switch (_tab)
+        {
+            case "sales":
+                <SalesHistoryTab Terminals="_terminals" />
+                break;
+            case "z":
+                <ZReadingsTab Terminals="_terminals" />
+                break;
+            default:
+                <ReportsOverview Terminals="_terminals" />
+                break;
+        }
+    </div>
+}
+
+@code {
+    private static readonly string[] Tabs = ["overview", "sales", "z"];
+    private string _tab = "overview";
+    private IReadOnlyList<TerminalDto> _terminals = [];
+
+    [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+
+    protected override PermissionKey Permission => PermissionKey.ViewReports;
+
+    protected override string FeatureName => L["Nav.Reports"];
+
+    protected override void OnParametersSet() => _tab = Tabs.Contains(Tab) ? Tab! : "overview";
+
+    protected override async Task OnReadyAsync()
+    {
+        // The counter filter; without it the reports still work for every counter.
+        var result = await TerminalsApi.ListAsync(Ct);
+        _terminals = result.IsOk ? result.Value!.OrderBy(t => t.Code).ToList() : [];
+    }
+
+    private void Select(string tab)
+    {
+        _tab = tab;
+        Nav.NavigateTo(Nav.GetUriWithQueryParameters(new Dictionary<string, object?> { ["tab"] = tab }), replace: true);
+    }
+
+    private string TabLabel(string tab) => tab switch
+    {
+        "sales" => L["Reports.TabSales"],
+        "z" => L["Reports.TabZ"],
+        _ => L["Reports.TabOverview"],
+    };
+}

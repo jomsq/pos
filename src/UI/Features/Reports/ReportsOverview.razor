@@ -1,0 +1,249 @@
+<div class="page-title">
+    <div class="page-title-text">
+        <h1>@L["Reports.Heading"]</h1>
+        <span class="page-sub" data-testid="report-sub">@SubLine</span>
+    </div>
+    <div class="seg ranges" role="group" aria-label="@L["Reports.Range"]">
+        @foreach (var range in Ranges)
+        {
+            <button @key="range" type="button" aria-pressed="@(_range == range ? "true" : "false")" @onclick="() => PickRangeAsync(range)">@RangeName(range)</button>
+        }
+    </div>
+    @if (Terminals.Count > 1)
+    {
+        <label class="sr-only" for="report-counter">@L["Reports.Counter"]</label>
+        <select id="report-counter" class="input counter" value="@(_terminalId?.ToString() ?? "")" @onchange="OnCounterChangedAsync">
+            <option value="">@L["Reports.AllCounters"]</option>
+            @foreach (var t in Terminals)
+            {
+                <option @key="t.Id" value="@t.Id">@t.Name</option>
+            }
+        </select>
+    }
+    <div class="export">
+        <button type="button" class="btn export-btn" aria-haspopup="menu" aria-expanded="@(_exportOpen ? "true" : "false")"
+                disabled="@_exporting" @onclick="() => _exportOpen = !_exportOpen">
+            @(_exporting ? L["Reports.Exporting"] : L["Reports.Export"])
+        </button>
+        @if (_exportOpen)
+        {
+            <div class="menu" role="menu" aria-label="@L["Reports.Export"]">
+                <button type="button" role="menuitem" @onclick="() => ExportAsync(false)">
+                    <span class="menu-title">@L["Reports.ExportLines"]</span>
+                    <span class="menu-sub">@L["Reports.ExportLinesSub"]</span>
+                </button>
+                <button type="button" role="menuitem" @onclick="() => ExportAsync(true)">
+                    <span class="menu-title">@L["Reports.ExportDaily"]</span>
+                    <span class="menu-sub">@L["Reports.ExportDailySub"]</span>
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+@if (_range == RangeKind.Custom)
+{
+    <div class="custom card">
+        <label class="field">@L["Reports.From"]
+            <input class="input" type="date" @bind="_customFrom" />
+        </label>
+        <label class="field">@L["Reports.To"]
+            <input class="input" type="date" @bind="_customTo" />
+        </label>
+        <button type="button" class="btn btn-dark" @onclick="ApplyCustomAsync">@L["Reports.Apply"]</button>
+        @if (_customError is not null)
+        {
+            <span class="field-error" role="alert">@_customError</span>
+        }
+    </div>
+}
+
+@if (_banner is not null)
+{
+    <div class="banner @(_bannerOk ? "banner-ok" : "banner-bad")" role="status">
+        <span class="spacer">@_banner</span>
+        <button type="button" class="btn btn-sm btn-ghost" aria-label="@L["Common.Dismiss"]" @onclick="() => _banner = null"><Icon Name="x" Size="16" /></button>
+    </div>
+}
+
+@if (_status is { } failure)
+{
+    <div class="card">
+        @if (failure == ApiStatus.Invalid)
+        {
+            <StateView Kind="StateKind.Error" Title="@L["Reports.RangeInvalidTitle"]" Message="@(_problem ?? L["Reports.RangeInvalid"])" />
+        }
+        else
+        {
+            <StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" />
+        }
+    </div>
+}
+else if (_report is null)
+{
+    <StateView Kind="StateKind.Loading" />
+}
+else if (IsEmpty)
+{
+    <section class="card empty" aria-labelledby="h-empty">
+        <div class="ghost" aria-hidden="true">
+            <span style="height:30%"></span><span style="height:55%"></span><span style="height:40%"></span><span style="height:70%"></span><span style="height:50%"></span><span class="dash"></span>
+        </div>
+        <div class="empty-text">
+            <h2 id="h-empty" class="empty-title">@(IsToday ? L["Reports.EmptyTodayTitle"] : L["Reports.EmptyTitle"])</h2>
+            <span class="empty-body">@EmptyBody</span>
+        </div>
+        @if (IsToday)
+        {
+            <button type="button" class="btn see-yesterday" @onclick="SeeYesterdayAsync">@L["Reports.SeeYesterday"]</button>
+        }
+    </section>
+}
+else
+{
+    var r = _report;
+    <div class="kpis">
+        @foreach (var kpi in Kpis(r))
+        {
+            <div @key="kpi.Key" class="kpi" data-testid="kpi-@kpi.Key">
+                <span class="kpi-label">@kpi.Label</span>
+                <span class="kpi-value">@kpi.Value</span>
+                <span class="kpi-delta @kpi.Tone">@kpi.Delta</span>
+            </div>
+        }
+    </div>
+
+    <section class="card daily" aria-labelledby="h-daily">
+        <div class="section-head">
+            <h2 id="h-daily" class="card-title">@L["Reports.DailyTitle"]</h2>
+            <span class="muted small">@DailyRange(r)</span>
+        </div>
+        <DailySalesChart Days="r.Daily" Today="Today" Caption="@L["Reports.DailyTitle"]" />
+    </section>
+
+    <div class="row-2">
+        <section class="card list" aria-labelledby="h-top">
+            <h2 id="h-top" class="card-title">@(IsToday ? L["Reports.TopToday"] : L["Reports.Top"])</h2>
+            @if (r.TopSellers.Count == 0)
+            {
+                <span class="muted">@L["Reports.TopNone"]</span>
+            }
+            @foreach (var t in r.TopSellers)
+            {
+                var max = r.TopSellers.Max(x => x.Sales);
+                <div @key="t.ProductId" class="top">
+                    <div class="top-row">
+                        <span class="name">@t.Name</span>
+                        <span class="top-figs">@StockText.BaseQty(t.Qty, t.BaseUnit) · <b>@Fmt.Peso(t.Sales)</b></span>
+                    </div>
+                    <div class="track" aria-hidden="true"><div class="fill acc" style="width:@Width(t.Sales, max)"></div></div>
+                </div>
+            }
+        </section>
+
+        <section class="card list" aria-labelledby="h-margin">
+            <div class="section-head">
+                <h2 id="h-margin" class="card-title">@L["Reports.MarginTitle"]</h2>
+                <span class="muted small">@L["Reports.MarginSub"]</span>
+            </div>
+            @if (r.Categories.Count == 0)
+            {
+                <span class="muted">@L["Reports.TopNone"]</span>
+            }
+            @foreach (var c in r.Categories)
+            {
+                var thin = c.Margin < ThinMargin;
+                <div @key="c.CategoryId?.ToString() ?? c.Name" class="margin @(thin ? "thin" : null)">
+                    <span class="name">@CategoryName(c)</span>
+                    <div class="track tall" aria-hidden="true"><div class="fill @(thin ? "warn" : "acc")" style="width:@Width(Math.Max(0, c.Margin), MarginScale(r))"></div></div>
+                    <span class="pct">@Fmt.Percent(c.Margin)</span>
+                </div>
+            }
+            @if (ThinNames(r) is { } thinNames)
+            {
+                <span class="muted small note">@L["Reports.MarginThin", thinNames, Fmt.Rate(ThinMargin)]</span>
+            }
+        </section>
+    </div>
+
+    <div class="row-3">
+        <section class="card list" aria-labelledby="h-cashier">
+            <h2 id="h-cashier" class="card-title">@L["Reports.CashierTitle"]</h2>
+            @if (r.Shifts.Count == 0)
+            {
+                <span class="muted">@L["Reports.NoShifts"]</span>
+            }
+            @foreach (var s in r.Shifts)
+            {
+                <div @key="s.ShiftId" class="person">
+                    <span class="ini" aria-hidden="true">@JwtClaims.Initials(s.CashierName)</span>
+                    <span class="person-text"><span class="person-name">@s.CashierName</span><span class="person-meta">@ShiftMeta(s)</span></span>
+                    <span class="person-total">@Fmt.Peso(s.Total)</span>
+                </div>
+            }
+        </section>
+        @StockSections
+    </div>
+}
+
+@if (IsEmpty && _status is null)
+{
+    <div class="row-3">@StockSections</div>
+}
+
+@code {
+    /// <summary>Low stock and expiring soon (from the inventory endpoints); hidden when the role can't see stock.</summary>
+    private RenderFragment StockSections => __builder =>
+    {
+        if (_canStock)
+        {
+            <section class="card list" aria-labelledby="h-low">
+                <div class="section-head">
+                    <h2 id="h-low" class="card-title">@L["Reports.LowTitle"]</h2>
+                    @if (_low.Count > 0)
+                    {
+                        <a class="link" href="@Routes.NewPurchaseOrder(null, _low.Select(p => p.Id))">@L["Reports.CreatePo"]</a>
+                    }
+                </div>
+                @if (_lowStatus is { } lowFailure)
+                {
+                    <span class="muted">@(lowFailure == ApiStatus.Offline ? L["State.OfflineBody"] : L["State.ErrorBody"])</span>
+                }
+                else if (_low.Count == 0)
+                {
+                    <span class="muted">@L["Reports.LowNone"]</span>
+                }
+                @foreach (var p in _low)
+                {
+                    var outOfStock = p.StockOnHand <= 0;
+                    <div @key="p.Id" class="stock-row">
+                        <span class="name">@p.Name</span>
+                        <span class="qty @(outOfStock ? "bad" : "warn")">@(outOfStock ? L["Products.Out"] : Fmt.Qty(p.StockOnHand) + " / " + Fmt.Qty(p.ReorderLevel))</span>
+                    </div>
+                }
+            </section>
+
+            <section class="card list" aria-labelledby="h-exp">
+                <div class="section-head">
+                    <h2 id="h-exp" class="card-title">@L["Reports.ExpTitle"]</h2>
+                    <a class="link" href="@Routes.InventoryTab("exp")">@L["Reports.ViewAll"]</a>
+                </div>
+                @if (_expStatus is { } expFailure)
+                {
+                    <span class="muted">@(expFailure == ApiStatus.Offline ? L["State.OfflineBody"] : L["State.ErrorBody"])</span>
+                }
+                else if (_expiring.Count == 0)
+                {
+                    <span class="muted">@L["Reports.ExpNone"]</span>
+                }
+                @foreach (var lot in _expiring)
+                {
+                    <div @key="lot.Id" class="stock-row">
+                        <span class="name-col"><span class="name">@lot.ProductName</span><span class="muted small">@StockText.BaseQty(lot.QtyRemaining, lot.BaseUnit)</span></span>
+                        <span class="when @WhenClass(lot)">@WhenText(lot)</span>
+                    </div>
+                }
+            </section>
+        }
+    };
+}

@@ -1,0 +1,12 @@
+.wallets { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.wallet { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.wallet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wallet-name { font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink3); }
+.wallet-balance { font-size: 30px; line-height: 1.05; font-weight: 800; }
+.wallet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.small { font-size: 13px; }
+.strong { font-weight: 700; }
+.history { margin-top: 16px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more { align-self: center; }

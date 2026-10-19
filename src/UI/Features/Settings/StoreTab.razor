@@ -1,0 +1,150 @@
+@implements IDisposable
+@inject ISettingsClient SettingsApi
+
+@if (_status is { } failure)
+{
+    <StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" />
+}
+else if (_ctx is null)
+{
+    <StateView Kind="StateKind.Loading" />
+}
+else
+{
+    <EditForm EditContext="_ctx" OnValidSubmit="SaveAsync" FormName="@("store-" + Section)">
+        <ContractValidator @ref="_validator" Build="() => _form.ToDto()" />
+        @if (Section == StoreSection.Store)
+        {
+            <section class="panel card">
+                <span class="intro">@L["Settings.StoreIntro"]</span>
+                <div class="grid">
+                    <label class="field">@L["Settings.StoreName"]<InputText class="input" @bind-Value="_form.StoreName" /><ValidationMessage For="() => _form.StoreName" /></label>
+                    <label class="field">@L["Settings.Operator"]<InputText class="input" @bind-Value="_form.OperatorName" /><ValidationMessage For="() => _form.OperatorName" /></label>
+                    <label class="field">@L["Settings.Address"]<InputText class="input" @bind-Value="_form.Address" /><ValidationMessage For="() => _form.Address" /></label>
+                    <label class="field">@L["Settings.Tin"]<InputText class="input" @bind-Value="_form.VatRegTin" /><ValidationMessage For="() => _form.VatRegTin" /></label>
+                    <label class="field">@L["Settings.Provider"]<InputText class="input" @bind-Value="_form.PosProviderName" /><ValidationMessage For="() => _form.PosProviderName" /></label>
+                    <label class="field">@L["Settings.Accreditation"]<InputText class="input" @bind-Value="_form.AccreditationNo" /><ValidationMessage For="() => _form.AccreditationNo" /></label>
+                    <label class="field">@L["Settings.Footer"]<InputText class="input" @bind-Value="_form.ReceiptFooter" /><ValidationMessage For="() => _form.ReceiptFooter" /></label>
+                </div>
+                <span class="field-hint">@L["Settings.TerminalFieldsHint"]</span>
+            </section>
+        }
+        else
+        {
+            <section class="panel rows">
+                <div class="tax-row">
+                    <span class="tax-text"><span class="tax-title">@L["Settings.VatRegistered"]</span><span class="tax-sub">@L["Settings.VatRegisteredSub"]</span></span>
+                    <InputCheckbox class="switch" @bind-Value="_form.VatRegistered" aria-label="@L["Settings.VatRegistered"]" />
+                </div>
+                <div class="tax-row">
+                    <span class="tax-text"><span class="tax-title">@L["Settings.PricesIncludeVat"]</span><span class="tax-sub">@L["Settings.PricesIncludeVatSub"]</span></span>
+                    <InputCheckbox class="switch" @bind-Value="_form.PricesIncludeVat" aria-label="@L["Settings.PricesIncludeVat"]" />
+                </div>
+                @foreach (var rate in Rates)
+                {
+                    <div @key="rate.Name" class="tax-row">
+                        <span class="tax-text"><span class="tax-title">@rate.Title</span><span class="tax-sub">@rate.Sub</span></span>
+                        <span class="pct">
+                            <input class="input pct-input" type="text" inputmode="decimal" aria-label="@rate.Title"
+                                   value="@((rate.Get() * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))"
+                                   @onchange="e => SetPercent(rate, e.Value)" />
+                            <span>%</span>
+                        </span>
+                        <ValidationMessage For="rate.For" />
+                    </div>
+                }
+                <div class="tax-row">
+                    <span class="tax-text"><span class="tax-title">@L["Settings.Shortage"]</span><span class="tax-sub">@L["Settings.ShortageSub"]</span></span>
+                    <span class="pct"><span>&#x20B1;</span><InputNumber class="input pct-input" @bind-Value="_form.ShortageApprovalThreshold" aria-label="@L["Settings.Shortage"]" /></span>
+                    <ValidationMessage For="() => _form.ShortageApprovalThreshold" />
+                </div>
+            </section>
+        }
+        <div class="actions">
+            @if (_message is not null)
+            {
+                <span class="pill @(_ok ? "pill-ok" : "pill-bad")" role="status">@_message</span>
+            }
+            <button type="submit" class="btn btn-primary" disabled="@_busy">@(_busy ? L["Common.Saving"] : L["Common.Save"])</button>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private StoreForm _form = new();
+    private EditContext? _ctx;
+    private ContractValidator? _validator;
+    private ApiStatus? _status;
+    private string? _message;
+    private bool _ok;
+    private bool _busy;
+
+    [Parameter] public StoreSection Section { get; set; }
+
+    private sealed record Rate(string Name, string Title, string Sub, Func<decimal> Get, Action<decimal> Set, System.Linq.Expressions.Expression<Func<decimal>> For);
+
+    private IEnumerable<Rate> Rates =>
+    [
+        new(nameof(StoreForm.VatRate), L["Settings.VatRate"], L["Settings.VatRateSub"], () => _form.VatRate, v => _form.VatRate = v, () => _form.VatRate),
+        new(nameof(StoreForm.ScPwdRate), L["Settings.ScPwd"], L["Settings.ScPwdSub"], () => _form.ScPwdRate, v => _form.ScPwdRate = v, () => _form.ScPwdRate),
+        new(nameof(StoreForm.BnpcRate), L["Settings.Bnpc"], L["Settings.BnpcSub"], () => _form.BnpcRate, v => _form.BnpcRate = v, () => _form.BnpcRate),
+        new(nameof(StoreForm.ManagerManualDiscountMax), L["Settings.ManualMax"], L["Settings.ManualMaxSub"], () => _form.ManagerManualDiscountMax, v => _form.ManagerManualDiscountMax = v, () => _form.ManagerManualDiscountMax),
+        new(nameof(StoreForm.MarginWarnFloor), L["Settings.MarginFloor"], L["Settings.MarginFloorSub"], () => _form.MarginWarnFloor, v => _form.MarginWarnFloor = v, () => _form.MarginWarnFloor),
+    ];
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _status = null;
+        var result = await SettingsApi.GetStoreAsync(_cts.Token);
+        if (result.IsOk)
+        {
+            _form = StoreForm.From(result.Value!);
+            _ctx = new EditContext(_form);
+        }
+        else if (result.Status != ApiStatus.Cancelled)
+        {
+            _status = result.Status;
+        }
+    }
+
+    private void SetPercent(Rate rate, object? value)
+    {
+        if (Fmt.ParseDecimal(value?.ToString()) is { } pct)
+        {
+            rate.Set(pct / 100m);
+            _ctx?.NotifyFieldChanged(new FieldIdentifier(_form, rate.Name));
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _message = null;
+        var result = await SettingsApi.SaveStoreAsync(_form.ToDto(), _cts.Token);
+        _busy = false;
+        if (result.IsOk)
+        {
+            _ok = true;
+            _message = L["Common.Saved"];
+            return;
+        }
+
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        _ok = false;
+        var unmatched = _validator?.ShowProblem(result.Problem) ?? [];
+        _message = result.IsOffline ? L["State.OfflineBody"] : unmatched.Count > 0 ? string.Join(" ", unmatched) : result.Problem.Message ?? L["State.ErrorBody"];
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

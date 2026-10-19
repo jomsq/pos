@@ -1,0 +1,23 @@
+# Rendered at container start; only env vars that exist (like API_URL) are substituted.
+server {
+  listen 8080;
+  root /usr/share/nginx/html;
+  index index.html;
+  gzip_static on;
+
+  # Runtime config for the Blazor app
+  location = /appsettings.json {
+    default_type application/json;
+    add_header Cache-Control "no-store";
+    return 200 '{"ApiUrl":"${API_URL}"}';
+  }
+
+  location = /index.html {
+    add_header Cache-Control "no-cache";
+  }
+
+  # Client-side routing: send unknown paths to index.html
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}

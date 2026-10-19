@@ -1,0 +1,17 @@
+.register-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+.card { width: 480px; max-width: 100%; padding: 28px; display: flex; flex-direction: column; gap: 16px; border-radius: 18px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-name { font-size: 17px; font-weight: 800; }
+.title { font-size: 26px; font-weight: 800; }
+.body, .hint { margin: 0; font-size: 14px; color: var(--ink2); line-height: 1.4; }
+.hint { color: var(--ink3); font-size: 13px; }
+::deep .form { display: flex; flex-direction: column; gap: 14px; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.terminal {
+    min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--panel); text-align: left;
+}
+.terminal:hover:not(:disabled) { border-color: var(--acc); background: var(--accSoft); }
+.terminal-name { font-size: 16px; font-weight: 700; }
+.terminal-code { font-size: 14px; color: var(--ink3); }
+.back { font-size: 14px; font-weight: 700; color: var(--info); }

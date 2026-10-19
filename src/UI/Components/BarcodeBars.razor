@@ -1,0 +1,19 @@
+@* Bars of an EAN-13 (or Code 39) barcode as inline SVG, stretched to the box it sits in. *@
+@if (Pattern is { } p)
+{
+    <svg class="bars @Class" viewBox="0 0 @p.TotalWidth 100" preserveAspectRatio="none" shape-rendering="crispEdges"
+         aria-hidden="true" focusable="false" data-modules="@p.Modules" style="@Style">
+        @foreach (var bar in p.Bars)
+        {
+            <rect @key="bar.X" x="@(p.QuietLeft + bar.X)" y="0" width="@bar.Width" height="100" fill="#111"></rect>
+        }
+    </svg>
+}
+
+@code {
+    [Parameter, EditorRequired] public BarcodePattern? Pattern { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public string? Style { get; set; }
+}

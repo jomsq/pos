@@ -1,0 +1,103 @@
+@* One sale: the receipt as printed, its refunds and the actions (reprint, refund). Shared by the counter and the back office. *@
+@inject ReceiptLayout Layout
+
+<div class="detail">
+    <div class="head">
+        <div class="head-text">
+            <span class="si">@L["Sales.SiTitle", Detail.Receipt.SiNo]</span>
+            <span class="meta">@Meta</span>
+        </div>
+        @if (RefundedTotal > 0)
+        {
+            <span class="pill @(FullyRefunded ? "pill-bad" : "pill-warn")">@(FullyRefunded ? L["Sales.FullyRefunded"] : L["Sales.Refunded", Fmt.Peso(RefundedTotal)])</span>
+        }
+    </div>
+
+    <div class="actions">
+        <button type="button" class="btn reprint" disabled="@Busy" @onclick="OnReprint">
+            <Icon Name="printer" Size="18" />@L["Sales.Reprint"]
+        </button>
+        @if (ShowRefund)
+        {
+            <button type="button" class="btn btn-danger refund" disabled="@(Busy || RefundBlocked is not null)" @onclick="OnRefund">
+                @if (RefundNeedsPin)
+                {
+                    <Icon Name="lock" Size="18" />
+                }
+                @L["Sales.Refund"]
+            </button>
+        }
+    </div>
+    @if (RefundBlocked is not null && ShowRefund)
+    {
+        <span class="hint">@RefundBlocked</span>
+    }
+    else if (Note is not null)
+    {
+        <span class="hint">@Note</span>
+    }
+
+    @if (Detail.Refunds.Count > 0)
+    {
+        <section class="refunds" aria-label="@L["Sales.RefundsTitle"]">
+            <span class="eyebrow">@L["Sales.RefundsTitle"]</span>
+            @foreach (var r in Detail.Refunds)
+            {
+                <div @key="r.Id" class="refund-row">
+                    <span class="mono">@L["Sales.RfNo", r.Number]</span>
+                    <span class="dim">@Fmt.DayTime(r.CreatedAt) · @Layout.MethodName(r.Method) · @Layout.ReasonName(r.Reason)</span>
+                    <span class="spacer"></span>
+                    <span class="strong">@Fmt.Less(r.Totals.Total)</span>
+                    @if (OnReprintRefund.HasDelegate)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline" disabled="@Busy" @onclick="() => OnReprintRefund.InvokeAsync(r)"
+                                aria-label="@L["Sales.ReprintRefundAria", r.Number]">@L["Sales.ReprintShort"]</button>
+                    }
+                </div>
+            }
+        </section>
+    }
+
+    <div class="paper-wrap">
+        <ReceiptPreview Document="Layout.BuildReceipt(Detail.Receipt, Width, Detail.Receipt.ReprintCount > 0, Detail.VatRate)"
+                        AriaLabel="@L["Sales.SiTitle", Detail.Receipt.SiNo]" />
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SaleDetailDto Detail { get; set; } = default!;
+
+    [Parameter] public PaperWidth Width { get; set; } = PaperWidth.Mm58;
+
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public bool ShowRefund { get; set; }
+
+    [Parameter] public bool RefundNeedsPin { get; set; }
+
+    /// <summary>Why a refund can't be done right now (denied, nothing left); null when it can.</summary>
+    [Parameter] public string? RefundDenied { get; set; }
+
+    /// <summary>Shown under the buttons, e.g. "Refunds are done at a counter".</summary>
+    [Parameter] public string? Note { get; set; }
+
+    [Parameter] public EventCallback OnReprint { get; set; }
+
+    [Parameter] public EventCallback OnRefund { get; set; }
+
+    [Parameter] public EventCallback<RefundDto> OnReprintRefund { get; set; }
+
+    private decimal RefundedTotal => Detail.RefundedSoFar.Total;
+
+    private bool FullyRefunded => Detail.Lines.Count > 0 && Detail.Lines.All(l => l.QtyRefunded >= l.QtySold);
+
+    private string? RefundBlocked => RefundDenied ?? (FullyRefunded ? L["Sales.NothingToRefund"].Value : null);
+
+    private string Meta => string.Join(" · ", new[]
+    {
+        Fmt.DateShort(Fmt.ToLocal(Detail.Receipt.CreatedAt)) + " " + Fmt.Time(Detail.Receipt.CreatedAt),
+        Detail.Receipt.CashierName,
+        Detail.Receipt.TerminalCode,
+        Fmt.Peso(Detail.Receipt.Totals.Total),
+    });
+}

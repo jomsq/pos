@@ -1,0 +1,159 @@
+@* Daily net sales as single-hue bars (plain SVG). One series: no legend, the section title names it.
+   Today's bar uses --acc; only today and the highest day get a direct label. Each day has a hover/focus
+   target wider than its bar with a tooltip, and the same numbers are in a table (hidden until asked for). *@
+
+<div class="chart" style="--w:@(ChartMath.Num(W))">
+    <div class="plot">
+        <svg viewBox="0 0 @ChartMath.Num(W) @ChartMath.Num(H)" role="group" aria-label="@AriaSummary" focusable="false">
+            @foreach (var tick in Ticks)
+            {
+                var y = Y(tick);
+                <g @key="tick">
+                    <line class="@(tick == 0 ? "axis" : "grid")" x1="@ChartMath.Num(Left)" x2="@ChartMath.Num(W - Right)" y1="@ChartMath.Num(y)" y2="@ChartMath.Num(y)"></line>
+                    <text class="tick" x="@ChartMath.Num(Left - 6)" y="@ChartMath.Num(y + 4)" text-anchor="end" aria-hidden="true">@ChartMath.ShortPeso(tick)</text>
+                </g>
+            }
+            @for (var i = 0; i < Days.Count; i++)
+            {
+                var index = i;
+                var day = Days[index];
+                var isToday = day.Date == Today;
+                var x = SlotX(index);
+                var top = Y(Math.Max(0, day.NetSales));
+                var active = _active == index;
+                <g @key="day.Date">
+                    @if (active)
+                    {
+                        <rect class="hover-bg" x="@ChartMath.Num(x)" y="@ChartMath.Num(Top)" width="@ChartMath.Num(Slot)" height="@ChartMath.Num(Baseline - Top)" rx="4"></rect>
+                    }
+                    @if (day.NetSales > 0)
+                    {
+                        <path class="bar @(isToday ? "today" : null)" data-date="@day.Date.ToString("yyyy-MM-dd")" d="@ChartMath.BarPath(x + Gap / 2, Slot - Gap, top, Baseline)"></path>
+                    }
+                    @if (isToday || index == MaxIndex)
+                    {
+                        <g class="label">
+                            <text class="value @(isToday ? "today" : null)" x="@ChartMath.Num(x + Slot / 2)" y="@ChartMath.Num(top - 6)" text-anchor="middle" aria-hidden="true">@ChartMath.ShortPeso(day.NetSales)</text>
+                        </g>
+                    }
+                    <text class="day @(isToday ? "today" : null)" x="@ChartMath.Num(x + Slot / 2)" y="@ChartMath.Num(Baseline + 16)" text-anchor="middle" aria-hidden="true">@DayLabel(day.Date)</text>
+                    <rect class="hit" x="@ChartMath.Num(x)" y="@ChartMath.Num(Top - 18)" width="@ChartMath.Num(Slot)" height="@ChartMath.Num(H - Top + 18)"
+                          tabindex="0" role="img" aria-label="@PointText(day)"
+                          @onmouseenter="() => _active = index" @onmouseleave="() => Clear(index)"
+                          @onfocus="() => _active = index" @onblur="() => Clear(index)"></rect>
+                </g>
+            }
+        </svg>
+        @if (_active is { } a && a < Days.Count)
+        {
+            var d = Days[a];
+            <div class="tooltip" aria-hidden="true" style="left:@(ChartMath.Num((SlotX(a) + Slot / 2) / W * 100))%;top:@(ChartMath.Num(Y(Math.Max(0, d.NetSales)) / H * 100))%">
+                <span class="tt-date">@Fmt.DateShort(d.Date.ToDateTime(TimeOnly.MinValue))</span>
+                <span class="tt-value">@Fmt.Peso(d.NetSales)</span>
+                <span class="tt-sub">@L["Reports.Transactions", d.Transactions]</span>
+            </div>
+        }
+    </div>
+
+    <div class="table-toggle">
+        <button type="button" class="btn btn-sm btn-ghost" aria-expanded="@(_showTable ? "true" : "false")" aria-controls="@TableId"
+                @onclick="() => _showTable = !_showTable">@(_showTable ? L["Reports.HideTable"] : L["Reports.ShowTable"])</button>
+    </div>
+    <table id="@TableId" class="data @(_showTable ? null : "sr-only")" data-testid="daily-table">
+        <caption class="sr-only">@Caption</caption>
+        <thead>
+            <tr><th scope="col">@L["Reports.ColDate"]</th><th scope="col" class="r">@L["Reports.ColNetSales"]</th><th scope="col" class="r">@L["Reports.ColTransactions"]</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var day in Days)
+            {
+                <tr @key="day.Date" class="@(day.Date == Today ? "today" : null)">
+                    <th scope="row">@Fmt.DateShort(day.Date.ToDateTime(TimeOnly.MinValue))</th>
+                    <td class="r">@Fmt.Peso(day.NetSales)</td>
+                    <td class="r">@day.Transactions</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private const double W = 700;
+    private const double H = 230;
+    private const double Left = 48;
+    private const double Right = 6;
+    private const double Top = 26;
+    private const double Bottom = 26;
+    private const double Gap = 2;
+    private static int _ids;
+    private readonly string TableId = "daily-table-" + Interlocked.Increment(ref _ids);
+    private int? _active;
+    private bool _showTable;
+
+    [Parameter, EditorRequired] public IReadOnlyList<DailySalesDto> Days { get; set; } = [];
+
+    /// <summary>The store's today; that bar is highlighted.</summary>
+    [Parameter] public DateOnly? Today { get; set; }
+
+    /// <summary>Accessible name of the chart and table (the visible title is the section heading).</summary>
+    [Parameter] public string Caption { get; set; } = "";
+
+    private double Baseline => H - Bottom;
+
+    private double Slot => Days.Count == 0 ? 0 : (W - Left - Right) / Days.Count;
+
+    private decimal Max => ChartMath.NiceCeiling(Days.Count == 0 ? 0 : Days.Max(d => d.NetSales));
+
+    private IEnumerable<decimal> Ticks => [0m, Max / 2, Max];
+
+    private int MaxIndex
+    {
+        get
+        {
+            var best = -1;
+            for (var i = 0; i < Days.Count; i++)
+            {
+                if (Days[i].NetSales > 0 && (best < 0 || Days[i].NetSales > Days[best].NetSales))
+                {
+                    best = i;
+                }
+            }
+
+            return best;
+        }
+    }
+
+    private string AriaSummary
+    {
+        get
+        {
+            if (Days.Count == 0)
+            {
+                return Caption;
+            }
+
+            var low = Days.Min(d => d.NetSales);
+            var high = Days.Max(d => d.NetSales);
+            return L["Reports.ChartAria", Caption, Fmt.DateShort(Days[0].Date.ToDateTime(TimeOnly.MinValue)),
+                Fmt.DateShort(Days[^1].Date.ToDateTime(TimeOnly.MinValue)), Fmt.Peso(low), Fmt.Peso(high)];
+        }
+    }
+
+    private double SlotX(int index) => Left + index * Slot;
+
+    private double Y(decimal value) => Baseline - (double)(value / Max) * (Baseline - Top);
+
+    private string PointText(DailySalesDto day) =>
+        L["Reports.PointAria", Fmt.DateShort(day.Date.ToDateTime(TimeOnly.MinValue)), Fmt.Peso(day.NetSales), day.Transactions];
+
+    private static string DayLabel(DateOnly date) =>
+        date.ToString("ddd", System.Globalization.CultureInfo.InvariantCulture)[..1] + " " + date.Day.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private void Clear(int index)
+    {
+        if (_active == index)
+        {
+            _active = null;
+        }
+    }
+}

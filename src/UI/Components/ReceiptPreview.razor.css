@@ -1,0 +1,31 @@
+.paper {
+    box-sizing: border-box;
+    background: #FFFFFF;
+    color: #111111;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    line-height: 1.45;
+    box-shadow: 0 2px 0 #D9D9D9, 0 10px 30px rgba(0, 0, 0, .12);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.paper-58 { width: 240px; padding: 14px 12px 20px; font-size: 10.5px; }
+.paper-80 { width: 340px; padding: 18px 18px 24px; font-size: 12.5px; }
+.selected { outline: 3px solid var(--acc); outline-offset: 6px; }
+
+.rule { border-top: 1px dashed #111; margin: 8px 0; }
+.blank { height: 1.45em; }
+.boxed { text-align: center; font-weight: 700; border: 1.5px solid #111; padding: 2px 0; margin-bottom: 8px; letter-spacing: .2em; }
+.pair { display: flex; justify-content: space-between; gap: 8px; }
+.pair > span:last-child { text-align: right; white-space: nowrap; }
+.bold { font-weight: 700; }
+.size-tall { font-size: 1.15em; }
+.size-double { font-size: 1.35em; margin: 4px 0; }
+.align-center { text-align: center; }
+.align-right { text-align: right; }
+
+.barcode-block { margin: 6px 0 2px; }
+.bars { display: flex; justify-content: center; height: 40px; }
+.paper-80 .bars { height: 52px; }
+.bars > span { display: block; height: 100%; }
+.barcode-text { text-align: center; letter-spacing: .15em; }

@@ -1,0 +1,5 @@
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+h1 { flex: 1 1 200px; font-size: 28px; font-weight: 800; }
+.sub { font-size: 14px; color: var(--ink3); }
+.tabs { align-self: flex-start; grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(140px, auto)); border-radius: 12px; max-width: 100%; }
+.tabs > button { height: 44px; padding: 0 16px; border-radius: 9px; }

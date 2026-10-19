@@ -1,0 +1,292 @@
+@page "/counter/services"
+@layout CounterLayout
+@inherits CounterPageBase
+
+<PageTitle>@L["ES.Title"]</PageTitle>
+
+<div class="counter-screen">
+    <header class="counter-header">
+        <button type="button" class="btn btn-md btn-outline back" @onclick="Back">&#x2190; @L["ES.BackToCheckout"] <span class="kbd-inline muted">@L["Key.Esc"]</span></button>
+        <span class="counter-header-title">@L["ES.Heading"]</span>
+        <span class="counter-header-sub">@L["ES.HeadingSub"]</span>
+        <span class="spacer"></span>
+        <span class="who">@Counter.User?.Name · @Counter.CounterName</span>
+    </header>
+
+    @if (!Connection.IsOnline && Ready)
+    {
+        <div class="offline" role="status">
+            <Icon Name="wifi-off" Size="18" />
+            <span>@L["ES.OfflineBanner"]</span>
+        </div>
+    }
+
+    @if (LoadFailure is { } failure)
+    {
+        <StateView Kind="StateView.For(failure)" OnRetry="LoadSessionAsync" Class="fill" />
+    }
+    else if (!Ready)
+    {
+        <StateView Kind="StateKind.Loading" Class="fill" />
+    }
+    else if (_denied)
+    {
+        <StateView Kind="StateKind.Empty" IconName="lock" Title="@L["ES.DeniedTitle"]" Message="@L["ES.DeniedBody"]" Class="fill">
+            <button type="button" class="btn" @onclick="Back">@L["ES.BackToCheckout"]</button>
+        </StateView>
+    }
+    else if (_status is { } status)
+    {
+        <StateView Kind="StateView.For(status)" OnRetry="LoadAsync" Class="fill" />
+    }
+    else if (_loading || _today is null)
+    {
+        <StateView Kind="StateKind.Loading" Class="fill" />
+    }
+    else
+    {
+        var today = _today;
+        <main class="counter-main es">
+            <aside class="side">
+                <div class="tabs" role="tablist" aria-label="@L["ES.Service"]">
+                    @for (var i = 0; i < TabOrder.Length; i++)
+                    {
+                        var type = TabOrder[i];
+                        var key = "Alt+" + (i + 1);
+                        <button @key="type" type="button" role="tab" class="tab" aria-selected="@(_tab == type ? "true" : "false")" @onclick="() => SelectTab(type)">
+                            <span class="tab-text"><span class="tab-label">@Title(type)</span><span class="tab-sub">@TabSub(type)</span></span>
+                            <span class="tab-key">@key</span>
+                        </button>
+                    }
+                </div>
+                <div class="spacer"></div>
+                <div class="panel box" data-testid="balances">
+                    <span class="box-title">@L["ES.BalancesNow"]</span>
+                    @foreach (var w in today.Wallets.OrderBy(w => w.Kind))
+                    {
+                        <div @key="w.Kind" class="box-row"><span class="box-label">@WalletName(w.Kind)</span><span class="box-value @(w.Balance < w.LowThreshold ? "warn" : null)">@Fmt.Peso(w.Balance)</span></div>
+                    }
+                    <div class="box-row"><span class="box-label">@L["ES.DrawerCash"]</span><span class="box-value">@Fmt.Peso(today.DrawerCash)</span></div>
+                </div>
+                <div class="panel box small" data-testid="today">
+                    <span class="box-title">@L["ES.Today"]</span>
+                    <div class="box-row"><span class="box-label">@L["ES.Transactions"]</span><span class="strong">@today.Count</span></div>
+                    <div class="box-row"><span class="box-label">@L["ES.Income"]</span><span class="box-value acc">@Fmt.Peso(today.Income)</span></div>
+                </div>
+            </aside>
+
+            <section class="panel form" aria-label="@Title(_tab)">
+                @if (_flash is not null)
+                {
+                    <div class="banner banner-ok" role="status">
+                        <span class="spacer">@_flash</span>
+                        <button type="button" class="btn btn-sm btn-ghost" aria-label="@L["Common.Dismiss"]" @onclick="() => _flash = null"><Icon Name="x" Size="16" /></button>
+                    </div>
+                }
+
+                @if (IsWalletTab)
+                {
+                    <div class="title-row">
+                        <span class="form-title">@Title(_tab)</span>
+                        <span class="muted small">@StoreGCashLine</span>
+                    </div>
+                    <ol class="steps">
+                        @foreach (var step in Steps)
+                        {
+                            <li @key="step">@step</li>
+                        }
+                    </ol>
+                    <div class="two">
+                        <label class="field">@NumberLabel
+                            <input class="input big-input mono" type="tel" autocomplete="off" value="@D.Number" @oninput="OnNumberInput"
+                                   aria-invalid="@(ErrorFor("customerNumber") is null ? null : "true")" />
+                            @if (ErrorFor("customerNumber") is { } numberError)
+                            {
+                                <span class="field-error">@numberError</span>
+                            }
+                        </label>
+                        <label class="field">@NameLabel
+                            <input class="input big-input name" type="text" autocomplete="off" maxlength="120" @bind="D.Name" @bind:event="oninput" />
+                        </label>
+                    </div>
+                }
+                else if (_tab == EServiceType.Load)
+                {
+                    <span class="form-title">@Title(_tab)</span>
+                    <div class="load-row">
+                        <label class="field grow">@L["ES.MobileNumber"]
+                            <input class="input big-input mono" type="tel" autocomplete="off" value="@D.Number" @oninput="OnNumberInput"
+                                   aria-invalid="@(ErrorFor("customerNumber") is null ? null : "true")" />
+                        </label>
+                        <div class="seg networks" role="group" aria-label="@L["ES.Network"]">
+                            @foreach (var n in Networks)
+                            {
+                                <button @key="n" type="button" aria-pressed="@(D.Network == n ? "true" : "false")" @onclick="() => PickNetwork(n)">@Printing.NetworkName(n)</button>
+                            }
+                        </div>
+                    </div>
+                    @if (ErrorFor("customerNumber") is { } loadNumberError)
+                    {
+                        <span class="field-error">@loadNumberError</span>
+                    }
+                    @if (ErrorFor("network") is { } networkError)
+                    {
+                        <span class="field-error">@networkError</span>
+                    }
+                    <span class="muted small">@L["ES.NetworkHint"]</span>
+                    <div class="seg" role="group" aria-label="@L["ES.LoadType"]">
+                        <button type="button" aria-pressed="@(!D.PromoMode ? "true" : "false")" @onclick="() => SetLoadKind(false)">@L["ES.RegularLoad"]</button>
+                        <button type="button" aria-pressed="@(D.PromoMode ? "true" : "false")" @onclick="() => SetLoadKind(true)">@L["ES.Promos"]</button>
+                    </div>
+                }
+                else
+                {
+                    <span class="form-title">@Title(_tab)</span>
+                    @if (_billersStatus is { } billersFailure)
+                    {
+                        <div class="banner banner-bad" role="alert">
+                            <span class="spacer">@(billersFailure == ApiStatus.Offline ? L["State.OfflineBody"] : L["ES.BillersFailed"])</span>
+                            <button type="button" class="btn btn-sm" @onclick="ReloadBillersAsync">@L["State.Retry"]</button>
+                        </div>
+                    }
+                    else if (_billers.Count == 0)
+                    {
+                        <span class="muted">@L["ES.NoBillers"]</span>
+                    }
+                    else
+                    {
+                        <div class="cats" role="group" aria-label="@L["ES.Category"]">
+                            <button type="button" class="chip" aria-pressed="@(_billerCategory is null ? "true" : "false")" @onclick="() => PickCategory(null)">@L["ES.CategoryAll"]</button>
+                            @foreach (var c in BillerCategories)
+                            {
+                                <button @key="c" type="button" class="chip" aria-pressed="@(string.Equals(_billerCategory, c, StringComparison.OrdinalIgnoreCase) ? "true" : "false")" @onclick="() => PickCategory(c)">@c</button>
+                            }
+                        </div>
+                        <div class="billers" role="group" aria-label="@L["ES.Biller"]">
+                            @foreach (var b in VisibleBillers)
+                            {
+                                <button @key="b.Id" type="button" class="biller" aria-pressed="@(D.BillerId == b.Id ? "true" : "false")" @onclick="() => PickBiller(b.Id)">@b.Name</button>
+                            }
+                        </div>
+                    }
+                    @if (ErrorFor("billerId") is { } billerError)
+                    {
+                        <span class="field-error">@billerError</span>
+                    }
+                    <div class="three">
+                        <label class="field">@(Biller?.AccountLabel ?? L["ES.AccountNoDefault"])
+                            <input class="input mid-input mono" type="text" autocomplete="off" maxlength="40" @bind="D.AccountNo" @bind:event="oninput" @bind:after="ClearAccountNo"
+                                   aria-invalid="@(ErrorFor("accountNo") is null ? null : "true")" />
+                            @if (ErrorFor("accountNo") is { } accountNoError)
+                            {
+                                <span class="field-error">@accountNoError</span>
+                            }
+                        </label>
+                        <label class="field">@L["ES.AccountName"]
+                            <input class="input mid-input" type="text" autocomplete="off" maxlength="120" @bind="D.AccountName" @bind:event="oninput" @bind:after="ClearAccountName"
+                                   aria-invalid="@(ErrorFor("accountName") is null ? null : "true")" />
+                            @if (ErrorFor("accountName") is { } accountNameError)
+                            {
+                                <span class="field-error">@accountNameError</span>
+                            }
+                        </label>
+                        <label class="field">@L["ES.DueDate"]
+                            <input class="input mid-input" type="date" value="@D.DueDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" @onchange="OnDueDateChanged" />
+                        </label>
+                    </div>
+                }
+
+                <div class="amount">
+                    <span class="eyebrow">@AmountLabel</span>
+                    <label class="amount-box">
+                        <span class="amount-hint">@AmountHint</span>
+                        @if (_tab == EServiceType.Load)
+                        {
+                            <span class="amount-text" data-testid="amount">@Fmt.Peso(Amount)</span>
+                        }
+                        else
+                        {
+                            <input class="amount-input" type="text" inputmode="decimal" autocomplete="off" placeholder="₱0.00" aria-label="@AmountLabel"
+                                   value="@D.AmountText" @oninput="OnAmountInput" aria-invalid="@(ErrorFor("amount") is null ? null : "true")" />
+                        }
+                    </label>
+                    @if (ErrorFor("amount") is { } amountError)
+                    {
+                        <span class="field-error">@amountError</span>
+                    }
+                    @if (_tab == EServiceType.Load && D.PromoMode && _promosStatus is { } promosFailure)
+                    {
+                        <div class="banner banner-bad" role="alert">
+                            <span class="spacer">@(promosFailure == ApiStatus.Offline ? L["State.OfflineBody"] : L["ES.PromosFailed"])</span>
+                            <button type="button" class="btn btn-sm" @onclick="ReloadPromosAsync">@L["State.Retry"]</button>
+                        </div>
+                    }
+                    else if (_tab == EServiceType.Load && D.PromoMode && !VisiblePromos.Any())
+                    {
+                        <span class="muted">@L["ES.NoPromos"]</span>
+                    }
+                    <div class="chips">
+                        @foreach (var chip in Chips)
+                        {
+                            <button @key="chip.Key" type="button" class="amount-chip" aria-pressed="@(chip.Pressed ? "true" : "false")" @onclick="chip.Pick">
+                                <span class="chip-label">@chip.Label</span>
+                                @if (chip.Sub is not null)
+                                {
+                                    <span class="chip-sub">@chip.Sub</span>
+                                }
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                @if (_tab == EServiceType.CashOut)
+                {
+                    <div class="seg" role="group" aria-label="@L["ES.FeeHandling"]">
+                        <button type="button" aria-pressed="@(D.FeeMode == CashOutFeeMode.Deduct ? "true" : "false")" @onclick="() => D.FeeMode = CashOutFeeMode.Deduct">@L["ES.FeeDeduct"]</button>
+                        <button type="button" aria-pressed="@(D.FeeMode == CashOutFeeMode.OnTop ? "true" : "false")" @onclick="() => D.FeeMode = CashOutFeeMode.OnTop">@L["ES.FeeOnTop"]</button>
+                    </div>
+                }
+            </section>
+
+            <aside class="summary" aria-label="@L["ES.Summary"]">
+                <div class="panel sum">
+                    @foreach (var row in Summary)
+                    {
+                        <div @key="row.Key" class="sum-row @ToneClass(row.Kind)" data-testid="sum-@row.Key"><span>@row.Label</span><span class="sum-value">@row.Value</span></div>
+                    }
+                    <div class="spacer"></div>
+                    @foreach (var alert in Alerts)
+                    {
+                        <div @key="alert.Key" class="alert @alert.Tone" role="alert">@alert.Text</div>
+                    }
+                    <div class="collect @(GivesCash ? "give" : null)">
+                        <span class="big-label">@BigLabel</span>
+                        <span class="big-value" data-testid="big-value">@Fmt.Peso(BigValue)</span>
+                    </div>
+                    <label class="field">@RefLabel
+                        <input class="input mid-input mono" type="text" autocomplete="off" maxlength="40" placeholder="@L["ES.RefPlaceholder"]"
+                               @bind="D.Reference" @bind:event="oninput" @bind:after="ClearReference"
+                               aria-invalid="@(ErrorFor("referenceNo") is null ? null : "true")" />
+                        @if (ErrorFor("referenceNo") is { } refError)
+                        {
+                            <span class="field-error">@refError</span>
+                        }
+                    </label>
+                </div>
+                @if (BlockedLabel is { } blocked)
+                {
+                    <button type="button" class="confirm" disabled>@blocked</button>
+                }
+                else
+                {
+                    <button type="button" class="confirm ready" disabled="@_busy" @onclick="ConfirmAsync">
+                        <span class="confirm-label">@ConfirmLabel</span>
+                        <span class="kbd-outline">F12</span>
+                    </button>
+                }
+            </aside>
+        </main>
+    }
+
+    <StatusFooter DrawerDetail="@L["ES.DrawerOnConfirm"]" NetworkDetail="@L["ES.NetworkNeeded"]" />
+</div>

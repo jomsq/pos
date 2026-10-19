@@ -1,0 +1,110 @@
+@page "/counter/shift/open"
+@layout CounterLayout
+@inherits CounterPageBase
+@inject IShiftClient Shifts
+@inject ReceiptPrinting Printing
+
+<PageTitle>@L["ShiftOpen.Title"]</PageTitle>
+
+<div class="counter-screen">
+    <header class="counter-header">
+        <span class="counter-header-title">@L["ShiftOpen.Heading"]</span>
+        <span class="counter-header-sub">@HeaderLine</span>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-md btn-outline" @onclick="SignOutAsync">@L["Auth.SignOut"]</button>
+    </header>
+
+    @if (LoadFailure is { } failure)
+    {
+        <StateView Kind="StateView.For(failure)" OnRetry="LoadSessionAsync" Class="fill" />
+    }
+    else if (!Ready)
+    {
+        <StateView Kind="StateKind.Loading" Class="fill" />
+    }
+    else
+    {
+        <main class="counter-main">
+            <section class="count panel" aria-labelledby="count-title">
+                <div class="count-head">
+                    <span id="count-title" class="count-title">@L["ShiftOpen.CountTitle"]</span>
+                    <span class="count-hint">@L["ShiftOpen.CountHint"]</span>
+                </div>
+                <div class="denoms">
+                    @for (var i = 0; i < CashMath.Denominations.Count; i++)
+                    {
+                        var index = i;
+                        var (value, isCoin) = CashMath.Denominations[index];
+                        var kind = isCoin ? L["Cash.Coin"] : L["Cash.Bill"];
+                        var label = Fmt.Peso(value).Replace(".00", "");
+                        <div @key="index" class="denom">
+                            <span class="denom-label">@label</span>
+                            <span class="denom-kind">@kind</span>
+                            <button type="button" class="step" aria-label="@L["Cash.Fewer", label, kind]" @onclick="() => Step(index, -1)">&#x2212;</button>
+                            <input class="count-input" type="text" inputmode="numeric" aria-label="@L["Cash.CountOf", label, kind]"
+                                   value="@_counts[index]" @onchange="e => SetCount(index, e.Value)" />
+                            <button type="button" class="step" aria-label="@L["Cash.More", label, kind]" @onclick="() => Step(index, 1)">+</button>
+                            <span class="denom-sub @(_counts[index] == 0 ? "zero" : null)">@Fmt.Peso(value * _counts[index])</span>
+                        </div>
+                    }
+                </div>
+            </section>
+
+            <aside class="side">
+                <div class="panel float">
+                    <span class="eyebrow">@L["ShiftOpen.Float"]</span>
+                    <span class="float-total">@Fmt.Peso(Total)</span>
+                    @if (_lastClose is not null)
+                    {
+                        var diff = Total - _lastClose.FloatLeft;
+                        <span class="pill @(diff == 0 ? "pill-ok" : "pill-warn") compare" role="status">
+                            @(diff == 0 ? L["ShiftOpen.Matches"] : diff > 0 ? L["ShiftOpen.MoreThanLast", Fmt.Peso(diff)] : L["ShiftOpen.LessThanLast", Fmt.Peso(-diff)])
+                        </span>
+                    }
+                </div>
+                <div class="panel last">
+                    <span class="eyebrow">@L["ShiftOpen.LastShift"]</span>
+                    @if (_lastClose is null)
+                    {
+                        <span class="muted">@L["ShiftOpen.NoLastShift"]</span>
+                    }
+                    else
+                    {
+                        <div class="row"><span>@L["ShiftOpen.ClosedBy"]</span><span class="strong">@_lastClose.ClosedByName · @Fmt.DayTime(_lastClose.ClosedAt)</span></div>
+                        <div class="row"><span>@L["ShiftOpen.FloatLeft"]</span><span class="strong">@Fmt.Peso(_lastClose.FloatLeft)</span></div>
+                        <div class="row"><span>@L["ShiftOpen.Variance"]</span><span class="strong @(_lastClose.Variance == 0 ? "good" : "bad")">@Fmt.Peso(_lastClose.Variance)</span></div>
+                    }
+                </div>
+                @if (_message is not null)
+                {
+                    <div class="banner banner-warn" role="alert"><span>@_message</span></div>
+                }
+                <div class="spacer"></div>
+                @if (CanEndOfDay)
+                {
+                    <button type="button" class="btn z-btn" @onclick="() => _zOpen = true">
+                        @if (Counter.ModeFor(PermissionKey.EndOfDay) == PermissionMode.Pin)
+                        {
+                            <Icon Name="lock" Size="18" />
+                        }
+                        @L["ShiftOpen.RunZ"]
+                    </button>
+                }
+                <button type="button" class="btn drawer-btn" @onclick="OpenDrawerAsync" disabled="@(!Printing.Capabilities.SupportsDrawer)">
+                    @(Printing.Capabilities.SupportsDrawer ? L["ShiftOpen.OpenDrawer"] : L["Drawer.NotAvailableWeb"])
+                </button>
+                <button type="button" class="cta start" disabled="@_busy" @onclick="StartAsync">
+                    <span class="cta-title">@(_busy ? L["ShiftOpen.Starting"] : L["ShiftOpen.Start"])</span>
+                    <span class="kbd-outline">@L["Key.Enter"]</span>
+                </button>
+            </aside>
+        </main>
+    }
+</div>
+
+<DrawerOpener @ref="_drawer" OnDone="OnDrawerDone" />
+
+@if (_zOpen)
+{
+    <ZRunDialog Mode="Counter.ModeFor(PermissionKey.EndOfDay)" Width="Counter.Printer.PaperWidth" OnRan="OnZRanAsync" OnClose="() => _zOpen = false" />
+}

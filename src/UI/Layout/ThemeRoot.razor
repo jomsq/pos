@@ -1,0 +1,20 @@
+@implements IDisposable
+@inject ThemeState Theme
+
+<div class="app-root" data-theme="@Theme.DataTheme">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Theme.Changed += OnChanged;
+        await Theme.LoadAsync();
+    }
+
+    public void Dispose() => Theme.Changed -= OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+}

@@ -1,0 +1,60 @@
+@page "/settings"
+@attribute [Authorize(Roles = "Owner")]
+@inject NavigationManager Nav
+
+<PageTitle>@L["Settings.Title"]</PageTitle>
+
+<div class="title-row">
+    <h1>@L["Settings.Heading"]</h1>
+    <span class="sub">@L["Settings.OwnerAccess"]</span>
+</div>
+
+<div class="seg tabs" role="tablist" aria-label="@L["Settings.Sections"]">
+    @foreach (var tab in Tabs)
+    {
+        <button @key="tab" type="button" role="tab" aria-selected="@(_tab == tab ? "true" : "false")" @onclick="() => Select(tab)">@TabLabel(tab)</button>
+    }
+</div>
+
+@switch (_tab)
+{
+    case "store":
+        <StoreTab Section="StoreSection.Store" />
+        break;
+    case "tax":
+        <StoreTab Section="StoreSection.Tax" />
+        break;
+    case "hardware":
+        <HardwareTab />
+        break;
+    case "eservices":
+        <EServicesTab />
+        break;
+    default:
+        <RolesTab />
+        break;
+}
+
+@code {
+    private static readonly string[] Tabs = ["store", "tax", "roles", "hardware", "eservices"];
+    private string _tab = "store";
+
+    [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+
+    protected override void OnParametersSet() => _tab = Tabs.Contains(Tab) ? Tab! : "store";
+
+    private void Select(string tab)
+    {
+        _tab = tab;
+        Nav.NavigateTo(Nav.GetUriWithQueryParameter("tab", tab), replace: true);
+    }
+
+    private string TabLabel(string tab) => tab switch
+    {
+        "store" => L["Settings.TabStore"],
+        "tax" => L["Settings.TabTax"],
+        "roles" => L["Settings.TabRoles"],
+        "eservices" => L["Settings.TabEServices"],
+        _ => L["Settings.TabHardware"],
+    };
+}

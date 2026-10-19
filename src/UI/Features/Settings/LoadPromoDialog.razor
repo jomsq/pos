@@ -1,0 +1,86 @@
+@* Add or edit a load promo. Field rules come from SaveLoadPromoRequest. *@
+@implements IDisposable
+@inject IEServiceClient EServices
+@inject ReceiptLayout Layout
+
+<Modal Label="@Title" Width="520" OnDismiss="OnCancel" FocusOnOpen="false">
+    <EscapeKey OnEscape="OnCancel" />
+    <EditForm EditContext="_ctx" OnValidSubmit="SaveAsync" FormName="load-promo" class="es-dialog-form">
+        <ContractValidator @ref="_validator" Build="() => _form.ToRequest()" />
+        <span class="dialog-title">@Title</span>
+        <label class="field">@L["EsSet.PromoLabel"]
+            <InputText class="input" placeholder="@L["EsSet.PromoLabelPlaceholder"]" @bind-Value="_form.Label" />
+            <ValidationMessage For="() => _form.Label" />
+        </label>
+        <div class="es-row2">
+            <label class="field">@L["EsSet.Validity"]
+                <InputText class="input" placeholder="@L["EsSet.ValidityPlaceholder"]" @bind-Value="_form.Validity" />
+                <ValidationMessage For="() => _form.Validity" />
+            </label>
+            <label class="field">@L["EsSet.Price"]
+                <InputNumber class="input" @bind-Value="_form.Price" />
+                <ValidationMessage For="() => _form.Price" />
+            </label>
+        </div>
+        <label class="field">@L["EsSet.Network"]
+            <InputSelect class="input" @bind-Value="_form.Network">
+                <option value="">@L["EsSet.AllNetworks"]</option>
+                @foreach (var n in Enum.GetValues<MobileNetwork>())
+                {
+                    <option @key="n" value="@n">@Layout.NetworkName(n)</option>
+                }
+            </InputSelect>
+        </label>
+        <label class="check">@L["EsSet.Active"] <InputCheckbox @bind-Value="_form.IsActive" /></label>
+        @if (_error is not null)
+        {
+            <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+        }
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" @onclick="OnCancel">@L["Common.CancelEsc"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@_busy">@(_busy ? L["Common.Saving"] : L["Common.Save"])</button>
+        </div>
+    </EditForm>
+</Modal>
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private LoadPromoForm _form = new();
+    private EditContext _ctx = default!;
+    private ContractValidator? _validator;
+    private string? _error;
+    private bool _busy;
+
+    /// <summary>Null adds a new promo.</summary>
+    [Parameter] public LoadPromoDto? Promo { get; set; }
+
+    [Parameter] public EventCallback<LoadPromoDto> OnSaved { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private string Title => Promo is null ? L["EsSet.AddPromo"] : L["EsSet.EditTitle", Promo.Label];
+
+    protected override void OnInitialized()
+    {
+        _form = Promo is null ? new LoadPromoForm() : LoadPromoForm.From(Promo);
+        _ctx = new EditContext(_form);
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _error = null;
+        var request = _form.ToRequest();
+        var result = Promo is null
+            ? await EServices.CreateLoadPromoAsync(request, _cts.Token)
+            : await EServices.UpdateLoadPromoAsync(Promo.Id, request, _cts.Token);
+        _busy = false;
+        _error = await EServiceDialogs.HandleAsync(result, _validator, OnSaved, L);
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

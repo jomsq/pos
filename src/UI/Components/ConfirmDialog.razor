@@ -1,0 +1,40 @@
+@* Yes/no question before something that can't be undone (post a count, cancel a PO). Esc cancels. *@
+<Modal Label="@Title" Width="460" OnDismiss="OnCancel">
+    <EscapeKey OnEscape="OnCancel" />
+    <span class="dialog-title">@Title</span>
+    @if (!string.IsNullOrEmpty(Body))
+    {
+        <span class="confirm-body">@Body</span>
+    }
+    @ChildContent
+    @if (!string.IsNullOrEmpty(Error))
+    {
+        <div class="banner banner-bad" role="alert"><span>@Error</span></div>
+    }
+    <div class="dialog-actions">
+        <button type="button" class="btn btn-outline" @onclick="OnCancel">@(CancelText ?? L["Common.CancelEsc"])</button>
+        <button type="button" class="btn confirm @(Danger ? "btn-danger" : "btn-dark")" disabled="@Busy" @onclick="OnConfirm">@ConfirmText</button>
+    </div>
+</Modal>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] public string? Body { get; set; }
+
+    [Parameter, EditorRequired] public string ConfirmText { get; set; } = "";
+
+    [Parameter] public string? CancelText { get; set; }
+
+    [Parameter] public bool Danger { get; set; }
+
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public EventCallback OnConfirm { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+}

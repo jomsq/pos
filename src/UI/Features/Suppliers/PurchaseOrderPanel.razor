@@ -1,0 +1,205 @@
+<div class="po-panel">
+    @if (_loadStatus is { } failure)
+    {
+        <div class="card">
+            <StateView Kind="@(failure == ApiStatus.NotFound ? StateKind.Empty : StateView.For(failure))"
+                       Title="@(failure == ApiStatus.NotFound ? L["Po.NotFound"].Value : null)" OnRetry="ReloadAsync" />
+        </div>
+    }
+    else if (_loading)
+    {
+        <div class="card"><StateView Kind="StateKind.Loading" /></div>
+    }
+    else
+    {
+        <EditForm EditContext="_ctx" FormName="purchase-order" class="card po">
+            <ContractValidator @ref="_validator" Build="() => _form.ToRequest()" Extra="ExtraProblems" ResolveField="ResolveServerField" />
+            <div class="po-head">
+                <span class="po-no mono">@Number</span>
+                <span class="tag @StockText.PoTag(Status)">@StockText.PoStatus(L, Status)</span>
+                <span class="spacer"></span>
+                @if (_po is null)
+                {
+                    <label class="field po-supplier">
+                        <span class="sr-only">@L["Po.Supplier"]</span>
+                        <InputSelect class="input" TValue="Guid?" @bind-Value="_form.SupplierId" @bind-Value:after="OnSupplierChangedAsync" aria-label="@L["Po.Supplier"]">
+                            <option value="">@L["Po.PickSupplier"]</option>
+                            @foreach (var s in Suppliers.Where(s => s.IsActive || s.Id == _form.SupplierId))
+                            {
+                                <option @key="s.Id" value="@s.Id">@s.Name</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => _form.SupplierId" />
+                    </label>
+                }
+                else
+                {
+                    <span class="po-who">@SupplierLine</span>
+                }
+            </div>
+
+            @if (Status != PoStatus.Cancelled)
+            {
+                <PoStepper Status="Status" />
+            }
+
+            @if (_banner is not null)
+            {
+                <div class="banner banner-ok" role="status"><Icon Name="check" Size="18" /><span>@_banner</span></div>
+            }
+            @if (_error is not null)
+            {
+                <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+            }
+
+            @if (Editable && SuggestionCount > 0)
+            {
+                <div class="suggest" role="status">
+                    <span class="suggest-text">@(SuggestionCount == 1 ? L["Po.SuggestOne"] : L["Po.Suggest", SuggestionCount])</span>
+                    <button type="button" class="suggest-btn" disabled="@(_suggestionsAdded || _busy)" @onclick="AddSuggestionsAsync">
+                        @(_suggestionsAdded ? L["Po.SuggestAdded"] : L["Po.SuggestAdd"])
+                    </button>
+                </div>
+            }
+
+            <div class="lines">
+                @if (_form.Lines.Count == 0)
+                {
+                    <StateView Kind="StateKind.Empty" IconName="box" Title="@L["Po.NoLinesTitle"]" Message="@(Editable ? L["Po.NoLinesBody"].Value : null)" />
+                }
+                else
+                {
+                    <div class="lines-inner" role="table" aria-label="@L["Po.Lines"]">
+                        <div class="pl head" role="row">
+                            <span role="columnheader">@L["Po.ColProduct"]</span>
+                            <span role="columnheader" class="r">@L["Po.ColOnHand"]</span>
+                            <span role="columnheader" class="r">@L["Po.ColOrder"]</span>
+                            <span role="columnheader" class="r">@L["Po.ColCost"]</span>
+                            <span role="columnheader" class="r">@L["Po.ColTotal"]</span>
+                            <span role="columnheader"><span class="sr-only">@L["Common.Remove"]</span></span>
+                        </div>
+                        @foreach (var row in _form.Lines)
+                        {
+                            <div @key="row.Key" class="pl" role="row" data-product="@row.ProductName">
+                                <span role="cell" class="pname">
+                                    <span class="pname-text">@row.ProductName</span>
+                                    @if (LineNote(row) is { } note)
+                                    {
+                                        <span class="pnote">@note</span>
+                                    }
+                                </span>
+                                <span role="cell" class="r onhand @(row.IsOut ? "out" : row.IsLow ? "low" : null)">@OnHand(row)</span>
+                                <span role="cell" class="r">
+                                    @if (Editable)
+                                    {
+                                        <span class="order">
+                                            <input type="text" inputmode="decimal" class="input r qty" aria-label="@L["Po.QtyOf", row.ProductName]"
+                                                   value="@Fmt.Qty(row.OrderedQty)" @onchange="e => SetQty(row, e)" />
+                                            @if (row.Units.Count > 0 && row.BaseUnit is not null)
+                                            {
+                                                <select class="input unit" aria-label="@L["Po.UnitOf", row.ProductName]" value="@row.UnitName" @onchange="e => SetUnit(row, e)">
+                                                    <option value="@row.BaseUnit">@row.BaseUnit</option>
+                                                    @foreach (var unit in row.Units.Where(u => u.Name != row.BaseUnit))
+                                                    {
+                                                        <option @key="unit.Name" value="@unit.Name">@L["StockIn.UnitPack", unit.Name, Fmt.Qty(unit.QtyInBase)]</option>
+                                                    }
+                                                </select>
+                                            }
+                                            else
+                                            {
+                                                <span class="unit-text">@row.UnitName</span>
+                                            }
+                                        </span>
+                                        <ValidationMessage For="() => row.OrderedQty" />
+                                    }
+                                    else
+                                    {
+                                        <span class="order-ro">
+                                            <span class="qty-box">@StockText.PackQty(row.OrderedQty, row.UnitName)</span>
+                                            @if (row.ReceivedQty > 0)
+                                            {
+                                                <span class="pnote">@L["Po.ReceivedSoFar", StockText.PackQty(row.ReceivedQty, row.UnitName)]</span>
+                                            }
+                                        </span>
+                                    }
+                                </span>
+                                <span role="cell" class="r">
+                                    @if (Editable)
+                                    {
+                                        <input type="text" inputmode="decimal" class="input r cost" aria-label="@L["Po.CostOf", row.ProductName]"
+                                               title="@(Fmt.HasSubCents(row.CostPerUnit) ? Fmt.PesoExact(row.CostPerUnit) : null)"
+                                               value="@row.CostPerUnit.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" @onchange="e => SetCost(row, e)" />
+                                        <ValidationMessage For="() => row.CostPerUnit" />
+                                    }
+                                    else
+                                    {
+                                        <span class="dim" title="@(Fmt.HasSubCents(row.CostPerUnit) ? Fmt.PesoExact(row.CostPerUnit) : null)">@Fmt.Peso(row.CostPerUnit)</span>
+                                    }
+                                </span>
+                                <span role="cell" class="r strong">@Fmt.Peso(row.LineTotal)</span>
+                                <span role="cell">
+                                    @if (Editable)
+                                    {
+                                        <button type="button" class="icon-btn" aria-label="@L["Po.RemoveLine", row.ProductName]" @onclick="() => RemoveRow(row)"><Icon Name="x" Size="18" /></button>
+                                    }
+                                </span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (Editable)
+            {
+                <div class="add-line">
+                    <ProductPicker Label="@L["Po.AddProduct"]" Placeholder="@L["Po.AddProductPlaceholder"]" OnPick="AddPickedAsync" Disabled="_busy" />
+                </div>
+            }
+
+            <div class="po-foot">
+                @if (Editable)
+                {
+                    <label class="field exp">@L["Po.Expected"]
+                        <InputDate class="input" TValue="DateOnly?" @bind-Value="_form.ExpectedDate" @bind-Value:after="MarkDirty" />
+                    </label>
+                }
+                <span class="foot-hint">@FootHint</span>
+                <span class="total-label">@L["Po.Total"]</span>
+                <span class="total">@Fmt.Peso(_form.Total)</span>
+            </div>
+
+            <div class="po-actions">
+                @if (Status is PoStatus.Draft or PoStatus.Sent && _po is not null && !ReadOnly)
+                {
+                    <button type="button" class="btn btn-ghost cancel-po" disabled="@_busy" @onclick="() => _cancelling = true">@L["Po.CancelPo"]</button>
+                }
+                <span class="spacer"></span>
+                <button type="button" class="btn" disabled="@(_busy || _form.Lines.Count == 0)" @onclick="PrintAsync"><Icon Name="printer" Size="18" />@L["Po.Print"]</button>
+                @if (_po is not null && Status is PoStatus.Sent or PoStatus.PartlyReceived && !ReadOnly)
+                {
+                    <a class="btn" href="@Routes.ReceivePurchaseOrder(_po.Id)">@L["Po.Receive"]</a>
+                }
+                @if (Editable)
+                {
+                    <button type="button" class="btn" disabled="@_busy" @onclick="SaveDraftAsync">@(_busy && !_sending ? L["Common.Saving"] : L["Po.SaveDraft"])</button>
+                    <button type="button" class="btn btn-dark send" disabled="@(_busy || _form.Lines.Count == 0)" @onclick="OpenSend">@L["Po.Send"]</button>
+                }
+                else if (Status == PoStatus.Sent && HasEmail && !ReadOnly)
+                {
+                    <button type="button" class="btn btn-dark send" disabled="@_busy" @onclick="OpenSend">@L["Po.Resend"]</button>
+                }
+            </div>
+        </EditForm>
+    }
+</div>
+
+@if (_sending)
+{
+    <SendPoDialog Number="@(_po?.Number ?? L["Po.ThisPo"])" SupplierName="@(Supplier?.Name ?? "")" SupplierEmail="@SupplierEmail" Resend="@(Status == PoStatus.Sent)"
+                  Busy="_busy" Error="@_dialogError" OnSend="SendAsync" OnCancel="CloseDialogs" />
+}
+@if (_cancelling && _po is not null)
+{
+    <ConfirmDialog Title="@L["Po.CancelTitle", _po.Number]" Body="@L["Po.CancelBody"]" ConfirmText="@L["Po.CancelConfirm"]" CancelText="@L["Po.KeepPo"]"
+                   Danger="true" Busy="_busy" Error="@_dialogError" OnConfirm="CancelPoAsync" OnCancel="CloseDialogs" />
+}

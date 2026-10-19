@@ -1,0 +1,216 @@
+@page "/counter/pay"
+@layout CounterLayout
+@inherits CounterPageBase
+
+<PageTitle>@L["Pay.Title"]</PageTitle>
+
+<div class="counter-screen">
+    <header class="counter-header">
+        <button type="button" class="btn btn-md btn-outline back" @onclick="Back">&#x2190; @L["Pay.BackToCart"] <span class="kbd-inline muted">@L["Key.Esc"]</span></button>
+        <span class="counter-header-title">@L["Pay.Heading"]</span>
+        <span class="counter-header-sub">@HeaderSub</span>
+    </header>
+
+    @if (LoadFailure is { } failure)
+    {
+        <StateView Kind="StateView.For(failure)" OnRetry="LoadSessionAsync" Class="fill" />
+    }
+    else if (!Ready)
+    {
+        <StateView Kind="StateKind.Loading" Class="fill" />
+    }
+    else
+    {
+        <main class="counter-main">
+            <aside class="side">
+                <div class="due-card">
+                    <span class="due-label">@L["Checkout.TotalDue"]</span>
+                    <span class="due-total" data-testid="pay-total">@Fmt.Peso(Due)</span>
+                    <span class="due-sub">@L["Pay.DueSub", Fmt.Qty(Totals.UnitCount), Totals.LineCount]</span>
+                </div>
+                <div class="panel items">
+                    @foreach (var priced in Cart.PricedLines)
+                    {
+                        <div @key="priced.Line.Id" class="item">
+                            <span class="item-name">@ItemQty(priced.Line) × @priced.Line.Product.Name</span>
+                            <span class="item-total">@Fmt.Peso(priced.Total)</span>
+                        </div>
+                    }
+                    <div class="spacer"></div>
+                    @if (Totals.TierSavings > 0)
+                    {
+                        <div class="item save"><span>@L["Checkout.TierSavings"]</span><span>@Fmt.Less(Totals.TierSavings)</span></div>
+                    }
+                    @if (Totals.LessVat + Totals.DiscountAmount > 0)
+                    {
+                        <div class="item save"><span>@L["Pay.Discounts"]</span><span>@Fmt.Less(Totals.LessVat + Totals.DiscountAmount)</span></div>
+                    }
+                </div>
+            </aside>
+
+            <section class="pay">
+                <div class="methods" role="tablist" aria-label="@L["Pay.Method"]">
+                    @foreach (var (method, index) in Methods.Select((m, i) => (m, i)))
+                    {
+                        <button @key="method" type="button" role="tab" class="method" aria-selected="@(_method == method ? "true" : "false")" @onclick="() => SelectMethod(method)">
+                            <span class="method-name">@MethodLabel(method)</span>
+                            <span class="method-key mono">Alt+@(index + 1)</span>
+                        </button>
+                    }
+                </div>
+
+                <div class="panel body" role="tabpanel">
+                    @switch (_method)
+                    {
+                        case PayMethod.Cash:
+                            <div class="cash">
+                                <div class="cash-left">
+                                    <span class="eyebrow" id="tendered-label">@L["Pay.CashReceived"]</span>
+                                    <div class="tendered" role="status" aria-labelledby="tendered-label" data-testid="tendered">@Fmt.Peso(Tendered)</div>
+                                    <div class="quick">
+                                        @foreach (var bill in QuickBills)
+                                        {
+                                            <button @key="bill" type="button" class="quick-btn" @onclick="() => AddBill(bill)">@Fmt.Peso(bill).Replace(".00", "")</button>
+                                        }
+                                        <button type="button" class="quick-btn exact" @onclick="Exact">@L["Pay.Exact"]</button>
+                                    </div>
+                                    <span class="hint">@L["Pay.BillsHint"]</span>
+                                </div>
+                                <div class="keys">
+                                    @foreach (var key in CashKeys)
+                                    {
+                                        <button @key="key" type="button" aria-label="@CashKeyLabel(key)" @onclick="() => PressCash(key)">@key</button>
+                                    }
+                                </div>
+                            </div>
+                            <div class="change @(CashShort ? "short" : null)" role="status">
+                                <span class="change-label">@(CashShort ? L["Pay.StillDue"] : L["Pay.Change"])</span>
+                                <span class="change-value" data-testid="change">@Fmt.Peso(Math.Abs(Tendered - Due))</span>
+                            </div>
+                            break;
+                        case PayMethod.GCash:
+                        case PayMethod.Maya:
+                            <div class="wallet">
+                                <div class="qr" role="img" aria-label="@L["Pay.QrAria"]">
+                                    <span class="qr-title">@L["Pay.QrTitle", MethodLabel(_method)]</span>
+                                    <span>@L["Pay.QrBody"]</span>
+                                </div>
+                                <div class="wallet-right">
+                                    <span class="big-line">@L["Pay.AskScan", Fmt.Peso(Due)]</span>
+                                    <ol class="steps">
+                                        <li>@L["Pay.Step1", MethodLabel(_method)]</li>
+                                        <li>@L["Pay.Step2"]</li>
+                                        <li>@L["Pay.Step3"]</li>
+                                    </ol>
+                                    <label class="field">@L["Pay.RefNo"]
+                                        <input class="input mono big-input" type="text" inputmode="numeric" autocomplete="off" maxlength="20"
+                                               placeholder="@L["Pay.RefPlaceholder"]" aria-invalid="@(_showErrors && !RefValid(_reference) ? "true" : null)"
+                                               @bind="_reference" @bind:event="oninput" />
+                                        @if (_showErrors && !RefValid(_reference))
+                                        {
+                                            <span class="field-error">@L["Pay.RefInvalid"]</span>
+                                        }
+                                    </label>
+                                </div>
+                            </div>
+                            break;
+                        case PayMethod.Card:
+                            <div class="card">
+                                <span class="big-line">@L["Pay.UseTerminal", Fmt.Peso(Due)]</span>
+                                <div class="banner banner-info"><span>@L["Pay.TerminalNote"]</span></div>
+                                <div class="two">
+                                    <label class="field">@L["Pay.ApprovalCode"]
+                                        <input class="input mono big-input" type="text" autocomplete="off" maxlength="20" placeholder="@L["Pay.ApprovalPlaceholder"]"
+                                               aria-invalid="@(_showErrors && !ApprovalValid(_approval) ? "true" : null)" @bind="_approval" @bind:event="oninput" />
+                                    </label>
+                                    <label class="field">@L["Pay.Last4"]
+                                        <input class="input mono big-input" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="1234"
+                                               aria-invalid="@(_showErrors && !Last4Valid(_last4) ? "true" : null)" @bind="_last4" @bind:event="oninput" />
+                                    </label>
+                                </div>
+                                @if (_showErrors && (!ApprovalValid(_approval) || !Last4Valid(_last4)))
+                                {
+                                    <span class="field-error">@L["Pay.CardInvalid"]</span>
+                                }
+                            </div>
+                            break;
+                        default:
+                            <div class="split">
+                                <span class="big-line">@L["Pay.SplitTitle"]</span>
+                                <div class="split-rows">
+                                    @foreach (var row in _splits)
+                                    {
+                                        <div @key="row.Id" class="split-row">
+                                            @if (row.Method == PaymentMethod.Cash || row.Method == PaymentMethod.Card)
+                                            {
+                                                <span class="split-method">@MethodLabel(row.Method == PaymentMethod.Cash ? PayMethod.Cash : PayMethod.Card)</span>
+                                            }
+                                            else
+                                            {
+                                                <select class="input split-select" aria-label="@L["Pay.Method"]" value="@row.Method" @onchange="e => row.Method = Enum.Parse<PaymentMethod>(e.Value?.ToString() ?? nameof(PaymentMethod.GCash))">
+                                                    <option value="@PaymentMethod.GCash">@L["Pay.GCash"]</option>
+                                                    <option value="@PaymentMethod.Maya">@L["Pay.Maya"]</option>
+                                                </select>
+                                            }
+                                            <div class="split-fields">
+                                                @if (row.Method is PaymentMethod.GCash or PaymentMethod.Maya)
+                                                {
+                                                    <input class="input mono" type="text" inputmode="numeric" maxlength="20" placeholder="@L["Pay.RefPlaceholder"]" aria-label="@L["Pay.RefNo"]"
+                                                           aria-invalid="@(_showErrors && !RefValid(row.Reference) ? "true" : null)" @bind="row.Reference" @bind:event="oninput" />
+                                                }
+                                                else if (row.Method == PaymentMethod.Card)
+                                                {
+                                                    <input class="input mono" type="text" maxlength="20" placeholder="@L["Pay.ApprovalCode"]" aria-label="@L["Pay.ApprovalCode"]"
+                                                           aria-invalid="@(_showErrors && !ApprovalValid(row.Approval) ? "true" : null)" @bind="row.Approval" @bind:event="oninput" />
+                                                    <input class="input mono last4" type="text" inputmode="numeric" maxlength="4" placeholder="@L["Pay.Last4Short"]" aria-label="@L["Pay.Last4"]"
+                                                           aria-invalid="@(_showErrors && !Last4Valid(row.Last4) ? "true" : null)" @bind="row.Last4" @bind:event="oninput" />
+                                                }
+                                                else
+                                                {
+                                                    <span class="split-note">@L["Pay.DrawerOpens"]</span>
+                                                }
+                                            </div>
+                                            <input class="input amount" type="text" inputmode="decimal" aria-label="@L["Pay.Amount"]"
+                                                   value="@row.AmountText" @onchange="e => row.AmountText = e.Value?.ToString() ?? string.Empty" />
+                                            <button type="button" class="remove" aria-label="@L["Pay.RemovePayment"]" @onclick="() => _splits.Remove(row)">&#x00D7;</button>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="split-add">
+                                    <button type="button" class="btn btn-dashed" @onclick="() => AddSplit(PaymentMethod.Cash)">@L["Pay.AddCash"]</button>
+                                    <button type="button" class="btn btn-dashed" @onclick="() => AddSplit(PaymentMethod.GCash)">@L["Pay.AddWallet"]</button>
+                                    <button type="button" class="btn btn-dashed" @onclick="() => AddSplit(PaymentMethod.Card)">@L["Pay.AddCard"]</button>
+                                </div>
+                                <div class="spacer"></div>
+                                <div class="change @(SplitRemaining > 0 ? "short" : null)" role="status">
+                                    <span class="change-label">@(SplitRemaining >= 0 ? L["Pay.Remaining"] : L["Pay.Change"])</span>
+                                    <span class="change-value small">@Fmt.Peso(Math.Abs(SplitRemaining))</span>
+                                </div>
+                            </div>
+                            break;
+                    }
+                </div>
+
+                @if (_error is not null)
+                {
+                    <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+                }
+
+                <div class="foot">
+                    <span class="foot-note">@FootNote</span>
+                    @if (BlockReason is { } reason)
+                    {
+                        <button type="button" class="complete" disabled>@reason</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="complete ready" disabled="@_busy" @onclick="CompleteAsync">
+                            <span class="cta-title">@(_busy ? L["Pay.Completing"] : L["Pay.Complete"])</span>
+                            <span class="kbd-outline">F12</span>
+                        </button>
+                    }
+                </div>
+            </section>
+        </main>
+    }
+</div>

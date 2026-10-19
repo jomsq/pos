@@ -1,0 +1,173 @@
+@* Top up, withdraw or correct a wallet balance. A note is always required; with Pin the manager approves the amount moved. *@
+@implements IDisposable
+@inject IEServiceClient EServices
+
+@if (_asking)
+{
+    <ApprovalDialog Action="ApprovalAction.WalletAdjust" Title="@L["Wallets.PinTitle"]"
+                    Subject="@L["Wallets.PinSubject", L["Wallets.Action." + Type], WalletName, Fmt.Peso(Math.Abs(Delta))]"
+                    Detail="@_form.Note.Trim()" ApproveText="@L["Wallets.PinApprove"]"
+                    Amount="Math.Abs(Delta)" Context="@Wallet.Kind.ToString()"
+                    OnApproved="OnApprovedAsync" OnCancel="() => _asking = false" />
+}
+else
+{
+    <Modal Label="@Title" Width="480" OnDismiss="OnCancel" FocusOnOpen="false">
+        <EscapeKey OnEscape="OnCancel" />
+        <EditForm EditContext="_ctx" OnValidSubmit="SubmitAsync" FormName="wallet-change" class="wc-form">
+            <ContractValidator @ref="_validator" Build="() => _form.ToRequest(Type)" Extra="ExtraRules" ResolveField="Resolve" />
+            <div class="wc-head">
+                <span class="dialog-title">@Title</span>
+                @if (Mode == PermissionMode.Pin)
+                {
+                    <span class="pill pill-warn"><Icon Name="lock" Size="14" />@L["Wallets.NeedsPin"]</span>
+                }
+            </div>
+            <span class="muted">@L["Wallets.Current", Fmt.Peso(Wallet.Balance)]</span>
+            <label class="field">@(Type == WalletMovementType.Correction ? L["Wallets.NewBalance"] : L["Wallets.Amount"])
+                <InputText class="input wc-amount" inputmode="decimal" autocomplete="off" placeholder="0.00" @bind-Value="_form.AmountText" />
+                <ValidationMessage For="() => _form.AmountText" />
+            </label>
+            <label class="field">@L["Wallets.Note"]
+                <InputText class="input" autocomplete="off" maxlength="200" placeholder="@L["Wallets.NotePlaceholder." + Type]" @bind-Value="_form.Note" />
+                <ValidationMessage For="() => _form.Note" />
+            </label>
+            @if (_form.Amount is not null)
+            {
+                <div class="wc-after" data-testid="wallet-after">
+                    <span>@L["Wallets.After"]</span>
+                    <span><b>@Fmt.Peso(Wallet.Balance + Delta)</b> <span class="muted">(@(Delta >= 0 ? "+" : "")@Fmt.Peso(Delta))</span></span>
+                </div>
+            }
+            @if (_error is not null)
+            {
+                <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+            }
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-outline" @onclick="OnCancel">@L["Common.CancelEsc"]</button>
+                <button type="submit" class="btn btn-dark wc-submit" disabled="@_busy">
+                    @if (Mode == PermissionMode.Pin)
+                    {
+                        <Icon Name="lock" Size="18" />
+                    }
+                    @(_busy ? L["Common.Saving"] : L["Wallets.Submit." + Type])
+                </button>
+            </div>
+        </EditForm>
+    </Modal>
+}
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private readonly WalletChangeForm _form = new();
+    private EditContext _ctx = default!;
+    private ContractValidator? _validator;
+    private bool _asking;
+    private bool _busy;
+    private string? _error;
+
+    [Parameter, EditorRequired] public WalletDto Wallet { get; set; } = default!;
+
+    [Parameter] public WalletMovementType Type { get; set; } = WalletMovementType.TopUp;
+
+    /// <summary>The role's ManageWallets mode: Allowed saves directly, Pin asks a manager first.</summary>
+    [Parameter] public PermissionMode Mode { get; set; } = PermissionMode.Allowed;
+
+    [Parameter] public string WalletName { get; set; } = "";
+
+    [Parameter] public EventCallback<WalletMovementDto> OnDone { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private string Title => L["Wallets.Title." + Type, WalletName];
+
+    private decimal Delta => _form.Delta(Type, Wallet.Balance);
+
+    protected override void OnInitialized() => _ctx = new EditContext(_form);
+
+    private FieldIdentifier? Resolve(string key) => key.ToLowerInvariant() switch
+    {
+        "amount" => new FieldIdentifier(_form, nameof(WalletChangeForm.AmountText)),
+        "note" => new FieldIdentifier(_form, nameof(WalletChangeForm.Note)),
+        _ => null,
+    };
+
+    private IEnumerable<(FieldIdentifier Field, string Message)> ExtraRules()
+    {
+        var field = new FieldIdentifier(_form, nameof(WalletChangeForm.AmountText));
+        if (_form.Amount is not { } amount || amount < 0)
+        {
+            yield return (field, L["Wallets.AmountInvalid"]);
+        }
+        else if (Type != WalletMovementType.Correction && amount == 0)
+        {
+            yield return (field, L["Wallets.AmountInvalid"]);
+        }
+        else if (Type == WalletMovementType.Withdraw && amount > Wallet.Balance)
+        {
+            yield return (field, L["Wallets.WithdrawTooMuch", Fmt.Peso(Wallet.Balance)]);
+        }
+        else if (Type == WalletMovementType.Correction && amount == Wallet.Balance)
+        {
+            yield return (field, L["Wallets.SameBalance"]);
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        _error = null;
+        switch (Mode)
+        {
+            case PermissionMode.Denied:
+                _error = L["Wallets.Denied"];
+                return;
+            case PermissionMode.Pin:
+                _asking = true;
+                return;
+            default:
+                await PostAsync(null);
+                return;
+        }
+    }
+
+    private async Task OnApprovedAsync(ApprovalOutcome outcome)
+    {
+        _asking = false;
+        await PostAsync(outcome.Token);
+    }
+
+    private async Task PostAsync(string? token)
+    {
+        _busy = true;
+        var result = await EServices.ChangeWalletAsync(Wallet.Kind, _form.ToRequest(Type, token), _cts.Token);
+        _busy = false;
+        switch (result.Status)
+        {
+            case ApiStatus.Ok:
+                await OnDone.InvokeAsync(result.Value!);
+                break;
+            case ApiStatus.Cancelled:
+                break;
+            case ApiStatus.Invalid:
+                StateHasChanged();
+                var unmatched = _validator?.ShowProblem(result.Problem) ?? [];
+                _error = unmatched.Count > 0 ? string.Join(" ", unmatched) : result.Problem.Errors.Count == 0 ? result.Problem.Message ?? L["State.ErrorBody"] : null;
+                break;
+            case ApiStatus.Offline:
+                _error = L["State.OfflineBody"];
+                break;
+            case ApiStatus.Forbidden:
+                _error = result.Problem.Message ?? L["Wallets.Forbidden"];
+                break;
+            default:
+                _error = result.Problem.Message ?? L["State.ErrorBody"];
+                break;
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

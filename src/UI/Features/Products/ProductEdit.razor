@@ -1,0 +1,262 @@
+@page "/products/new"
+@page "/products/{Id:guid}"
+@attribute [Authorize(Roles = "Owner,Manager")]
+
+<PageTitle>@(IsNew ? L["ProductEdit.TitleNew"] : L["ProductEdit.TitleEdit"])</PageTitle>
+
+@if (_loadStatus is { } failure)
+{
+    <StateView Kind="@(failure == ApiStatus.NotFound ? StateKind.Empty : StateView.For(failure))"
+               Title="@(failure == ApiStatus.NotFound ? L["ProductEdit.NotFound"].Value : null)" OnRetry="LoadAsync">
+        <a class="btn" href="@Routes.Products">@L["ProductEdit.BackToProducts"]</a>
+    </StateView>
+}
+else if (_ctx is null)
+{
+    <StateView Kind="StateKind.Loading" />
+}
+else
+{
+    <EditForm EditContext="_ctx" OnValidSubmit="() => SaveAsync(addAnother: false)" FormName="product">
+        <ContractValidator @ref="_validator" Build="() => _form.ToRequest(IsNew)" Extra="ExtraProblems" ResolveField="ResolveServerField" />
+
+        <div class="title-row">
+            <div class="title-text">
+                <a class="back" href="@BackUrl">&#x2190; @L["Nav.Products"]</a>
+                <h1>@(string.IsNullOrWhiteSpace(_form.Name) ? (IsNew ? L["ProductEdit.NewProduct"] : L["ProductEdit.Untitled"]) : _form.Name)</h1>
+            </div>
+            @if (_savedMessage is not null)
+            {
+                <span class="pill pill-ok" role="status">@_savedMessage</span>
+            }
+            <a class="btn" href="@BackUrl">@L["Common.Cancel"]</a>
+            @if (IsNew)
+            {
+                <button type="button" class="btn" disabled="@_busy" @onclick="() => SubmitAsync(addAnother: true)">@L["ProductEdit.SaveAnother"]</button>
+            }
+            <button type="submit" class="btn btn-primary" disabled="@_busy">@(_busy ? L["Common.Saving"] : L["ProductEdit.Save"])</button>
+        </div>
+
+        @if (_error is not null)
+        {
+            <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+        }
+
+        <div class="cols">
+            <div class="col-main">
+                <section class="panel card" aria-labelledby="h-basics">
+                    <h2 id="h-basics">@L["ProductEdit.Basics"]</h2>
+                    <label class="field">@L["ProductEdit.Name"]
+                        <InputText class="input" @bind-Value="_form.Name" />
+                        <ValidationMessage For="() => _form.Name" />
+                    </label>
+                    <div class="wrap">
+                        <label class="field grow">@L["ProductEdit.Sku"]
+                            <InputText class="input mono" @bind-Value="_form.Sku" />
+                            <ValidationMessage For="() => _form.Sku" />
+                        </label>
+                        <div class="field grow">
+                            <label for="category">@L["ProductEdit.Category"]</label>
+                            <div class="cat-row">
+                                <InputSelect id="category" class="input" @bind-Value="_form.CategoryId">
+                                    <option value="">@L["ProductEdit.NoCategory"]</option>
+                                    @foreach (var category in _categories)
+                                    {
+                                        <option @key="category.Id" value="@category.Id">@category.Name</option>
+                                    }
+                                </InputSelect>
+                                @if (!_addingCategory)
+                                {
+                                    <button type="button" class="btn new-cat" @onclick="StartNewCategory">@L["ProductEdit.NewCategory"]</button>
+                                }
+                            </div>
+                            @if (_addingCategory)
+                            {
+                                <div class="cat-row">
+                                    <input class="input" aria-label="@L["ProductEdit.NewCategoryName"]" placeholder="@L["ProductEdit.NewCategoryName"]" maxlength="60"
+                                           form="no-form" @bind="_newCategory" @bind:event="oninput" @onkeydown="OnNewCategoryKey" />
+                                    <button type="button" class="btn btn-dark" disabled="@_savingCategory" @onclick="AddCategoryAsync">@L["ProductEdit.AddCategory"]</button>
+                                    <button type="button" class="btn btn-ghost" @onclick="() => _addingCategory = false">@L["Common.Cancel"]</button>
+                                </div>
+                            }
+                            @if (_categoryError is not null)
+                            {
+                                <span class="validation-message" role="alert">@_categoryError</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="barcode">@L["ProductEdit.Barcode"]</label>
+                        <div class="wrap">
+                            <InputText id="barcode" @ref="_barcodeInput" class="input mono barcode" inputmode="numeric" @bind-Value="_form.Barcode" @bind-Value:after="OnBarcodeChanged" />
+                            <button type="button" class="btn" @onclick="FocusBarcodeAsync"><Icon Name="barcode" Size="18" />@L["ProductEdit.ScanToFill"]</button>
+                            <button type="button" class="btn" disabled="@_generating" @onclick="GenerateAsync">@L["ProductEdit.Generate"]</button>
+                        </div>
+                        <ValidationMessage For="() => _form.Barcode" />
+                        @if (!string.IsNullOrWhiteSpace(_form.Barcode) && Ean13.IsValid(_form.Barcode.Trim()))
+                        {
+                            <span class="field-ok">@L["ProductEdit.BarcodeValid"]</span>
+                        }
+                        <span class="field-hint">@L["ProductEdit.BarcodeHint"]</span>
+                    </div>
+                </section>
+
+                <section class="panel card" aria-labelledby="h-units">
+                    <div class="sec-head">
+                        <h2 id="h-units">@L["ProductEdit.Units"]</h2>
+                        <span class="field-hint">@L["ProductEdit.UnitsHint"]</span>
+                    </div>
+                    <div class="chips" role="group" aria-label="@L["ProductEdit.BaseUnit"]">
+                        @foreach (var unit in BaseUnits)
+                        {
+                            <button @key="unit" type="button" class="toggle-btn" aria-pressed="@(_form.BaseUnit == unit ? "true" : "false")" @onclick="() => _form.BaseUnit = unit">@L["ProductEdit.Base", unit]</button>
+                        }
+                    </div>
+                    @foreach (var unit in _form.Units)
+                    {
+                        <div @key="unit.Key" class="unit">
+                            <span class="strong">1</span>
+                            <InputText class="input unit-name" aria-label="@L["ProductEdit.UnitName"]" placeholder="@L["ProductEdit.UnitNamePlaceholder"]" @bind-Value="unit.Name" />
+                            <span class="strong">=</span>
+                            <InputNumber class="input unit-qty" aria-label="@L["ProductEdit.UnitQty"]" @bind-Value="unit.QtyInBase" />
+                            <span class="dim">@Units.Plural(_form.BaseUnit, unit.QtyInBase)</span>
+                            <InputText class="input mono unit-barcode" inputmode="numeric" aria-label="@L["ProductEdit.UnitBarcode"]" placeholder="@L["ProductEdit.UnitBarcodePlaceholder"]" @bind-Value="unit.Barcode" />
+                            <label class="inline-check"><InputCheckbox @bind-Value="unit.Sellable" /> @L["ProductEdit.Sellable"]</label>
+                            <button type="button" class="icon-btn" aria-label="@L["ProductEdit.RemoveUnit", unit.Name]" @onclick="() => _form.Units.Remove(unit)"><Icon Name="x" Size="18" /></button>
+                            <div class="row-errors">
+                                <ValidationMessage For="() => unit.Name" />
+                                <ValidationMessage For="() => unit.QtyInBase" />
+                                <ValidationMessage For="() => unit.Barcode" />
+                            </div>
+                        </div>
+                    }
+                    <button type="button" class="btn btn-dashed add" @onclick="() => _form.Units.Add(new UnitRow())">@L["ProductEdit.AddUnit"]</button>
+                </section>
+
+                <section class="panel card" aria-labelledby="h-price">
+                    <h2 id="h-price">@L["ProductEdit.Pricing"]</h2>
+                    <div class="wrap">
+                        <label class="field grow">@L["ProductEdit.Cost", _form.BaseUnit]
+                            <InputNumber class="input price" @bind-Value="_form.CostPrice" />
+                            <ValidationMessage For="() => _form.CostPrice" />
+                        </label>
+                        <label class="field grow">@L["ProductEdit.Retail", _form.BaseUnit]
+                            <InputNumber class="input price retail" @bind-Value="_form.RetailPrice" />
+                            <ValidationMessage For="() => _form.RetailPrice" />
+                        </label>
+                        <div class="field grow">
+                            <span>@L["ProductEdit.RetailMargin"]</span>
+                            <span class="margin @(RetailMargin is { } m && m < Floor ? "low" : null)" data-testid="retail-margin">
+                                @(RetailMargin is { } rm ? Fmt.Percent(rm) + " · " + Fmt.Peso(_form.RetailPrice - _form.CostPrice) : "—")
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="sec-head">
+                        <span class="tiers-title">@L["ProductEdit.Tiers"] <span class="muted">@L["ProductEdit.TiersCount", _form.Tiers.Count, ProductForm.MaxTiers]</span></span>
+                        <span class="field-hint">@L["ProductEdit.TiersHint"]</span>
+                    </div>
+                    <div class="tiers">
+                        <div class="tiers-inner">
+                            <div class="tier head">
+                                <span>#</span><span>@L["ProductEdit.TierName"]</span><span>@L["ProductEdit.Applies"]</span><span>@L["ProductEdit.MinQty"]</span>
+                                <span>@L["ProductEdit.TierPrice", _form.BaseUnit]</span><span class="r">@L["ProductEdit.VsRetail"]</span><span class="r">@L["ProductEdit.Margin"]</span><span></span>
+                            </div>
+                            @foreach (var (tier, index) in _form.Tiers.Select((t, i) => (t, i)))
+                            {
+                                var margin = ProductForm.Margin(tier.Price, _form.CostPrice);
+                                <div @key="tier.Key" class="tier">
+                                    <span class="num">@(index + 1)</span>
+                                    <InputText class="input" aria-label="@L["ProductEdit.TierName"]" @bind-Value="tier.Name" />
+                                    <div class="seg mode" role="group" aria-label="@L["ProductEdit.Applies"]">
+                                        <button type="button" aria-pressed="@(tier.Mode == TierMode.MinQty ? "true" : "false")" @onclick="() => tier.Mode = TierMode.MinQty">@L["ProductEdit.ModeMinQty"]</button>
+                                        <button type="button" aria-pressed="@(tier.Mode == TierMode.Manual ? "true" : "false")" @onclick="() => tier.Mode = TierMode.Manual">@L["ProductEdit.ModeManual"]</button>
+                                    </div>
+                                    @if (tier.Mode == TierMode.MinQty)
+                                    {
+                                        <InputNumber class="input r" aria-label="@L["ProductEdit.MinQty"]" @bind-Value="tier.MinQty" />
+                                    }
+                                    else
+                                    {
+                                        <span class="picks">@L["ProductEdit.CashierPicks"]</span>
+                                    }
+                                    <InputNumber class="input r strong" aria-label="@L["ProductEdit.TierPrice", _form.BaseUnit]" @bind-Value="tier.Price" />
+                                    <span class="r vs">@(_form.RetailPrice > 0 && tier.Price > 0 ? SignedPercent(tier.Price / _form.RetailPrice - 1) : "—")</span>
+                                    <span class="r strong @(margin is { } tm && tm < Floor ? "warn" : null)">@(margin is { } mm ? Fmt.Percent(mm) : "—")</span>
+                                    <button type="button" class="icon-btn" aria-label="@L["ProductEdit.RemoveTier", tier.Name]" @onclick="() => _form.Tiers.Remove(tier)"><Icon Name="x" Size="18" /></button>
+                                    <div class="row-errors">
+                                        <ValidationMessage For="() => tier.Name" />
+                                        <ValidationMessage For="() => tier.MinQty" />
+                                        <ValidationMessage For="() => tier.Price" />
+                                    </div>
+                                </div>
+                            }
+                            @if (_form.Tiers.Count < ProductForm.MaxTiers)
+                            {
+                                <div class="tier add-row">
+                                    <span class="num">@(_form.Tiers.Count + 1)</span>
+                                    <button type="button" class="add-tier" @onclick="AddTier">@L["ProductEdit.AddTier"]</button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <ValidationMessage For="() => _form.Tiers" />
+                    @foreach (var warning in MarginWarnings)
+                    {
+                        <div @key="warning" class="banner banner-warn" role="status">
+                            <Icon Name="warning" Size="18" StrokeWidth="2.2" />
+                            <span>@warning</span>
+                        </div>
+                    }
+                </section>
+            </div>
+
+            <div class="col-side">
+                <section class="panel card" aria-labelledby="h-stock">
+                    <h2 id="h-stock">@L["ProductEdit.Stock"]</h2>
+                    @if (IsNew)
+                    {
+                        <label class="field">@L["ProductEdit.OpeningStock", Units.Plural(_form.BaseUnit, 2)]
+                            <InputNumber class="input" @bind-Value="_form.OpeningStock" />
+                            <ValidationMessage For="() => _form.OpeningStock" />
+                            <span class="field-hint">@L["ProductEdit.OpeningHint"]</span>
+                        </label>
+                    }
+                    else if (_product is not null)
+                    {
+                        <div class="onhand"><span class="dim">@L["ProductEdit.OnHand"]</span><span class="onhand-value">@Fmt.Qty(_product.StockOnHand) @Units.Plural(_form.BaseUnit, _product.StockOnHand)</span></div>
+                        <span class="field-hint">@StockBreakdown</span>
+                    }
+                    <div class="wrap">
+                        <label class="field grow">@L["ProductEdit.ReorderLevel"]
+                            <InputNumber class="input" @bind-Value="_form.ReorderLevel" />
+                        </label>
+                        <label class="field grow">@L["ProductEdit.ReorderQty"]
+                            <InputNumber class="input" @bind-Value="_form.ReorderQty" />
+                        </label>
+                    </div>
+                    <label class="field">@L["ProductEdit.PreferredSupplier"]
+                        <InputSelect class="input" TValue="Guid?" @bind-Value="_form.PreferredSupplierId" disabled="@(_suppliers is null)">
+                            <option value="">@L["ProductEdit.NoSupplier"]</option>
+                            @foreach (var supplier in SupplierOptions)
+                            {
+                                <option @key="supplier.Id" value="@supplier.Id">@supplier.Name</option>
+                            }
+                            @if (_form.PreferredSupplierId is { } current && SupplierOptions.All(s => s.Id != current))
+                            {
+                                <option value="@current">@L["ProductEdit.CurrentSupplier"]</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => _form.PreferredSupplierId" />
+                        <span class="field-hint">@(_suppliers is null ? L["ProductEdit.SuppliersUnavailable"] : L["ProductEdit.SupplierHint"])</span>
+                    </label>
+                    <label class="check">@L["ProductEdit.TrackExpiry"] <InputCheckbox @bind-Value="_form.TrackExpiry" /></label>
+                    <label class="check">@L["ProductEdit.ScPwd"] <InputCheckbox @bind-Value="_form.ScPwdEligible" /></label>
+                    <label class="check">@L["ProductEdit.Bnpc"] <InputCheckbox @bind-Value="_form.BasicNecessity" /></label>
+                    <label class="check">@L["ProductEdit.VatExempt"] <InputCheckbox @bind-Value="_form.VatExempt" /></label>
+                    <label class="check">@L["ProductEdit.Active"] <InputCheckbox @bind-Value="_form.IsActive" /></label>
+                </section>
+            </div>
+        </div>
+    </EditForm>
+}

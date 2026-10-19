@@ -1,0 +1,14 @@
+<ThemeRoot>
+    <Router AppAssembly="typeof(Routes).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+        <Found Context="routeData">
+            <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(BackOfficeLayout)">
+                <NotAuthorized>
+                    <RedirectToLogin />
+                </NotAuthorized>
+                <Authorizing>
+                    <StateView Kind="StateKind.Loading" />
+                </Authorizing>
+            </AuthorizeRouteView>
+        </Found>
+    </Router>
+</ThemeRoot>

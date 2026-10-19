@@ -1,0 +1,234 @@
+@* Products CSV import: pick a file, preview what would change (errors first), then confirm. Nothing is saved
+   until Confirm, and the server re-checks everything (all-or-nothing). *@
+@implements IDisposable
+@inject ICatalogClient Catalog
+
+<Modal Label="@L["Import.Title"]" Width="860" OnDismiss="OnClose">
+    <EscapeKey OnEscape="OnClose" />
+    <div class="head">
+        <span class="dialog-title">@L["Import.Title"]</span>
+        <button type="button" class="btn btn-sm btn-ghost link" disabled="@_busy" @onclick="OnTemplate">@L["Import.Template"]</button>
+    </div>
+    <span class="intro">@L["Import.Intro"]</span>
+
+    <label class="file">
+        <span class="file-label">@(_file is null ? L["Import.Choose"] : L["Import.Chosen", _file.FileName])</span>
+        <InputFile accept=".csv,text/csv" OnChange="OnFileAsync" disabled="@_busy" aria-label="@L["Import.Choose"]" />
+    </label>
+
+    @if (_error is not null)
+    {
+        <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+    }
+
+    @if (_busy && _preview is null)
+    {
+        <StateView Kind="StateKind.Loading" Title="@L["Import.Checking"]" />
+    }
+    else if (_preview is { } p)
+    {
+        <div class="counts" role="status" data-testid="import-counts">
+            <span class="pill pill-info">@L["Import.Rows", p.RowCount]</span>
+            <span class="pill pill-ok">@L["Import.Creates", p.CreateCount]</span>
+            <span class="pill pill-info">@L["Import.Updates", p.UpdateCount]</span>
+            <span class="pill">@L["Import.Unchanged", p.UnchangedCount]</span>
+            @if (p.ErrorCount > 0)
+            {
+                <span class="pill pill-bad">@L["Import.Errors", p.ErrorCount]</span>
+            }
+        </div>
+
+        @if (p.FileErrors.Count > 0)
+        {
+            <div class="banner banner-bad" role="alert">
+                <ul class="plain">
+                    @foreach (var fileError in p.FileErrors)
+                    {
+                        <li @key="fileError">@fileError</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        @if (p.NewCategories.Count > 0)
+        {
+            <span class="note">@L["Import.NewCategories", string.Join(", ", p.NewCategories)]</span>
+        }
+
+        @if (p.Rows.Count > 0)
+        {
+            <div class="rows" role="table" aria-label="@L["Import.RowsTable"]">
+                <div class="tr head" role="row">
+                    <span role="columnheader">@L["Import.ColLine"]</span>
+                    <span role="columnheader">@L["Import.ColSku"]</span>
+                    <span role="columnheader">@L["Import.ColName"]</span>
+                    <span role="columnheader">@L["Import.ColAction"]</span>
+                    <span role="columnheader">@L["Import.ColDetails"]</span>
+                </div>
+                @foreach (var row in OrderedRows(p))
+                {
+                    <div @key="row.LineNo" class="tr @(row.Action == ImportAction.Error ? "error" : null)" role="row" data-action="@row.Action">
+                        <span role="cell" class="mono">@row.LineNo</span>
+                        <span role="cell" class="mono">@(row.Sku ?? "—")</span>
+                        <span role="cell" class="name">@(row.Name ?? "—")</span>
+                        <span role="cell"><span class="tag @ActionTag(row.Action)">@ActionName(row.Action)</span></span>
+                        <span role="cell" class="details">
+                            @foreach (var e in row.Errors)
+                            {
+                                <span @key="e" class="err">@e</span>
+                            }
+                            @foreach (var c in row.Changes)
+                            {
+                                <span @key="c" class="chg">@c</span>
+                            }
+                        </span>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Blocked)
+        {
+            <span class="field-error">@L["Import.FixFirst"]</span>
+        }
+    }
+
+    <div class="dialog-actions">
+        <button type="button" class="btn btn-outline" @onclick="OnClose">@L["Common.CancelEsc"]</button>
+        <button type="button" class="btn btn-primary confirm" disabled="@(!CanConfirm)" @onclick="ConfirmAsync">
+            @(_busy && _preview is not null ? L["Import.Importing"] : L["Import.Confirm"])
+        </button>
+    </div>
+</Modal>
+
+@code {
+    private const long MaxBytes = 2 * 1024 * 1024;
+    private readonly CancellationTokenSource _cts = new();
+    private FileUpload? _file;
+    private ImportPreviewDto? _preview;
+    private bool _busy;
+    private string? _error;
+
+    [Parameter] public EventCallback<ImportResultDto> OnImported { get; set; }
+
+    /// <summary>Downloads the template (the page saves the file).</summary>
+    [Parameter] public EventCallback OnTemplate { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private bool Blocked => _preview is { } p && (p.ErrorCount > 0 || p.FileErrors.Count > 0);
+
+    private bool CanConfirm => !_busy && _file is not null && _preview is { } p && !Blocked && p.CreateCount + p.UpdateCount > 0;
+
+    private static IEnumerable<ImportRowResultDto> OrderedRows(ImportPreviewDto p) =>
+        p.Rows.OrderBy(r => r.Action switch
+        {
+            ImportAction.Error => 0,
+            ImportAction.Create => 1,
+            ImportAction.Update => 2,
+            _ => 3,
+        }).ThenBy(r => r.LineNo);
+
+    private async Task OnFileAsync(InputFileChangeEventArgs e)
+    {
+        _error = null;
+        _preview = null;
+        _file = null;
+        var picked = e.File;
+        if (picked.Size > MaxBytes)
+        {
+            _error = L["Import.TooBig"];
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            await using var stream = picked.OpenReadStream(MaxBytes, _cts.Token);
+            using var memory = new MemoryStream();
+            await stream.CopyToAsync(memory, _cts.Token);
+            _file = new FileUpload(picked.Name, string.IsNullOrWhiteSpace(picked.ContentType) ? "text/csv" : picked.ContentType, memory.ToArray());
+        }
+        catch (IOException)
+        {
+            _busy = false;
+            _error = L["Import.ReadFailed"];
+            return;
+        }
+
+        var result = await Catalog.PreviewImportAsync(_file, _cts.Token);
+        _busy = false;
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (result.IsOk)
+        {
+            _preview = result.Value!;
+        }
+        else
+        {
+            _error = Failure(result.Status, result.Problem);
+        }
+    }
+
+    private async Task ConfirmAsync()
+    {
+        if (!CanConfirm || _file is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        _error = null;
+        var result = await Catalog.ImportAsync(_file, _cts.Token);
+        _busy = false;
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (result.IsOk)
+        {
+            await OnImported.InvokeAsync(result.Value!);
+            return;
+        }
+
+        _error = Failure(result.Status, result.Problem);
+    }
+
+    private string Failure(ApiStatus status, Problem problem) => status switch
+    {
+        ApiStatus.Offline => L["State.OfflineBody"],
+        ApiStatus.Forbidden => L["ProductEdit.Forbidden"],
+
+        // All-or-nothing: errors come back keyed "line N".
+        ApiStatus.Invalid when problem.Errors.Count > 0 => string.Join(" ", problem.Errors
+            .OrderBy(e => e.Key, StringComparer.OrdinalIgnoreCase)
+            .SelectMany(e => e.Value.Select(m => e.Key.StartsWith("line", StringComparison.OrdinalIgnoreCase) ? char.ToUpperInvariant(e.Key[0]) + e.Key[1..] + ": " + m : m))),
+        _ => problem.Message ?? L["State.ErrorBody"],
+    };
+
+    private string ActionName(ImportAction action) => action switch
+    {
+        ImportAction.Create => L["Import.ActCreate"],
+        ImportAction.Update => L["Import.ActUpdate"],
+        ImportAction.Unchanged => L["Import.ActUnchanged"],
+        _ => L["Import.ActError"],
+    };
+
+    private static string ActionTag(ImportAction action) => action switch
+    {
+        ImportAction.Create => "tag-ok",
+        ImportAction.Update => "tag-info",
+        ImportAction.Unchanged => "tag-key",
+        _ => "tag-bad",
+    };
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

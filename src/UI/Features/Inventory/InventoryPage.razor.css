@@ -1,0 +1,3 @@
+/* Layout comes from the shared .page-title, .tabbar and .dgrid styles in pos.css. */
+.tab-panel { display: flex; flex-direction: column; gap: 16px; }
+.tab-panel[hidden] { display: none; }

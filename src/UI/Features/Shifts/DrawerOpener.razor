@@ -1,0 +1,60 @@
+@* No-sale drawer open: checks the permission, asks for a manager PIN when needed, then kicks the drawer. *@
+@inject CounterSession Counter
+@inject ReceiptPrinting Printing
+
+@if (_asking)
+{
+    <ApprovalDialog Action="ApprovalAction.NoSaleDrawer"
+                    Title="@L["Drawer.Title"]"
+                    Subject="@L["Drawer.Subject"]"
+                    Detail="@L["Drawer.Detail"]"
+                    ApproveText="@L["Drawer.Approve"]"
+                    OnApproved="OnApprovedAsync"
+                    OnCancel="Cancel" />
+}
+
+@code {
+    private bool _asking;
+
+    /// <summary>Called with null when the drawer opened, or a message to show.</summary>
+    [Parameter] public EventCallback<string?> OnDone { get; set; }
+
+    public bool IsAsking => _asking;
+
+    public async Task OpenAsync()
+    {
+        if (!Printing.Capabilities.SupportsDrawer)
+        {
+            await OnDone.InvokeAsync(L["Drawer.NotAvailableWeb"]);
+            return;
+        }
+
+        switch (Counter.ModeFor(PermissionKey.NoSaleDrawer))
+        {
+            case PermissionMode.Denied:
+                await OnDone.InvokeAsync(L["Drawer.Denied"]);
+                break;
+            case PermissionMode.Allowed:
+                await KickAsync();
+                break;
+            default:
+                _asking = true;
+                StateHasChanged();
+                break;
+        }
+    }
+
+    public void Cancel() => _asking = false;
+
+    private async Task OnApprovedAsync(ApprovalOutcome outcome)
+    {
+        _asking = false;
+        await KickAsync();
+    }
+
+    private async Task KickAsync()
+    {
+        var result = await Printing.KickDrawerAsync();
+        await OnDone.InvokeAsync(result.Succeeded ? null : L["Drawer.Failed"].Value);
+    }
+}

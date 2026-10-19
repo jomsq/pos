@@ -1,0 +1,211 @@
+@implements IAsyncDisposable
+@inject IHotkeyService Hotkeys
+
+<Modal Label="@L["Discount.Title"]" Width="560" OnDismiss="OnClose">
+    <form class="form" @onsubmit="ApplyAsync" @onsubmit:preventDefault="true">
+        <div class="head">
+            <span class="dialog-title">@L["Discount.Title"]</span>
+            <span class="kbd">F5</span>
+        </div>
+        <div class="options" role="group" aria-label="@L["Discount.Title"]">
+            @foreach (var option in Options)
+            {
+                var disabled = IsDisabled(option.Kind);
+                <button @key="option.Kind" type="button" class="option" aria-pressed="@(_kind == option.Kind ? "true" : "false")"
+                        disabled="@disabled" @onclick="() => Pick(option.Kind)">
+                    <span class="option-title">@option.Title</span>
+                    <span class="option-sub">@(disabled ? L["Discount.NotAllowed"] : option.Sub)</span>
+                </button>
+            }
+        </div>
+
+        @if (_kind is DiscountKind.ScPwd or DiscountKind.Bnpc)
+        {
+            <div class="id-type">
+                <span class="field-label" id="id-type-label">@L["Discount.IdType"]</span>
+                <div class="seg" role="group" aria-labelledby="id-type-label">
+                    @foreach (var type in IdTypes)
+                    {
+                        <button @key="type" type="button" aria-pressed="@(_idType == type ? "true" : "false")" @onclick="() => _idType = type">@IdTypeName(type)</button>
+                    }
+                </div>
+                @if (_showErrors && _idType is null)
+                {
+                    <span class="field-error">@L["Discount.IdTypeRequired"]</span>
+                }
+            </div>
+            <div class="inputs">
+                <label class="field">@L["Discount.IdNo"]
+                    <input class="input" type="text" autocomplete="off" placeholder="@L["Discount.IdNoPlaceholder"]" maxlength="40"
+                           aria-invalid="@(_showErrors && string.IsNullOrWhiteSpace(_idNumber) ? "true" : null)"
+                           @bind="_idNumber" @bind:event="oninput" />
+                    @if (_showErrors && string.IsNullOrWhiteSpace(_idNumber))
+                    {
+                        <span class="field-error">@L["Discount.IdNoRequired"]</span>
+                    }
+                </label>
+                <label class="field">@L["Discount.IdName"]
+                    <input class="input" type="text" autocomplete="off" placeholder="@L["Discount.IdNamePlaceholder"]" maxlength="120"
+                           aria-invalid="@(_showErrors && string.IsNullOrWhiteSpace(_idName) ? "true" : null)"
+                           @bind="_idName" @bind:event="oninput" />
+                    @if (_showErrors && string.IsNullOrWhiteSpace(_idName))
+                    {
+                        <span class="field-error">@L["Discount.IdNameRequired"]</span>
+                    }
+                </label>
+            </div>
+        }
+        else if (_kind == DiscountKind.Manual)
+        {
+            <div class="inputs">
+                <label class="field">@L["Discount.Percent"]
+                    <input class="input" type="text" inputmode="decimal" autocomplete="off" placeholder="10"
+                           aria-invalid="@(_showErrors && !ManualValid ? "true" : null)"
+                           @bind="_percent" @bind:event="oninput" />
+                    @if (_showErrors && !ManualValid)
+                    {
+                        <span class="field-error">@L["Discount.PercentInvalid", Fmt.Rate(Cap)]</span>
+                    }
+                    else
+                    {
+                        <span class="field-hint">@L["Discount.PercentHint", Fmt.Rate(Cap)]</span>
+                    }
+                </label>
+            </div>
+        }
+
+        <span class="note">
+            @L["Discount.Note"]
+            @if (IneligibleNames.Count > 0 && _kind == DiscountKind.ScPwd)
+            {
+                <text> </text>@L["Discount.Excluded", string.Join(", ", IneligibleNames)]
+            }
+        </span>
+
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" @onclick="OnClose">@L["Common.CancelEsc"]</button>
+            <button type="submit" class="btn btn-primary">@L["Discount.Apply"]</button>
+        </div>
+    </form>
+</Modal>
+
+@code {
+    private static readonly string[] Chords = ["Enter", "Escape"];
+    private static readonly ScPwdType[] IdTypes = [ScPwdType.Senior, ScPwdType.Pwd];
+    private DiscountKind _kind;
+    private ScPwdType? _idType;
+    private string? _idNumber;
+    private string? _idName;
+    private string? _percent;
+    private bool _showErrors;
+    private IAsyncDisposable? _hotkeys;
+
+    private sealed record Option(DiscountKind Kind, string Title, string Sub);
+
+    [Parameter, EditorRequired] public CartDiscount Current { get; set; } = CartDiscount.None;
+
+    [Parameter] public decimal ScPwdRate { get; set; } = 0.20m;
+
+    [Parameter] public decimal BnpcRate { get; set; } = 0.05m;
+
+    /// <summary>Highest manual rate (0.15 = 15%).</summary>
+    [Parameter] public decimal Cap { get; set; } = 0.15m;
+
+    [Parameter] public PermissionMode ScPwdMode { get; set; } = PermissionMode.Allowed;
+
+    [Parameter] public PermissionMode ManualMode { get; set; } = PermissionMode.Pin;
+
+    [Parameter] public IReadOnlyList<string> IneligibleNames { get; set; } = [];
+
+    /// <summary>The chosen discount (without approval; the page asks for a PIN when needed).</summary>
+    [Parameter] public EventCallback<CartDiscount> OnApply { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private IEnumerable<Option> Options =>
+    [
+        new(DiscountKind.ScPwd, L["Discount.ScPwd"], L["Discount.ScPwdSub", Fmt.Rate(ScPwdRate)]),
+        new(DiscountKind.Bnpc, L["Discount.Bnpc"], L["Discount.BnpcSub", Fmt.Rate(BnpcRate)]),
+        new(DiscountKind.Manual, L["Discount.Manual"], ManualMode == PermissionMode.Pin ? L["Discount.ManualSubPin", Fmt.Rate(Cap)] : L["Discount.ManualSub", Fmt.Rate(Cap)]),
+        new(DiscountKind.None, L["Discount.None"], L["Discount.NoneSub"]),
+    ];
+
+    private decimal? ManualRate => Fmt.ParseDecimal(_percent?.Replace("%", "", StringComparison.Ordinal)) is { } p ? p / 100m : null;
+
+    private bool ManualValid => ManualRate is { } r && r > 0 && r <= Cap;
+
+    protected override void OnInitialized()
+    {
+        _kind = Current.Kind == DiscountKind.None ? DiscountKind.ScPwd : Current.Kind;
+        if (IsDisabled(_kind))
+        {
+            _kind = DiscountKind.None;
+        }
+
+        _idNumber = Current.IdNumber;
+        _idType = Current.IdType;
+        _idName = Current.IdName;
+        _percent = Current.Kind == DiscountKind.Manual ? (Current.ManualRate * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _hotkeys = await Hotkeys.RegisterAsync(Chords, async chord =>
+            {
+                if (chord == "Enter")
+                {
+                    await ApplyAsync();
+                }
+                else
+                {
+                    await OnClose.InvokeAsync();
+                }
+
+                await InvokeAsync(StateHasChanged);
+            });
+        }
+    }
+
+    private string IdTypeName(ScPwdType type) => type == ScPwdType.Senior ? L["Discount.IdSenior"] : L["Discount.IdPwd"];
+
+    private bool IsDisabled(DiscountKind kind) => kind switch
+    {
+        DiscountKind.ScPwd or DiscountKind.Bnpc => ScPwdMode == PermissionMode.Denied,
+        DiscountKind.Manual => ManualMode == PermissionMode.Denied,
+        _ => false,
+    };
+
+    private void Pick(DiscountKind kind)
+    {
+        _kind = kind;
+        _showErrors = false;
+    }
+
+    private async Task ApplyAsync()
+    {
+        _showErrors = true;
+        CartDiscount? discount = _kind switch
+        {
+            DiscountKind.ScPwd or DiscountKind.Bnpc when !string.IsNullOrWhiteSpace(_idNumber) && !string.IsNullOrWhiteSpace(_idName) && _idType is not null =>
+                new CartDiscount(_kind, 0m, _idNumber.Trim(), _idName.Trim(), IdType: _idType),
+            DiscountKind.Manual when ManualValid => new CartDiscount(DiscountKind.Manual, ManualRate!.Value),
+            DiscountKind.None => CartDiscount.None,
+            _ => null,
+        };
+
+        if (discount is not null)
+        {
+            await OnApply.InvokeAsync(discount);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hotkeys is not null)
+        {
+            await _hotkeys.DisposeAsync();
+        }
+    }
+}

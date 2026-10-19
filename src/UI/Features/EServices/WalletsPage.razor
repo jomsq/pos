@@ -1,0 +1,235 @@
+@page "/wallets"
+@attribute [Authorize]
+@inherits BackOfficePageBase
+@inject IEServiceClient EServices
+@inject ReceiptLayout Layout
+
+<PageTitle>@L["Wallets.PageTitle"]</PageTitle>
+
+@if (!Ready)
+{
+    <StateView Kind="StateKind.Loading" />
+}
+else
+{
+    <div class="page-title">
+        <div class="page-title-text">
+            <h1>@L["Wallets.Heading"]</h1>
+            <span class="page-sub">@L["Wallets.Sub"]</span>
+        </div>
+        @if (Mode == PermissionMode.Pin)
+        {
+            <span class="pill pill-warn"><Icon Name="lock" Size="14" />@L["Wallets.PinNote"]</span>
+        }
+    </div>
+
+    @if (_flash is not null)
+    {
+        <div class="banner banner-ok" role="status">
+            <span class="spacer">@_flash</span>
+            <button type="button" class="btn btn-sm btn-ghost" aria-label="@L["Common.Dismiss"]" @onclick="() => _flash = null"><Icon Name="x" Size="16" /></button>
+        </div>
+    }
+
+    @if (_status is { } failure)
+    {
+        <div class="card"><StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" /></div>
+    }
+    else if (_wallets is null)
+    {
+        <StateView Kind="StateKind.Loading" />
+    }
+    else if (_wallets.Count == 0)
+    {
+        <div class="card"><StateView Kind="StateKind.Empty" IconName="box" Title="@L["Wallets.EmptyTitle"]" Message="@L["Wallets.EmptyBody"]" /></div>
+    }
+    else
+    {
+        <div class="wallets">
+            @foreach (var w in _wallets)
+            {
+                var low = w.Balance < w.LowThreshold;
+                <section @key="w.Kind" class="panel wallet" aria-label="@WalletName(w.Kind)" data-testid="wallet-@w.Kind">
+                    <div class="wallet-head">
+                        <span class="wallet-name">@WalletName(w.Kind)</span>
+                        @if (low)
+                        {
+                            <span class="pill pill-warn">@L["Wallets.Low"]</span>
+                        }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(w.AccountLabel))
+                    {
+                        <span class="muted small">@w.AccountLabel</span>
+                    }
+                    <span class="wallet-balance">@Fmt.Peso(w.Balance)</span>
+                    <span class="muted small">@L["Wallets.LowBelow", Fmt.Peso(w.LowThreshold)] · @L["Wallets.Updated", Fmt.DayTime(w.UpdatedAt)]</span>
+                    <div class="wallet-actions">
+                        <button type="button" class="btn btn-md" @onclick="() => Open(w, WalletMovementType.TopUp)">@L["Wallets.TopUp"]</button>
+                        <button type="button" class="btn btn-md" @onclick="() => Open(w, WalletMovementType.Withdraw)">@L["Wallets.Withdraw"]</button>
+                        <button type="button" class="btn btn-md btn-outline" @onclick="() => Open(w, WalletMovementType.Correction)">@L["Wallets.Correct"]</button>
+                    </div>
+                </section>
+            }
+        </div>
+
+        <section class="card history" aria-labelledby="h-moves">
+            <div class="section-head">
+                <h2 id="h-moves" class="card-title">@L["Wallets.History"]</h2>
+                <div class="tabbar" role="tablist" aria-label="@L["Wallets.History"]">
+                    @foreach (var w in _wallets)
+                    {
+                        <button @key="w.Kind" type="button" role="tab" aria-selected="@(_kind == w.Kind ? "true" : "false")" @onclick="() => SelectAsync(w.Kind)">@WalletName(w.Kind)</button>
+                    }
+                </div>
+            </div>
+            @if (_movesStatus is { } movesFailure)
+            {
+                <StateView Kind="StateView.For(movesFailure)" OnRetry="() => LoadMovesAsync(reset: true)" />
+            }
+            else if (_moves is null)
+            {
+                <StateView Kind="StateKind.Loading" />
+            }
+            else if (_moves.Count == 0)
+            {
+                <span class="muted">@L["Wallets.NoMoves"]</span>
+            }
+            else
+            {
+                <div class="dgrid moves" role="table" aria-label="@L["Wallets.History"]" style="--cols:170px 120px minmax(0,1fr) 140px 130px 130px;--min:860px">
+                    <div class="dgrid-inner">
+                    <div class="dgrid-head dgrid-row" role="row">
+                        <span role="columnheader">@L["Wallets.ColDate"]</span>
+                        <span role="columnheader">@L["Wallets.ColType"]</span>
+                        <span role="columnheader">@L["Wallets.ColNote"]</span>
+                        <span role="columnheader">@L["Wallets.ColBy"]</span>
+                        <span role="columnheader" class="r">@L["Wallets.ColChange"]</span>
+                        <span role="columnheader" class="r">@L["Wallets.ColAfter"]</span>
+                    </div>
+                    @foreach (var m in _moves)
+                    {
+                        <div @key="m.Id" class="dgrid-row" role="row">
+                            <span role="cell">@Fmt.ReceiptDate(m.CreatedAt)</span>
+                            <span role="cell">@L["Wallets.Type." + m.Type]</span>
+                            <span role="cell" class="note">@MoveNote(m)</span>
+                            <span role="cell">@m.ByName</span>
+                            <span role="cell" class="r @(m.Delta < 0 ? "num-bad" : "num-good")">@(m.Delta > 0 ? "+" : "")@Fmt.Peso(m.Delta)</span>
+                            <span role="cell" class="r strong">@Fmt.Peso(m.BalanceAfter)</span>
+                        </div>
+                    }
+                    </div>
+                </div>
+                @if (_moves.Count < _movesTotal)
+                {
+                    <button type="button" class="btn more" disabled="@_movesBusy" @onclick="() => LoadMovesAsync(reset: false)">@L["Wallets.LoadMore"]</button>
+                }
+            }
+        </section>
+    }
+
+    @if (_changing is { } wallet)
+    {
+        <WalletChangeDialog Wallet="wallet" Type="_changeType" Mode="Mode" WalletName="@WalletName(wallet.Kind)" OnDone="OnChangedAsync" OnCancel="() => _changing = null" />
+    }
+}
+
+@code {
+    private const int PageSize = 20;
+    private IReadOnlyList<WalletDto>? _wallets;
+    private ApiStatus? _status;
+    private WalletKind _kind = WalletKind.StoreGCash;
+    private List<WalletMovementDto>? _moves;
+    private int _movesTotal;
+    private int _movesPage;
+    private ApiStatus? _movesStatus;
+    private bool _movesBusy;
+    private WalletDto? _changing;
+    private WalletMovementType _changeType;
+    private string? _flash;
+
+    protected override PermissionKey Permission => PermissionKey.ManageWallets;
+
+    protected override string FeatureName => L["Wallets.Heading"];
+
+    protected override async Task OnReadyAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _status = null;
+        var result = await EServices.GetWalletsAsync(Ct);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (!result.IsOk)
+        {
+            _status = result.Status == ApiStatus.Offline ? ApiStatus.Offline : ApiStatus.Error;
+            return;
+        }
+
+        _wallets = result.Value!.OrderBy(w => w.Kind).ToList();
+        if (_wallets.Count > 0 && _wallets.All(w => w.Kind != _kind))
+        {
+            _kind = _wallets[0].Kind;
+        }
+
+        await LoadMovesAsync(reset: true);
+    }
+
+    private async Task SelectAsync(WalletKind kind)
+    {
+        _kind = kind;
+        await LoadMovesAsync(reset: true);
+    }
+
+    private async Task LoadMovesAsync(bool reset)
+    {
+        if (reset)
+        {
+            _moves = null;
+            _movesPage = 0;
+        }
+
+        _movesStatus = null;
+        _movesBusy = true;
+        var kind = _kind;
+        var result = await EServices.GetMovementsAsync(kind, _movesPage + 1, PageSize, Ct);
+        _movesBusy = false;
+        if (result.Status == ApiStatus.Cancelled || kind != _kind)
+        {
+            return;
+        }
+
+        if (!result.IsOk)
+        {
+            _movesStatus = result.Status == ApiStatus.Offline ? ApiStatus.Offline : ApiStatus.Error;
+            return;
+        }
+
+        var page = result.Value!;
+        _moves = reset || _moves is null ? [.. page.Items] : [.. _moves, .. page.Items];
+        _movesTotal = page.TotalCount;
+        _movesPage = page.Page;
+    }
+
+    private void Open(WalletDto wallet, WalletMovementType type)
+    {
+        _flash = null;
+        _changeType = type;
+        _changing = wallet;
+    }
+
+    private async Task OnChangedAsync(WalletMovementDto movement)
+    {
+        _changing = null;
+        _flash = L["Wallets.Done", L["Wallets.Type." + movement.Type], WalletName(movement.Wallet), Fmt.Peso(movement.BalanceAfter)];
+        _kind = movement.Wallet;
+        await LoadAsync();
+    }
+
+    private string WalletName(WalletKind kind) => L["EService.Wallet." + kind];
+
+    private static string MoveNote(WalletMovementDto m) =>
+        string.Join(" · ", new[] { m.Note, m.RefNo }.Where(s => !string.IsNullOrWhiteSpace(s)));
+}

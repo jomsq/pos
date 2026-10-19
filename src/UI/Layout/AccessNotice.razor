@@ -1,0 +1,51 @@
+@* "You don't have access to Inventory…" after a page sent the user back to their start page. *@
+@implements IDisposable
+@inject AccessState Access
+@inject NavigationManager Nav
+
+@if (Visible)
+{
+    <div class="banner banner-warn access-notice @(Floating ? "floating" : null)" role="alert">
+        <Icon Name="lock" Size="18" />
+        <span class="notice-text">@Access.Notice</span>
+        <button type="button" class="btn btn-sm btn-outline" @onclick="Access.ClearNotice">@L["Common.Dismiss"]</button>
+    </div>
+}
+
+@code {
+    /// <summary>Counter screens: overlay at the top instead of a banner in the page flow.</summary>
+    [Parameter] public bool Floating { get; set; }
+
+    private bool Visible => Access.Notice is not null && OnNoticePage;
+
+    /// <summary>The page the user was sent to, or one it redirected to (checkout → shift open).</summary>
+    private bool OnNoticePage => Access.NoticePath is { } target
+        && (string.Equals(CurrentPath, target, StringComparison.OrdinalIgnoreCase)
+            || CurrentPath.StartsWith(target + "/", StringComparison.OrdinalIgnoreCase));
+
+    private string CurrentPath => "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/');
+
+    protected override void OnInitialized()
+    {
+        Access.Changed += OnChanged;
+        Nav.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        if (Access.Notice is not null && !OnNoticePage)
+        {
+            Access.ClearNotice();
+        }
+
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Access.Changed -= OnChanged;
+        Nav.LocationChanged -= OnLocationChanged;
+    }
+}

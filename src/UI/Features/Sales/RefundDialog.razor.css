@@ -1,0 +1,26 @@
+.layout { display: flex; flex-wrap: wrap; gap: 24px; }
+.left { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.right { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 14px; background: var(--sunk); }
+.title { font-size: 24px; font-weight: 800; }
+.sub { font-size: 14px; color: var(--ink2); }
+.lines { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; max-height: 340px; overflow-y: auto; }
+.line { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.line:last-child { border-bottom: 0; }
+.line.on { background: var(--accSoft); }
+.line.done { opacity: .6; }
+.pick { width: 20px; height: 20px; accent-color: var(--acc); flex-shrink: 0; }
+.line-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.line-name { font-weight: 700; overflow-wrap: anywhere; }
+.line-meta { font-size: 12px; color: var(--ink3); }
+.line-amount { width: 90px; text-align: right; font-weight: 800; flex-shrink: 0; }
+.reasons, .methods { display: flex; flex-wrap: wrap; gap: 6px; }
+.reasons .toggle-btn, .methods .toggle-btn { height: 40px; }
+.methods .toggle-btn:disabled { opacity: .45; }
+.restock { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; min-height: 44px; }
+.restock input { width: 20px; height: 20px; accent-color: var(--acc); }
+.amount-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.amount-label { font-size: 15px; font-weight: 700; }
+.amount { font-size: 34px; font-weight: 800; color: var(--bad); }
+.hint { font-size: 13px; color: var(--ink2); line-height: 1.4; }
+.right .input { background: var(--panel); }
+.submit { gap: 8px; }

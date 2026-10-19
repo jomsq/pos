@@ -1,0 +1,10 @@
+.head { display: flex; align-items: center; justify-content: space-between; }
+.subject { padding: 12px 14px; border-radius: 10px; background: var(--sunk); display: flex; flex-direction: column; gap: 3px; }
+.subject-name { font-size: 16px; font-weight: 700; }
+.subject-meta { font-size: 14px; color: var(--ink2); }
+.display {
+    height: 76px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 18px;
+    border-radius: 12px; border: 2px solid var(--acc); box-shadow: 0 0 0 4px var(--accSoft);
+}
+.display-value { font-size: 44px; font-weight: 800; }
+.display-unit { font-size: 16px; color: var(--ink3); font-weight: 700; }

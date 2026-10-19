@@ -1,0 +1,68 @@
+@implements IAsyncDisposable
+@inject IApprovalClient Approvals
+@inject IHotkeyService Hotkeys
+
+<Modal Label="@Title" Width="460" OnDismiss="CancelAsync">
+    <div class="title-row">
+        <Icon Name="lock" Size="22" Stroke="var(--warn)" />
+        <span class="dialog-title">@Title</span>
+    </div>
+    <div class="subject">
+        <span class="subject-title">@Subject</span>
+        @if (!string.IsNullOrEmpty(Detail))
+        {
+            <span class="subject-detail">@Detail</span>
+        }
+    </div>
+
+    @if (Reasons is { Count: > 0 })
+    {
+        <div class="group">
+            <span class="eyebrow">@L["Approval.Reason"]</span>
+            <div class="choices" role="group" aria-label="@L["Approval.Reason"]">
+                @foreach (var reason in Reasons)
+                {
+                    <button @key="reason" type="button" class="toggle-btn" aria-pressed="@(_reason == reason ? "true" : "false")"
+                            @onclick="() => _reason = reason">@reason</button>
+                }
+            </div>
+        </div>
+    }
+
+    @if (_approvers.Count > 1)
+    {
+        <div class="group">
+            <span class="eyebrow">@L["Approval.Approver"]</span>
+            <div class="choices" role="group" aria-label="@L["Approval.Approver"]">
+                @foreach (var approver in _approvers)
+                {
+                    <button @key="approver.Id" type="button" class="toggle-btn" aria-pressed="@(_approverId == approver.Id ? "true" : "false")"
+                            @onclick="() => SelectApprover(approver.Id)">@approver.DisplayName</button>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="pin-row">
+        <span class="pin-label">@L["Approval.ManagerPin", ApproverName]</span>
+        <PinDots Count="_pin.Length" />
+    </div>
+
+    <PinPad Value="@_pin" ValueChanged="OnPinChanged" Disabled="_busy" />
+
+    @if (_error is not null)
+    {
+        <div class="banner banner-bad" role="alert">
+            <span>@_error</span>
+            @if (_approversFailed)
+            {
+                <button type="button" class="btn btn-sm" @onclick="LoadApproversAsync">@L["State.Retry"]</button>
+            }
+        </div>
+    }
+
+    <div class="dialog-actions">
+        <button type="button" class="btn btn-outline" @onclick="CancelAsync">@L["Common.CancelEsc"]</button>
+        <button type="button" class="btn approve @(Danger ? "btn-danger" : "btn-dark")" disabled="@(!Ready)" @onclick="ApproveAsync">@ApproveText</button>
+    </div>
+</Modal>

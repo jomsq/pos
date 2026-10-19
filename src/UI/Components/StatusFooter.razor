@@ -1,0 +1,82 @@
+@implements IDisposable
+@inject IHardwareStatus Hardware
+@inject CounterSession Counter
+@inject ConnectionState Connection
+@inject ISyncService Sync
+@inject IOfflineCapability OfflineCapability
+
+<footer class="status" aria-label="@L["Status.Label"]">
+    @foreach (var item in Items)
+    {
+        <span @key="item.Kind" class="item">
+            <span class="dot @(item.IsOk ? "ok" : item.Kind == HardwareKind.Network ? "warn" : "bad")" aria-hidden="true"></span>
+            <span class="label">@HardwareText.Label(L, item.Kind, shortForm: true)</span>
+            <span class="state @(item.IsOk ? null : item.Kind == HardwareKind.Network ? "warn" : "bad")">@HardwareText.State(L, item)</span>
+        </span>
+    }
+    <span class="spacer"></span>
+    <span>@Fmt.DateShort(_now) · @Fmt.Time(_now)</span>
+</footer>
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private IReadOnlyList<HardwareItem> _hardware = [];
+    private DateTime _now = DateTime.Now;
+
+    private IEnumerable<HardwareItem> Items => _hardware.Select(item => item.Kind switch
+    {
+        HardwareKind.Printer when Counter.PrinterStatus == PrinterStatus.OutOfPaper => item with { State = HardwareState.OutOfPaper, Detail = null },
+        HardwareKind.Printer when Counter.PrinterStatus == PrinterStatus.Offline => item with { State = HardwareState.Offline, Detail = null },
+        HardwareKind.Network when OfflineCapability.IsOfflineCapable && !Connection.IsOnline =>
+            item with { State = HardwareState.Offline, Detail = Sync.State.PendingCount > 0 ? L["Sync.ChipWaiting", Sync.State.PendingCount].Value : null },
+        HardwareKind.Network when OfflineCapability.IsOfflineCapable =>
+            item with { State = HardwareState.Online, Detail = (Sync.State.Phase == SyncPhase.Syncing ? L["Sync.Syncing"] : L["Sync.ChipSynced"]).Value },
+        HardwareKind.Network when !Connection.IsOnline => item with { State = HardwareState.Offline, Detail = null },
+        HardwareKind.Network => item with { State = HardwareState.Online, Detail = NetworkDetail },
+        HardwareKind.Drawer when DrawerDetail is not null && item.State is HardwareState.Ready or HardwareState.ViaPrinter => item with { Detail = DrawerDetail },
+        _ => item,
+    });
+
+    /// <summary>Extra text after the drawer state when it is usable, e.g. "Opens on confirm".</summary>
+    [Parameter] public string? DrawerDetail { get; set; }
+
+    /// <summary>Extra text after "Online", e.g. "needed for load and bills".</summary>
+    [Parameter] public string? NetworkDetail { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Counter.Changed += OnChanged;
+        Connection.Changed += OnChanged;
+        Sync.Changed += OnChanged;
+        _hardware = await Hardware.GetAsync(Counter.Printer, _cts.Token);
+        _ = TickAsync();
+    }
+
+    private async Task TickAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(20));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_cts.Token))
+            {
+                _now = DateTime.Now;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // footer removed
+        }
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Counter.Changed -= OnChanged;
+        Connection.Changed -= OnChanged;
+        Sync.Changed -= OnChanged;
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

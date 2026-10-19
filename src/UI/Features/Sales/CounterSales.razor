@@ -1,0 +1,112 @@
+@page "/counter/sales"
+@layout CounterLayout
+@inherits CounterPageBase
+
+<PageTitle>@L["CounterSales.Title"]</PageTitle>
+
+<div class="counter-screen">
+    <header class="counter-header">
+        <button type="button" class="btn btn-md btn-outline" @onclick="Back">&#x2190; @L["CounterSales.Back"]</button>
+        <span class="counter-header-title">@L["CounterSales.Heading"]</span>
+        <span class="counter-header-sub">@L["CounterSales.Sub", Counter.CounterName]</span>
+    </header>
+
+    @if (LoadFailure is { } failure)
+    {
+        <StateView Kind="StateView.For(failure)" OnRetry="LoadSessionAsync" Class="fill" />
+    }
+    else if (!Ready)
+    {
+        <StateView Kind="StateKind.Loading" Class="fill" />
+    }
+    else
+    {
+        <main class="counter-main">
+            <section class="panel list" aria-label="@L["CounterSales.List"]">
+                <label class="search" for="si-search">
+                    <Icon Name="barcode" Size="22" />
+                    <input id="si-search" @ref="_searchInput" type="search" autocomplete="off" spellcheck="false"
+                           placeholder="@L["CounterSales.SearchPlaceholder"]" aria-label="@L["CounterSales.SearchPlaceholder"]"
+                           @bind="_search" @bind:event="oninput" @onkeydown="OnSearchKey" />
+                </label>
+                @if (!string.IsNullOrWhiteSpace(_searched))
+                {
+                    <div class="searched">
+                        <span>@L["CounterSales.SearchingFor", _searched]</span>
+                        <button type="button" class="btn btn-sm btn-ghost" @onclick="ClearSearchAsync">@L["CounterSales.ShowToday"]</button>
+                    </div>
+                }
+                <div class="rows" role="listbox" aria-label="@L["CounterSales.List"]">
+                    @if (_listStatus is { } listFailure)
+                    {
+                        <StateView Kind="StateView.For(listFailure)" OnRetry="LoadListAsync" />
+                    }
+                    else if (_page is null)
+                    {
+                        <StateView Kind="StateKind.Loading" />
+                    }
+                    else if (_page.Items.Count == 0)
+                    {
+                        <StateView Kind="StateKind.Empty" IconName="search"
+                                   Title="@(string.IsNullOrWhiteSpace(_searched) ? L["CounterSales.NoneToday"] : L["CounterSales.NoMatch", _searched])"
+                                   Message="@(string.IsNullOrWhiteSpace(_searched) ? L["CounterSales.NoneTodayBody"] : L["CounterSales.NoMatchBody"])" />
+                    }
+                    else
+                    {
+                        @foreach (var sale in _page.Items)
+                        {
+                            <button @key="sale.Id" type="button" role="option" class="row" aria-selected="@(sale.Id == _selectedId ? "true" : "false")"
+                                    @onclick="() => SelectAsync(sale.Id)">
+                                <span class="row-main">
+                                    <span class="row-si mono">@L["Sales.SiTitle", sale.SiNo]</span>
+                                    <span class="row-meta">@RowMeta(sale)</span>
+                                </span>
+                                <span class="row-side">
+                                    <span class="row-total">@Fmt.Peso(sale.Total)</span>
+                                    @if (sale.RefundedTotal > 0)
+                                    {
+                                        <span class="tag tag-warn">@L["Sales.Refunded", Fmt.Peso(sale.RefundedTotal)]</span>
+                                    }
+                                </span>
+                            </button>
+                        }
+                        @if (_page.TotalCount > _page.Items.Count)
+                        {
+                            <span class="more">@L["CounterSales.More", _page.Items.Count, _page.TotalCount]</span>
+                        }
+                    }
+                </div>
+            </section>
+
+            <section class="panel side" aria-label="@L["CounterSales.Detail"]">
+                @if (_message is not null)
+                {
+                    <div class="banner @(_messageOk ? "banner-ok" : "banner-warn")" role="status"><span>@_message</span></div>
+                }
+                @if (_selectedId is null)
+                {
+                    <StateView Kind="StateKind.Empty" IconName="printer" Title="@L["CounterSales.PickTitle"]" Message="@L["CounterSales.PickBody"]" />
+                }
+                else if (_detailStatus is { } detailFailure)
+                {
+                    <StateView Kind="StateView.For(detailFailure)" OnRetry="ReloadDetailAsync" />
+                }
+                else if (_detail is null)
+                {
+                    <StateView Kind="StateKind.Loading" />
+                }
+                else
+                {
+                    <SaleDetailView Detail="_detail" Width="Counter.Printer.PaperWidth" Busy="_busy" ShowRefund="true"
+                                    RefundNeedsPin="@(RefundMode == PermissionMode.Pin)" RefundDenied="@RefundDenied"
+                                    OnReprint="ReprintAsync" OnRefund="OpenRefund" OnReprintRefund="ReprintRefundAsync" />
+                }
+            </section>
+        </main>
+    }
+
+    @if (_refunding && _detail is not null)
+    {
+        <RefundDialog Detail="_detail" Mode="RefundMode" OnRefunded="OnRefundedAsync" OnClose="() => _refunding = false" />
+    }
+</div>

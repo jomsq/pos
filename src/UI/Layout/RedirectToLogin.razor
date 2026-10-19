@@ -1,0 +1,36 @@
+@inject NavigationManager Nav
+
+@if (_forbidden)
+{
+    <div class="forbidden">
+        <StateView Kind="StateKind.Error" Title="@L["Auth.ForbiddenTitle"]" Message="@L["Auth.ForbiddenBody"]">
+            <a class="btn" href="">@L["Auth.GoHome"]</a>
+        </StateView>
+    </div>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private bool _forbidden;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = AuthState is null ? null : await AuthState;
+        if (state?.User.Identity?.IsAuthenticated == true)
+        {
+            _forbidden = true;
+            return;
+        }
+
+        var path = "/" + Nav.ToBaseRelativePath(Nav.Uri);
+        if (path.StartsWith("/counter", StringComparison.OrdinalIgnoreCase))
+        {
+            Nav.NavigateTo(Routes.CounterLogin, replace: true);
+        }
+        else
+        {
+            Nav.NavigateTo(Routes.Login + "?returnUrl=" + Uri.EscapeDataString(path), replace: true);
+        }
+    }
+}

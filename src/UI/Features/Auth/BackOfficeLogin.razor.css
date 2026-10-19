@@ -1,0 +1,28 @@
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    background: var(--bg);
+}
+
+.login-card {
+    width: 420px;
+    max-width: 100%;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    border-radius: 18px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+.brand-name { font-size: 17px; font-weight: 800; }
+.brand-sub { font-size: 13px; color: var(--ink3); }
+.title { font-size: 28px; font-weight: 800; }
+.hint { font-size: 13px; color: var(--ink3); }
+.hint a, .banner a { font-weight: 700; color: var(--info); }
+
+::deep .form { display: flex; flex-direction: column; gap: 14px; }

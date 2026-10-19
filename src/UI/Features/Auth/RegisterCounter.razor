@@ -1,0 +1,132 @@
+@page "/counter/register"
+@layout BlankLayout
+@implements IDisposable
+@inject IAuthClient Auth
+@inject ITerminalClient TerminalApi
+@inject ITerminalStore TerminalStore
+@inject AuthSession Session
+@inject NavigationManager Nav
+
+<PageTitle>@L["Register.Title"]</PageTitle>
+
+<div class="register-page">
+    <section class="card panel" aria-labelledby="register-title">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">MG</div>
+            <span class="brand-name">@L["App.StoreShort"]</span>
+        </div>
+        <h1 id="register-title" class="title">@L["Register.Heading"]</h1>
+        <p class="body">@L["Register.Body"]</p>
+
+        @if (_error is not null)
+        {
+            <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+        }
+
+        @if (_terminals is null)
+        {
+            <EditForm Model="_form" OnValidSubmit="SignInAsync" class="form" FormName="register-login">
+                <ContractValidator Build="() => new LoginRequest(_form.Email, _form.Password)" />
+                <label class="field">@L["Login.Email"]
+                    <InputText class="input" type="email" autocomplete="username" @bind-Value="_form.Email" />
+                    <ValidationMessage For="() => _form.Email" />
+                </label>
+                <label class="field">@L["Login.Password"]
+                    <InputText class="input" type="password" autocomplete="current-password" @bind-Value="_form.Password" />
+                    <ValidationMessage For="() => _form.Password" />
+                </label>
+                <button type="submit" class="btn btn-primary btn-lg" disabled="@_busy">@L["Register.SignInOwner"]</button>
+            </EditForm>
+        }
+        else if (_terminals.Count == 0)
+        {
+            <StateView Kind="StateKind.Empty" IconName="box" Title="@L["Register.NoTerminals"]" />
+        }
+        else
+        {
+            <div class="list" role="group" aria-label="@L["Register.PickCounter"]">
+                <span class="eyebrow">@L["Register.PickCounter"]</span>
+                @foreach (var terminal in _terminals)
+                {
+                    <button @key="terminal.Id" type="button" class="terminal" disabled="@_busy" @onclick="() => RegisterAsync(terminal)">
+                        <span class="terminal-name">@terminal.Name</span>
+                        <span class="terminal-code mono">@terminal.Code</span>
+                    </button>
+                }
+            </div>
+            <p class="hint">@L["Register.ReplaceWarning"]</p>
+        }
+        <a class="back" href="@Routes.CounterLogin">@L["Register.Back"]</a>
+    </section>
+</div>
+
+@code {
+    private readonly LoginForm _form = new();
+    private readonly CancellationTokenSource _cts = new();
+    private IReadOnlyList<TerminalDto>? _terminals;
+    private string? _error;
+    private bool _busy;
+
+    private sealed class LoginForm
+    {
+        public string Email { get; set; } = "";
+
+        public string Password { get; set; } = "";
+    }
+
+    private async Task SignInAsync()
+    {
+        _busy = true;
+        _error = null;
+        var login = await Auth.LoginAsync(new LoginRequest(_form.Email.Trim(), _form.Password), _cts.Token);
+        if (!login.IsOk)
+        {
+            _busy = false;
+            _error = login.IsOffline ? L["State.OfflineBody"] : login.Status == ApiStatus.Forbidden ? L["Register.OwnerOnly"] : L["Login.Wrong"];
+            return;
+        }
+
+        if (login.Value!.User.Role != UserRole.Owner)
+        {
+            _busy = false;
+            _error = L["Register.OwnerOnly"];
+            return;
+        }
+
+        await Session.SignInAsync(login.Value);
+        var list = await TerminalApi.ListAsync(_cts.Token);
+        _busy = false;
+        if (list.IsOk)
+        {
+            _terminals = list.Value;
+        }
+        else
+        {
+            _error = list.IsOffline ? L["State.OfflineBody"] : L["State.ErrorBody"];
+        }
+    }
+
+    private async Task RegisterAsync(TerminalDto terminal)
+    {
+        _busy = true;
+        _error = null;
+        var result = await TerminalApi.RegisterAsync(terminal.Id, _cts.Token);
+        _busy = false;
+        if (!result.IsOk)
+        {
+            _error = result.IsOffline ? L["State.OfflineBody"] : result.Problem.Message ?? L["State.ErrorBody"];
+            return;
+        }
+
+        await TerminalStore.SaveAsync(new TerminalIdentity(result.Value!.TerminalKey, result.Value.Terminal.Id, result.Value.Terminal.Code), _cts.Token);
+        // The owner signed in only to register; the counter is used with PINs.
+        await Session.SignOutAsync(_cts.Token);
+        Nav.NavigateTo(Routes.CounterLogin, replace: true);
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

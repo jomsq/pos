@@ -1,0 +1,34 @@
+@* Put inside a dialog: Esc calls OnEscape while the dialog is open (newest registration wins). *@
+@implements IAsyncDisposable
+@inject IHotkeyService Hotkeys
+
+@code {
+    private IAsyncDisposable? _hotkeys;
+    private bool _disposed;
+
+    [Parameter] public EventCallback OnEscape { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var registration = await Hotkeys.RegisterAsync(["Escape"], _ => InvokeAsync(() => OnEscape.InvokeAsync()));
+            if (_disposed)
+            {
+                await registration.DisposeAsync();
+                return;
+            }
+
+            _hotkeys = registration;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        if (_hotkeys is not null)
+        {
+            await _hotkeys.DisposeAsync();
+        }
+    }
+}

@@ -1,0 +1,94 @@
+@if (_banner is not null)
+{
+    <div class="banner banner-ok" role="status"><Icon Name="check" Size="18" /><span>@_banner</span></div>
+}
+@if (_error is not null)
+{
+    <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+}
+
+@if (_status is { } failure)
+{
+    <div class="card"><StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" /></div>
+}
+else if (_summary is null)
+{
+    <div class="card"><StateView Kind="StateKind.Loading" /></div>
+}
+else
+{
+    <div class="buckets">
+        @foreach (var bucket in Buckets)
+        {
+            <div @key="bucket.Status" class="bucket bucket-@bucket.Status.ToString().ToLowerInvariant()" data-testid="bucket-@bucket.Status">
+                <span class="bucket-label">@BucketLabel(bucket.Status)</span>
+                <span class="bucket-n">@(bucket.LotCount == 1 ? L["Expiry.OneLot"] : L["Expiry.Lots", bucket.LotCount])</span>
+                <span class="bucket-sub">@BucketSub(bucket)</span>
+            </div>
+        }
+    </div>
+
+    <div class="dgrid" style="--cols: minmax(220px,2fr) 170px 100px 130px 120px 150px; --min: 920px">
+        @if (_summary.Lots.Count == 0)
+        {
+            <StateView Kind="StateKind.Empty" IconName="check" Title="@L["Expiry.NoneTitle"]" Message="@L["Expiry.NoneBody"]" />
+        }
+        else
+        {
+            <div class="dgrid-inner" role="table" aria-label="@L["Expiry.Table"]">
+                <div class="dgrid-row dgrid-head" role="row">
+                    <span role="columnheader">@L["Expiry.ColProduct"]</span>
+                    <span role="columnheader">@L["Expiry.ColLot"]</span>
+                    <span role="columnheader" class="r">@L["Expiry.ColQty"]</span>
+                    <span role="columnheader">@L["Expiry.ColExpires"]</span>
+                    <span role="columnheader">@L["Expiry.ColStatus"]</span>
+                    <span role="columnheader">@L["Expiry.ColAction"]</span>
+                </div>
+                @foreach (var lot in _summary.Lots)
+                {
+                    <div @key="lot.Id" class="dgrid-row" role="row" data-product="@lot.ProductName">
+                        <span role="cell" class="cell-name"><span>@lot.ProductName</span></span>
+                        <span role="cell" class="dim">@StockText.DayShort(lot.ReceivedDate) · <span class="mono">@(lot.PurchaseOrderNumber ?? lot.ReceiptNumber ?? "—")</span></span>
+                        <span role="cell" class="r strong">@StockText.BaseQty(lot.QtyRemaining, lot.BaseUnit)</span>
+                        <span role="cell" class="dim">@(lot.ExpiryDate is { } date ? StockText.Day(date) : "—")</span>
+                        <span role="cell"><span class="tag @StatusTag(lot.Status)">@StatusText(lot)</span></span>
+                        <span role="cell">
+                            @switch (lot.Status)
+                            {
+                                case ExpiryStatus.Expired:
+                                    <button type="button" class="tag tag-key action" disabled="@_busy" @onclick="() => AskWriteOff(lot)">@L["Expiry.WriteOff"]</button>
+                                    break;
+                                case ExpiryStatus.Within7Days:
+                                    <button type="button" class="tag tag-key action" aria-pressed="@(lot.Flag == LotFlag.MarkDown ? "true" : "false")" disabled="@(!CanFlag || _flagging.Contains(lot.Id))" title="@(CanFlag ? null : L["Expiry.FlagNeedsAllowed"].Value)"
+                                            @onclick="() => ToggleFlagAsync(lot, LotFlag.MarkDown)">@L["Expiry.MarkDown"]</button>
+                                    break;
+                                default:
+                                    <button type="button" class="tag tag-key action" aria-pressed="@(lot.Flag == LotFlag.SellFirst ? "true" : "false")" disabled="@(!CanFlag || _flagging.Contains(lot.Id))" title="@(CanFlag ? null : L["Expiry.FlagNeedsAllowed"].Value)"
+                                            @onclick="() => ToggleFlagAsync(lot, LotFlag.SellFirst)">@L["Expiry.SellFirst"]</button>
+                                    break;
+                            }
+                        </span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}
+
+@if (_writeOff is { } target)
+{
+    var qty = StockText.BaseQty(target.QtyRemaining, target.BaseUnit);
+    if (NeedsPin)
+    {
+        <ApprovalDialog Action="ApprovalAction.LotWriteOff" Title="@L["Expiry.PinTitle"]"
+                        Subject="@L["Expiry.PinSubject", target.ProductName, qty]" Detail="@L["Expiry.PinDetail", Fmt.Peso(target.ValueAtCost)]"
+                        ApproveText="@L["Expiry.PinApprove"]" Danger="true" Amount="target.ValueAtCost" Context="@target.Id.ToString()"
+                        OnApproved="o => WriteOffAsync(o.Token)" OnCancel="CloseWriteOff" />
+    }
+    else
+    {
+        <ConfirmDialog Title="@L["Expiry.ConfirmTitle"]" Body="@L["Expiry.ConfirmBody", qty, target.ProductName, Fmt.Peso(target.ValueAtCost)]"
+                       ConfirmText="@L["Expiry.WriteOff"]" Danger="true" Busy="_busy" Error="@_dialogError"
+                       OnConfirm="() => WriteOffAsync(null)" OnCancel="CloseWriteOff" />
+    }
+}

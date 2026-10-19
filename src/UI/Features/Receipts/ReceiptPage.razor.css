@@ -1,0 +1,21 @@
+::deep .fill { flex: 1; justify-content: center; }
+.receipt-screen { overflow-y: auto; }
+.receipt-screen .counter-main { min-height: 0; }
+.side { width: 380px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
+.done { padding: 20px; background: var(--accSoft); border-radius: 14px; display: flex; flex-direction: column; gap: 6px; }
+.done-title { font-size: 15px; font-weight: 800; color: var(--acc); }
+.give { color: var(--ink2); margin-top: 6px; }
+.done-change { font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+.done-sub { font-size: 14px; color: var(--ink2); }
+.alert { padding: 14px 16px; border: 1.5px solid var(--bad); background: var(--badSoft); border-radius: 12px; display: flex; flex-direction: column; gap: 4px; }
+.alert-title { font-size: 15px; font-weight: 800; color: var(--bad); }
+.alert-body { font-size: 14px; color: var(--ink2); line-height: 1.4; }
+.widths { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.hint { font-size: 13px; color: var(--ink3); line-height: 1.4; }
+.new-sale { height: 76px; }
+.previews {
+    flex: 1; min-width: 0; padding: 28px; border-radius: 14px; background: var(--sunk); display: flex; gap: 40px;
+    justify-content: center; align-items: flex-start; overflow: auto;
+}
+.preview { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.preview-title { font-size: 13px; font-weight: 700; color: var(--ink2); letter-spacing: .06em; text-transform: uppercase; }

@@ -1,0 +1,31 @@
+@* Draft → Sent → Partly received → Received. A received PO shows every step done. *@
+<ol class="po-steps" aria-label="@L["Po.Steps"]">
+    @for (var i = 0; i < Steps.Length; i++)
+    {
+        var state = StateOf(i);
+        <li @key="i" class="po-step @state" data-state="@state" aria-current="@(state == "now" ? "step" : null)">
+            @if (state == "done")
+            {
+                <Icon Name="check" Size="16" StrokeWidth="2.6" />
+            }
+            @L["Po.Step", i + 1, StockText.PoStatus(L, Steps[i])]
+        </li>
+    }
+</ol>
+
+@code {
+    private static readonly PoStatus[] Steps = [PoStatus.Draft, PoStatus.Sent, PoStatus.PartlyReceived, PoStatus.Received];
+
+    [Parameter, EditorRequired] public PoStatus Status { get; set; }
+
+    private string StateOf(int index)
+    {
+        if (Status == PoStatus.Received)
+        {
+            return "done";
+        }
+
+        var current = Array.IndexOf(Steps, Status);
+        return index < current ? "done" : index == current ? "now" : "todo";
+    }
+}

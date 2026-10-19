@@ -1,0 +1,8 @@
+bin/
+obj/
+.env
+.vs/
+.idea/
+*.user
+TestResults/
+*.proj.Backup.tmp

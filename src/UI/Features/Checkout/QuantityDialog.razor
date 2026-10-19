@@ -1,0 +1,132 @@
+@implements IAsyncDisposable
+@inject IHotkeyService Hotkeys
+
+<Modal Label="@L["Qty.Title"]" Width="420" OnDismiss="OnClose">
+    <div class="head">
+        <span class="dialog-title">@L["Qty.Title"]</span>
+        <span class="kbd">F4</span>
+    </div>
+    <div class="subject">
+        <span class="subject-name">@Line.Product.Name</span>
+        <span class="subject-meta">@L["Qty.Current", Fmt.Qty(Line.Qty), Units.Plural(Line.Product.BaseUnit, Line.Qty)]</span>
+    </div>
+    <div class="display" role="status" aria-label="@L["Qty.New"]">
+        <span class="display-value">@(_text.Length == 0 ? "0" : _text)</span>
+        <span class="display-unit">@Line.Product.BaseUnit</span>
+    </div>
+    @if (_error is not null)
+    {
+        <span class="field-error" role="alert">@_error</span>
+    }
+    <div class="keypad">
+        @foreach (var key in Keys)
+        {
+            <button @key="key" type="button" aria-label="@KeyLabel(key)" disabled="@(key == "." && !Line.IsWeighed)" @onclick="() => Press(key)">@KeyText(key)</button>
+        }
+    </div>
+    <div class="dialog-actions">
+        <button type="button" class="btn btn-outline" @onclick="OnClose">@L["Common.CancelEsc"]</button>
+        <button type="button" class="btn btn-primary" @onclick="ApplyAsync">@L["Qty.Apply"]</button>
+    </div>
+</Modal>
+
+@code {
+    private static readonly string[] Keys = ["7", "8", "9", "4", "5", "6", "1", "2", "3", ".", "0", "Backspace"];
+    private static readonly string[] Chords = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "Backspace", "Enter", "Escape"];
+    private string _text = "";
+    private string? _error;
+    private IAsyncDisposable? _hotkeys;
+
+    [Parameter, EditorRequired] public CartLine Line { get; set; } = default!;
+
+    /// <summary>Returns false when the cart rejected the quantity.</summary>
+    [Parameter] public Func<decimal, bool>? OnApply { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    protected override void OnInitialized() => _text = Fmt.Qty(Line.Qty).Replace(",", "");
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _hotkeys = await Hotkeys.RegisterAsync(Chords, async chord =>
+            {
+                if (chord == "Enter")
+                {
+                    await ApplyAsync();
+                }
+                else if (chord == "Escape")
+                {
+                    await OnClose.InvokeAsync();
+                }
+                else
+                {
+                    Press(chord);
+                }
+
+                await InvokeAsync(StateHasChanged);
+            });
+        }
+    }
+
+    private string KeyText(string key) => key == "Backspace" ? "⌫" : key;
+
+    private string KeyLabel(string key) => key switch
+    {
+        "Backspace" => L["Pin.BackspaceAria"],
+        "." => L["Qty.Decimal"],
+        _ => key,
+    };
+
+    private bool _fresh = true;
+
+    private void Press(string key)
+    {
+        _error = null;
+        if (key == "Backspace")
+        {
+            _text = _text.Length > 0 ? _text[..^1] : "";
+            _fresh = false;
+            return;
+        }
+
+        if (key == "." && (!Line.IsWeighed || _text.Contains('.')))
+        {
+            return;
+        }
+
+        if (_fresh)
+        {
+            // The first key replaces the current quantity.
+            _text = key == "." ? "0." : key;
+            _fresh = false;
+            return;
+        }
+
+        if (_text.Length < 9)
+        {
+            _text += key;
+        }
+    }
+
+    private async Task ApplyAsync()
+    {
+        var qty = Fmt.ParseDecimal(_text);
+        if (qty is null || OnApply is null || !OnApply(qty.Value))
+        {
+            _error = Line.IsWeighed ? L["Qty.InvalidWeighed"] : L["Qty.InvalidCount"];
+            return;
+        }
+
+        await OnClose.InvokeAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hotkeys is not null)
+        {
+            await _hotkeys.DisposeAsync();
+        }
+    }
+}

@@ -1,0 +1,21 @@
+.count-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.count-text { flex: 1 1 260px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.progress { height: 10px; border-radius: 5px; background: var(--sunk); overflow: hidden; margin-top: 4px; }
+.progress-fill { height: 100%; background: var(--acc); }
+.count-num { font-size: 22px; font-weight: 800; }
+.finish { font-weight: 800; }
+.count-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cancel-count { color: var(--bad); }
+.scan-bar { max-width: 560px; }
+.sys { font-weight: 400; }
+.expected { display: block; }
+.counted { max-width: 130px; margin-left: auto; font-weight: 700; }
+.counted.done { border-color: var(--ink3); }
+.variance, .value { font-weight: 700; }
+.strong { font-weight: 700; }
+.counts { display: flex; flex-direction: column; gap: 8px; }
+.counts-head { display: flex; align-items: center; gap: 12px; }
+.count-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--line); padding: 6px 0; }
+.count-title { flex: 1 1 220px; font-size: 15px; font-weight: 800; }
+.count-meta { flex: 1 1 200px; }
+.count-progress { font-size: 14px; font-weight: 700; color: var(--ink2); }

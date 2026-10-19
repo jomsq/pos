@@ -1,0 +1,13 @@
+.card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.intro { font-size: 14px; color: var(--ink2); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.rows { padding: 8px 20px; display: flex; flex-direction: column; }
+.tax-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 68px; border-bottom: 1px solid var(--line); padding: 8px 0; }
+.tax-row:last-child { border-bottom: 0; }
+.tax-text { flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px; }
+.tax-title { font-size: 16px; font-weight: 700; }
+.tax-sub { font-size: 13px; color: var(--ink3); }
+.pct { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+::deep .pct-input { width: 100px; height: 40px; text-align: right; font-weight: 800; }
+::deep .switch { width: 22px; height: 22px; accent-color: var(--acc); }
+.actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 12px; }

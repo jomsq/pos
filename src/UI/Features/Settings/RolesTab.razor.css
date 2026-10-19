@@ -1,0 +1,23 @@
+.matrix-box { overflow-x: auto; }
+.matrix { min-width: 680px; }
+.mrow {
+    display: grid; grid-template-columns: minmax(240px, 2fr) repeat(3, minmax(130px, 1fr)); gap: 12px; align-items: center;
+    min-height: 54px; padding: 4px 18px; border-top: 1px solid var(--line);
+}
+.mrow.head { min-height: 48px; border-top: 0; background: var(--sunk); font-size: 13px; font-weight: 800; color: var(--ink2); }
+.perm { font-size: 15px; font-weight: 600; }
+.cell { height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 8px; border: 0; font-size: 13px; font-weight: 800; }
+.cell:disabled { cursor: default; }
+.mode-allowed { background: var(--accSoft); color: var(--acc); }
+.mode-pin { background: var(--warnSoft); color: var(--warn); }
+.mode-denied { background: var(--key); color: var(--ink3); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.people { padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.people-head { display: flex; justify-content: space-between; align-items: center; }
+.people-title { font-size: 17px; font-weight: 800; }
+.person { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--line); padding: 6px 0; }
+.person.inactive { opacity: .6; }
+.person-name { flex: 1 1 160px; font-size: 15px; font-weight: 700; }
+.person-role { width: 110px; font-size: 14px; color: var(--ink2); }
+.person-meta { flex: 1 1 160px; font-size: 13px; color: var(--ink3); }
+::deep .dialog-form { display: flex; flex-direction: column; gap: 14px; }

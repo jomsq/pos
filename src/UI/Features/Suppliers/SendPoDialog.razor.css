@@ -1,0 +1,4 @@
+.send-body { font-size: 15px; color: var(--ink2); line-height: 1.45; }
+.check-text { display: flex; flex-direction: column; gap: 2px; }
+.off { opacity: .75; }
+.send { font-weight: 800; }

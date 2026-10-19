@@ -1,0 +1,124 @@
+@* Add or edit a supplier. Field rules come from SaveSupplierRequest. *@
+@implements IDisposable
+@inject ISupplierClient Suppliers
+
+<Modal Label="@Title" Width="560" OnDismiss="OnCancel" FocusOnOpen="false">
+    <EscapeKey OnEscape="OnCancel" />
+    <div class="sd-body">
+        <EditForm EditContext="_ctx" OnValidSubmit="SaveAsync" FormName="supplier" class="dialog-form">
+            <ContractValidator @ref="_validator" Build="() => _form.ToRequest()" />
+            <span class="dialog-title">@Title</span>
+            <label class="field">@L["Supplier.Name"]
+                <InputText class="input" @bind-Value="_form.Name" />
+                <ValidationMessage For="() => _form.Name" />
+            </label>
+            <label class="field">@L["Supplier.Categories"]
+                <InputText class="input" placeholder="@L["Supplier.CategoriesPlaceholder"]" @bind-Value="_form.CategoriesNote" />
+                <ValidationMessage For="() => _form.CategoriesNote" />
+            </label>
+            <div class="row2">
+                <label class="field">@L["Supplier.Phone"]
+                    <InputText class="input" type="tel" @bind-Value="_form.Phone" />
+                    <ValidationMessage For="() => _form.Phone" />
+                </label>
+                <label class="field">@L["Supplier.Email"]
+                    <InputText class="input" type="email" @bind-Value="_form.Email" />
+                    <ValidationMessage For="() => _form.Email" />
+                    <span class="field-hint">@L["Supplier.EmailHint"]</span>
+                </label>
+            </div>
+            <div class="row2">
+                <label class="field">@L["Supplier.Delivery"]
+                    <InputText class="input" placeholder="@L["Supplier.DeliveryPlaceholder"]" @bind-Value="_form.DeliveryDays" />
+                    <ValidationMessage For="() => _form.DeliveryDays" />
+                </label>
+                <label class="field">@L["Supplier.Terms"]
+                    <InputText class="input" placeholder="@L["Supplier.TermsPlaceholder"]" @bind-Value="_form.PaymentTerms" />
+                    <ValidationMessage For="() => _form.PaymentTerms" />
+                </label>
+            </div>
+            <label class="field">@L["Supplier.Notes"]
+                <InputTextArea class="input notes" @bind-Value="_form.Notes" />
+                <ValidationMessage For="() => _form.Notes" />
+            </label>
+            @if (Supplier is not null)
+            {
+                <label class="check">@L["Supplier.Active"] <InputCheckbox @bind-Value="_form.IsActive" /></label>
+            }
+            @if (_error is not null)
+            {
+                <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+            }
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-outline" @onclick="OnCancel">@L["Common.CancelEsc"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@_busy">@(Supplier is null ? L["Supplier.Add"] : L["Supplier.Save"])</button>
+            </div>
+        </EditForm>
+    </div>
+</Modal>
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private SupplierForm _form = new();
+    private EditContext _ctx = default!;
+    private ContractValidator? _validator;
+    private string? _error;
+    private bool _busy;
+
+    /// <summary>Null adds a new supplier.</summary>
+    [Parameter] public SupplierDto? Supplier { get; set; }
+
+    [Parameter] public EventCallback<SupplierDto> OnSaved { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private string Title => Supplier is null ? L["Supplier.AddTitle"] : L["Supplier.EditTitle", Supplier.Name];
+
+    protected override void OnInitialized()
+    {
+        _form = Supplier is null ? new SupplierForm() : SupplierForm.From(Supplier);
+        _ctx = new EditContext(_form);
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _error = null;
+        var request = _form.ToRequest();
+        var result = Supplier is null
+            ? await Suppliers.CreateSupplierAsync(request, _cts.Token)
+            : await Suppliers.UpdateSupplierAsync(Supplier.Id, request, _cts.Token);
+        _busy = false;
+        switch (result.Status)
+        {
+            case ApiStatus.Ok:
+                await OnSaved.InvokeAsync(result.Value!);
+                break;
+            case ApiStatus.Cancelled:
+                break;
+            case ApiStatus.Conflict:
+                var message = result.Problem.Message ?? L["Supplier.Duplicate"].Value;
+                _validator?.ShowProblem(new Problem(null, null, new Dictionary<string, string[]> { ["name"] = [message] }));
+                break;
+            case ApiStatus.Invalid:
+                var unmatched = _validator?.ShowProblem(result.Problem) ?? [];
+                _error = unmatched.Count > 0 ? string.Join(" ", unmatched) : null;
+                break;
+            case ApiStatus.Offline:
+                _error = L["State.OfflineBody"];
+                break;
+            case ApiStatus.Forbidden:
+                _error = L["Inventory.Forbidden"];
+                break;
+            default:
+                _error = result.Problem.Message ?? L["State.ErrorBody"].Value;
+                break;
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

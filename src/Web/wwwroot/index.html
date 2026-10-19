@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Grocery POS</title>
+    <base href="/" />
+    <script>
+        // Apply the saved theme before the app loads to avoid a flash.
+        try { var t = localStorage.getItem('pos.theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) { }
+    </script>
+    <link rel="preload" id="webassembly" />
+    <link rel="stylesheet" href="_content/UI/css/pos.css" />
+    <link rel="stylesheet" href="Web.styles.css" />
+    <link rel="icon" type="image/png" href="icon-192.png" />
+    <script type="importmap"></script>
+    <style>
+        .boot { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 12px; font-family: 'Archivo', system-ui, sans-serif; color: var(--ink3); background: var(--bg); }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <div class="boot" role="status"><span class="spinner" aria-hidden="true"></span>Loading Mini Grocery POS…</div>
+    </div>
+
+    <div id="blazor-error-ui" role="alert">
+        Something went wrong. <a href="." class="reload">Reload</a>
+        <button type="button" class="dismiss" aria-label="Dismiss">&#x2715;</button>
+    </div>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+
+</html>

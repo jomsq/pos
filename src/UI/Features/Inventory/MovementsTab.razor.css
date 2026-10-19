@@ -1,0 +1,11 @@
+.move-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.move-pick { flex: 1 1 300px; min-width: 0; }
+.chosen {
+    height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; border-radius: 11px;
+    border: 1.5px solid var(--line); background: var(--bg); color: var(--ink2);
+}
+.chosen-text { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chosen-clear { width: 38px; height: 38px; border-radius: 8px; border: 0; background: var(--key); color: var(--ink2); display: flex; align-items: center; justify-content: center; }
+.onhand { display: flex; flex-direction: column; align-items: flex-end; }
+.onhand-value { font-size: 24px; font-weight: 800; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

@@ -1,0 +1,246 @@
+@page "/counter/shift/close"
+@layout CounterLayout
+@inherits CounterPageBase
+
+<PageTitle>@L["ShiftClose.Title"]</PageTitle>
+
+<div class="counter-screen">
+    <header class="counter-header">
+        <button type="button" class="btn btn-md btn-outline" @onclick="Back">&#x2190; @L["ShiftClose.Back"]</button>
+        <span class="counter-header-title">@L["ShiftClose.Heading"]</span>
+        <span class="counter-header-sub">@HeaderLine</span>
+        <span class="spacer"></span>
+        <div class="seg tabs" role="tablist" aria-label="@L["ShiftClose.ReadingType"]">
+            <button type="button" role="tab" aria-selected="@(_tab == "x" ? "true" : "false")" @onclick="@(() => SelectTabAsync("x"))">@L["ShiftClose.XTab"]</button>
+            @if (CanEndOfDay)
+            {
+                <button type="button" role="tab" aria-selected="@(_tab == "z" ? "true" : "false")" @onclick="@(() => SelectTabAsync("z"))">@L["ShiftClose.ZTab"]</button>
+            }
+        </div>
+    </header>
+
+    @if (LoadFailure is { } failure)
+    {
+        <StateView Kind="StateView.For(failure)" OnRetry="LoadSessionAsync" Class="fill" />
+    }
+    else if (!Ready)
+    {
+        <StateView Kind="StateKind.Loading" Class="fill" />
+    }
+    else
+    {
+        <main class="counter-main">
+            <section class="panel count" aria-labelledby="count-title">
+                <div class="count-head">
+                    <span id="count-title" class="count-title">@L["ShiftClose.CountTitle"]</span>
+                    <span class="muted small">@L["ShiftClose.Blind"]</span>
+                </div>
+                @for (var i = 0; i < CashMath.Denominations.Count; i++)
+                {
+                    var index = i;
+                    var (value, isCoin) = CashMath.Denominations[index];
+                    var label = Fmt.Peso(value).Replace(".00", "") + (isCoin ? " " + L["Cash.CoinShort"] : "");
+                    <div @key="index" class="denom">
+                        <span class="denom-label">@label</span>
+                        <input class="count-input" type="text" inputmode="numeric" aria-label="@L["Cash.CountOf", label, isCoin ? L["Cash.Coin"] : L["Cash.Bill"]]"
+                               value="@_counts[index]" @onchange="e => SetCount(index, e.Value)" disabled="@_revealed" />
+                        <span class="denom-sub">@Fmt.Peso(value * _counts[index])</span>
+                    </div>
+                }
+                <div class="denom">
+                    <span class="denom-label">@L["ShiftClose.LooseCoins"]</span>
+                    <input class="count-input wide" type="text" inputmode="decimal" aria-label="@L["ShiftClose.LooseCoins"]"
+                           value="@_looseText" @onchange="e => _looseText = e.Value?.ToString() ?? string.Empty" disabled="@_revealed" />
+                    <span class="denom-sub">@Fmt.Peso(Loose)</span>
+                </div>
+                <div class="spacer"></div>
+                <div class="counted">
+                    <span class="counted-label">@L["Shift.Counted"]</span>
+                    <span class="counted-value" data-testid="counted">@Fmt.Peso(Counted)</span>
+                </div>
+            </section>
+
+            <section class="middle" aria-label="@L["ShiftClose.Recon"]">
+                @if (_closedAwaitingZ)
+                {
+                    <div class="panel blind" role="alert">
+                        <Icon Name="warning" Size="40" Stroke="var(--warn)" StrokeWidth="1.8" />
+                        <span class="blind-title">@L["ShiftClose.ClosedNoZTitle"]</span>
+                        <span class="blind-body">@L["ShiftClose.ClosedNoZBody"]</span>
+                        @if (_error is not null)
+                        {
+                            <div class="banner banner-bad"><span>@_error</span></div>
+                        }
+                        <div class="two wide">
+                            <button type="button" class="btn btn-lg" @onclick="SignOutAsync">@L["Auth.SignOut"]</button>
+                            <button type="button" class="btn btn-dark btn-lg" disabled="@_busy" @onclick="RunZAfterCloseAsync">@L["ShiftClose.RetryZ"]</button>
+                        </div>
+                    </div>
+                }
+                else if (!_revealed)
+                {
+                    <div class="panel blind">
+                        <Icon Name="lock" Size="40" Stroke="var(--ink3)" StrokeWidth="1.8" />
+                        <span class="blind-title">@L["ShiftClose.BlindTitle"]</span>
+                        <span class="blind-body">@L["ShiftClose.BlindBody"]</span>
+                        @if (_error is not null)
+                        {
+                            <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+                        }
+                        <button type="button" class="btn btn-dark btn-lg" disabled="@_busy" @onclick="RevealAsync">@L["ShiftClose.DoneCounting"]</button>
+                    </div>
+                }
+                else if (_reading is { } x)
+                {
+                    <div class="panel recon">
+                        <span class="section-title">@L["ShiftClose.CashInDrawer"]
+                            @if (OfflineCapable)
+                            {
+                                <span class="pill pill-warn">@L["Sync.Provisional"]</span>
+                            }
+                        </span>
+                        <div class="row"><span>@L["Shift.StartingFloat"]</span><span>@Fmt.Peso(x.OpeningFloat)</span></div>
+                        <div class="row"><span>@L["Shift.CashSales"]</span><span>@Fmt.Peso(x.CashSales)</span></div>
+                        <div class="row"><span>@L["Shift.CashRefunds"]</span><span>@Fmt.Less(x.CashRefunds)</span></div>
+                        <div class="row"><span>@PaidOutLabel</span><span>@Fmt.Less(x.PaidOuts)</span></div>
+                        @if (x.EServicesCount > 0 || x.EServicesDrawerNet != 0)
+                        {
+                            <div class="row" data-testid="eservices-net"><span>@L["Shift.EServicesNet"]</span><span>@Fmt.Peso(x.EServicesDrawerNet)</span></div>
+                        }
+                        <div class="row strong"><span>@L["Shift.Expected"]</span><span>@Fmt.Peso(x.ExpectedCash)</span></div>
+                        <div class="row strong"><span>@L["Shift.Counted"]</span><span>@Fmt.Peso(Counted)</span></div>
+                    </div>
+                    <div class="variance @VarianceClass" role="status">
+                        <div class="variance-text">
+                            <span class="variance-title">@VarianceTitle</span>
+                            <span class="variance-body">@VarianceBody</span>
+                        </div>
+                        <span class="variance-value" data-testid="variance">@Fmt.Peso(Variance)</span>
+                    </div>
+                    <div class="fields">
+                        <label class="field note">@L["ShiftClose.Note"]
+                            <input class="input" type="text" maxlength="500" placeholder="@L["ShiftClose.NotePlaceholder"]" @bind="_note" @bind:event="oninput" />
+                        </label>
+                        <label class="field float">@L["ShiftClose.FloatLeft"]
+                            <input class="input" type="text" inputmode="decimal" @bind="_floatText" @bind:event="oninput" />
+                        </label>
+                    </div>
+                    @if (_error is not null)
+                    {
+                        <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+                    }
+                    <div class="spacer"></div>
+                    <div class="two">
+                        <button type="button" class="btn btn-lg" @onclick="Recount">@L["ShiftClose.Recount"]</button>
+                        <button type="button" class="btn btn-lg" disabled="@_busy" @onclick="PrintAsync">@L["ShiftClose.PrintX"]</button>
+                    </div>
+                    <button type="button" class="close-btn" disabled="@(_busy || FloatLeft is null)" @onclick="CloseAsync">
+                        @if (NeedsApproval || (_tab == "z" && Counter.ModeFor(PermissionKey.EndOfDay) == PermissionMode.Pin))
+                        {
+                            <Icon Name="lock" Size="20" StrokeWidth="2.2" />
+                        }
+                        @CloseText
+                    </button>
+                }
+            </section>
+
+            <section class="right" aria-label="@(_tab == "z" ? L["ShiftClose.ZTab"] : L["ShiftClose.SalesSummary"])">
+                @if (_tab == "z")
+                {
+                    @if (!_revealed && !_closedAwaitingZ)
+                    {
+                        <div class="panel placeholder">
+                            <span class="muted">@L["ShiftClose.ZAfterCount"]</span>
+                        </div>
+                    }
+                    else if (_zStatus is { } zFailure)
+                    {
+                        <div class="panel placeholder">
+                            <StateView Kind="StateView.For(zFailure)" OnRetry="LoadZPreviewAsync" Message="@_zProblem" />
+                        </div>
+                    }
+                    else if (_zPreview is null)
+                    {
+                        <div class="panel placeholder"><StateView Kind="StateKind.Loading" /></div>
+                    }
+                    else
+                    {
+                        <div class="panel z">
+                            <div class="pay-head">
+                                <span class="section-title">@L["ShiftClose.ZPreviewTitle"]</span>
+                                <span class="muted small">@L["ShiftClose.ZPreviewSub"]</span>
+                            </div>
+                            <div class="z-paper" data-testid="z-preview">
+                                <ReceiptPreview Document="Printing.LayoutZReading(_zPreview, Counter.Printer.PaperWidth)" AriaLabel="@L["ZRun.PreviewAria"]" />
+                            </div>
+                        </div>
+                    }
+                }
+                else if (_reading is { } r && _revealed)
+                {
+                    var total = r.Payments.Sum(p => p.Amount);
+                    <div class="panel pay">
+                        <div class="pay-head">
+                            <span class="section-title">@L["ShiftClose.ByPayment"]</span>
+                            <span class="pay-total">@Fmt.Peso(total)</span>
+                        </div>
+                        <div class="bar" aria-hidden="true">
+                            @foreach (var p in r.Payments.Where(p => p.Amount > 0))
+                            {
+                                <span @key="p.Method" class="seg-@p.Method.ToString().ToLowerInvariant()" style="flex:@p.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)"></span>
+                            }
+                        </div>
+                        @foreach (var p in r.Payments)
+                        {
+                            <div @key="p.Method" class="pay-row">
+                                <span class="swatch seg-@p.Method.ToString().ToLowerInvariant()" aria-hidden="true"></span>
+                                <span class="pay-name">@Printing.MethodName(p.Method)</span>
+                                <span class="pay-count">@L["ShiftClose.SalesCount", p.Count]</span>
+                                <span class="pay-amount">@Fmt.Peso(p.Amount)</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="panel totals">
+                        <span class="section-title">@L["ShiftClose.ShiftTotals"]</span>
+                        <div class="row"><span>@L["Shift.Transactions"]</span><span>@r.TransactionCount</span></div>
+                        <div class="row"><span>@L["Shift.GrossSales"]</span><span>@Fmt.Peso(r.GrossSales)</span></div>
+                        <div class="row"><span>@L["Shift.TierSavings"]</span><span>@Fmt.Peso(r.TierSavings)</span></div>
+                        <div class="row"><span>@L["Shift.ScPwdDiscounts", r.ScPwdCount]</span><span>@Fmt.Peso(r.ScPwdDiscounts)</span></div>
+                        <div class="row"><span>@L["Shift.VoidedLines", r.VoidedLineCount]</span><span>@Fmt.Peso(r.VoidedLineTotal)</span></div>
+                        <div class="row"><span>@L["Shift.Refunds", r.RefundCount]</span><span>@Fmt.Peso(r.RefundTotal)</span></div>
+                        <div class="row"><span>@L["Checkout.VatableSales"]</span><span>@Fmt.Peso(r.VatableSales)</span></div>
+                        <div class="row"><span>@L["Checkout.Vat", Fmt.Rate(Counter.Store.VatRate)]</span><span>@Fmt.Peso(r.VatAmount)</span></div>
+                        <div class="row"><span>@L["Checkout.VatExempt"]</span><span>@Fmt.Peso(r.VatExemptSales)</span></div>
+                        <div class="row"><span>@L["Shift.SiRange"]</span><span>@SiRange(r)</span></div>
+                        @if (r.EServicesCount > 0)
+                        {
+                            <div class="row"><span>@L["Shift.EServicesCount"]</span><span>@r.EServicesCount</span></div>
+                            <div class="row"><span>@L["Shift.EServicesIncome"]</span><span>@Fmt.Peso(r.EServicesIncome)</span></div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="panel placeholder">
+                        <span class="muted">@L["ShiftClose.AfterCount"]</span>
+                    </div>
+                }
+            </section>
+        </main>
+    }
+
+    @if (_asking)
+    {
+        <ApprovalDialog Action="ApprovalAction.ShiftCloseShortage" Title="@L["ShiftClose.PinTitle"]"
+                        Subject="@L["ShiftClose.PinSubject", Fmt.Peso(-Variance)]" Detail="@L["ShiftClose.PinDetail"]"
+                        ApproveText="@L["ShiftClose.PinApprove"]" Amount="-Variance" Context="@Counter.Shift?.Id.ToString()"
+                        OnApproved="OnApprovedAsync" OnCancel="() => _asking = false" />
+    }
+
+    @if (_askingZ)
+    {
+        <ApprovalDialog Action="ApprovalAction.EndOfDay" Title="@L["ZRun.PinTitle"]"
+                        Subject="@L["ZRun.PinSubject", Counter.TerminalCode]" Detail="@L["ShiftClose.ZPinDetail"]"
+                        ApproveText="@L["ZRun.PinApprove"]" OnApproved="OnZApprovedAsync" OnCancel="OnZPinCancelled" />
+    }
+</div>

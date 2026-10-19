@@ -1,0 +1,154 @@
+@page "/labels"
+@attribute [Authorize]
+@inherits BackOfficePageBase
+
+<PageTitle>@L["Labels.Title"]</PageTitle>
+
+@if (!Ready)
+{
+    <StateView Kind="StateKind.Loading" />
+}
+else
+{
+    <div class="page-title">
+        <div class="page-title-text">
+            <h1>@L["Labels.Heading"]</h1>
+            <span class="page-sub" data-testid="labels-count">@CountLine</span>
+        </div>
+        <button type="button" class="btn btn-primary print" disabled="@(TotalLabels == 0 || _printing)" @onclick="PrintAsync">@(TotalLabels == 1 ? L["Labels.PrintOne"] : L["Labels.Print", TotalLabels])</button>
+    </div>
+
+    @if (_message is not null)
+    {
+        <div class="banner @(_messageOk ? "banner-ok" : "banner-bad")" role="status"><span>@_message</span></div>
+    }
+
+    <div class="cols">
+        <div class="left">
+            <section class="card items" aria-labelledby="h-items">
+                <div class="items-head">
+                    <h2 id="h-items">@L["Labels.Products"]</h2>
+                    <button type="button" class="btn btn-sm btn-outline" @onclick="ToggleAdd">@L["Labels.AddOrScan"]</button>
+                </div>
+                @if (_adding)
+                {
+                    <ProductPicker Label="@L["Labels.AddOrScan"]" Placeholder="@L["Labels.AddPlaceholder"]" OnPick="AddPicked" AutoFocus="true" />
+                }
+                @if (_status is { } failure)
+                {
+                    <StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" />
+                }
+                else if (_loading)
+                {
+                    <StateView Kind="StateKind.Loading" />
+                }
+                else if (_picks.Count == 0)
+                {
+                    <StateView Kind="StateKind.Empty" IconName="barcode" Title="@L["Labels.EmptyTitle"]" Message="@L["Labels.EmptyBody"]" />
+                }
+                else
+                {
+                    @foreach (var pick in _picks)
+                    {
+                        var p = pick.Product;
+                        <div @key="p.Id" class="pick" data-product="@p.Name">
+                            <div class="pick-text">
+                                <span class="pick-name">@p.Name</span>
+                                @if (string.IsNullOrWhiteSpace(p.Barcode))
+                                {
+                                    <span class="pick-meta warn">@Fmt.Peso(p.RetailPrice) · <a href="@Routes.Product(p.Id)">@L["Labels.NoBarcode"]</a></span>
+                                }
+                                else
+                                {
+                                    <span class="pick-meta">@Fmt.Peso(p.RetailPrice) · <span class="mono">@p.Barcode</span></span>
+                                }
+                            </div>
+                            <button type="button" class="copy-btn" aria-label="@L["Labels.Fewer", p.Name]" disabled="@(pick.Copies <= 0)" @onclick="() => Step(pick, -1)">−</button>
+                            <span class="copies" aria-live="polite" aria-label="@L["Labels.CopiesOf", p.Name, pick.Copies]">@pick.Copies</span>
+                            <button type="button" class="copy-btn" aria-label="@L["Labels.More", p.Name]" disabled="@(pick.Copies >= LabelLayout.MaxCopies)" @onclick="() => Step(pick, 1)">+</button>
+                            <button type="button" class="remove" aria-label="@L["Labels.Remove", p.Name]" @onclick="() => _picks.Remove(pick)"><Icon Name="x" Size="16" /></button>
+                        </div>
+                    }
+                    @if (MissingBarcodes > 0)
+                    {
+                        <div class="banner banner-warn" role="status">
+                            <Icon Name="warning" Size="18" StrokeWidth="2.2" />
+                            <span>@(MissingBarcodes == 1 ? L["Labels.MissingWarnOne"] : L["Labels.MissingWarn", MissingBarcodes])</span>
+                        </div>
+                    }
+                }
+            </section>
+
+            <section class="card sizes" aria-labelledby="h-size">
+                <h2 id="h-size">@L["Labels.Size"]</h2>
+                @foreach (var size in LabelLayout.Sizes)
+                {
+                    <button @key="size" type="button" class="size" aria-pressed="@(_size == size ? "true" : "false")" @onclick="() => _size = size">
+                        <span class="size-title">@SizeTitle(size)</span>
+                        <span class="size-sub">@SizeSub(size)</span>
+                    </button>
+                }
+                <label class="check">@L["Labels.ShowTier"]
+                    <input type="checkbox" checked="@_showTier" @onchange="e => _showTier = e.Value is true" />
+                </label>
+            </section>
+        </div>
+
+        <section class="preview" aria-label="@L["Labels.Preview"]">
+            <span class="eyebrow preview-title">@L["Labels.PreviewOf", SizeTitle(_size)]</span>
+            @if (TotalLabels == 0)
+            {
+                <span class="page-sub">@L["Labels.PreviewEmpty"]</span>
+            }
+            else
+            {
+                var spec = Spec;
+                <div class="sheet" style="padding:@spec.PreviewSheetPad;grid-template-columns:repeat(@spec.PreviewColumns, @(spec.PreviewWidth)px);gap:@spec.PreviewGap">
+                    @foreach (var (label, index) in PreviewLabels.Select((l, i) => (l, i)))
+                    {
+                        <div @key="index" class="label" data-testid="label-preview"
+                             style="width:@(spec.PreviewWidth)px;height:@(spec.PreviewHeight)px;padding:@spec.PreviewPad">
+                            @if (spec.PriceFirst)
+                            {
+                                <div class="label-row">
+                                    <span class="label-price" style="font-size:@spec.PreviewPrice">@label.Price</span>
+                                    @if (label.Tier is not null)
+                                    {
+                                        <span class="label-tier" style="font-size:@spec.PreviewTier">@label.Tier</span>
+                                    }
+                                </div>
+                                <span class="label-name" style="font-size:@spec.PreviewName">@label.Name</span>
+                            }
+                            else
+                            {
+                                <span class="label-name" style="font-size:@spec.PreviewName">@label.Name</span>
+                                <div class="label-row">
+                                    <span class="label-price" style="font-size:@spec.PreviewPrice">@label.Price</span>
+                                    @if (label.Tier is not null)
+                                    {
+                                        <span class="label-tier" style="font-size:@spec.PreviewTier">@label.Tier</span>
+                                    }
+                                </div>
+                            }
+                            @if (BarcodeBuilder.Build(label.Barcode) is { } pattern)
+                            {
+                                <div class="label-bars" style="height:@spec.PreviewBars">
+                                    <BarcodeBars Pattern="pattern" />
+                                </div>
+                                <span class="label-code mono" style="font-size:@spec.PreviewCode">@pattern.Text</span>
+                            }
+                            else
+                            {
+                                <span class="label-nobars" style="height:@spec.PreviewBars;font-size:@spec.PreviewCode">@L["Labels.NoBarcodeShort"]</span>
+                            }
+                        </div>
+                    }
+                </div>
+                @if (TotalLabels > PreviewMax)
+                {
+                    <span class="more" data-testid="labels-more">@L["Labels.AndMore", TotalLabels - PreviewMax]</span>
+                }
+            }
+        </section>
+    </div>
+}

@@ -1,0 +1,328 @@
+@implements IDisposable
+@inject ITerminalClient TerminalApi
+@inject ITerminalStore TerminalStore
+@inject ISettingsClient SettingsApi
+@inject IReceiptPrinter Printer
+@inject ReceiptPrinting Printing
+
+@if (_status is { } failure)
+{
+    <StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" />
+}
+else if (_loading)
+{
+    <StateView Kind="StateKind.Loading" />
+}
+else if (_terminals.Count == 0 || _ctx is null)
+{
+    <StateView Kind="StateKind.Empty" IconName="printer" Title="@L["Hw.NoTerminals"]" />
+}
+else
+{
+    <EditForm EditContext="_ctx" OnValidSubmit="SaveAsync" FormName="hardware">
+        <ContractValidator @ref="_validator" Build="() => _form.ToRequest()" />
+        <section class="panel card">
+            <div class="head">
+                <span class="card-title">@L["Hw.Counter"]</span>
+                @if (_terminals.Count > 1)
+                {
+                    <select class="input terminal-select" aria-label="@L["Hw.Counter"]" value="@_terminalId" @onchange="OnTerminalChanged">
+                        @foreach (var t in _terminals)
+                        {
+                            <option @key="t.Id" value="@t.Id">@t.Name (@t.Code)</option>
+                        }
+                    </select>
+                }
+                else
+                {
+                    <span class="mono dim">@Current?.Code</span>
+                }
+            </div>
+            <div class="grid">
+                <label class="field">@L["Hw.CounterName"]<InputText class="input" @bind-Value="_form.Name" /><ValidationMessage For="() => _form.Name" /></label>
+                <label class="field">@L["Hw.Min"]<InputText class="input" @bind-Value="_form.MachineId" /><ValidationMessage For="() => _form.MachineId" /></label>
+                <label class="field">@L["Hw.Serial"]<InputText class="input" @bind-Value="_form.SerialNo" /><ValidationMessage For="() => _form.SerialNo" /></label>
+                <label class="field">@L["Hw.Ptu"]<InputText class="input" @bind-Value="_form.PtuNo" /><ValidationMessage For="() => _form.PtuNo" /></label>
+            </div>
+        </section>
+
+        <div class="devices">
+            <section class="panel card">
+                <div class="head">
+                    <span class="card-title">@L["Hw.Scanner"]</span>
+                    <span class="pill pill-ok"><span class="dot"></span>@L["Hw.KeyboardInput"]</span>
+                </div>
+                <div class="kv"><span>@L["Hw.Connection"]</span><span>@L["Hw.ScannerConnection"]</span></div>
+                <div class="kv"><span>@L["Hw.Suffix"]</span><span>@L["Key.Enter"]</span></div>
+                <label class="field">@L["Hw.TestScan"]
+                    <input class="input mono" type="text" autocomplete="off" placeholder="@L["Hw.TestScanPlaceholder"]" @onkeydown="OnTestScanKey" @bind="_testScan" @bind:event="oninput" />
+                </label>
+                <div class="hint">@(_lastScan is null ? L["Hw.ScanHint"] : L["Hw.LastRead", _lastScan])</div>
+            </section>
+
+            <section class="panel card">
+                <div class="head">
+                    <span class="card-title">@L["Hw.Printer"]</span>
+                    <span class="pill @(_printerStatus is PrinterStatus.Ok ? "pill-ok" : _printerStatus is PrinterStatus.Unsupported ? "pill-info" : "pill-bad")"><span class="dot"></span>@PrinterStatusText</span>
+                </div>
+                <div class="field">
+                    <span>@L["ReceiptPage.PaperWidth"]</span>
+                    <div class="seg" role="group" aria-label="@L["ReceiptPage.PaperWidth"]">
+                        <button type="button" aria-pressed="@(_form.PaperWidth == PaperWidth.Mm58 ? "true" : "false")" @onclick="() => _form.PaperWidth = PaperWidth.Mm58">@L["Hw.Paper58"]</button>
+                        <button type="button" aria-pressed="@(_form.PaperWidth == PaperWidth.Mm80 ? "true" : "false")" @onclick="() => _form.PaperWidth = PaperWidth.Mm80">@L["Hw.Paper80"]</button>
+                    </div>
+                </div>
+                @if (Printer.Capabilities.SupportsPrinterSelection)
+                {
+                    <label class="field">@L["Hw.PrinterName"]
+                        <InputSelect class="input" @bind-Value="_form.PrinterName">
+                            <option value="">@L["Hw.PickPrinter"]</option>
+                            @foreach (var name in PrinterChoices)
+                            {
+                                <option @key="name" value="@name">@name</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => _form.PrinterName" />
+                    </label>
+                }
+                else
+                {
+                    <div class="kv"><span>@L["Hw.Connection"]</span><span>@L["Hw.BrowserPrintDialog"]</span></div>
+                }
+                <label class="check">@L["Hw.AutoCut"] <InputCheckbox @bind-Value="_form.AutoCut" /></label>
+                <div class="hint">@L["Hw.PrinterHint"]</div>
+                <button type="button" class="btn btn-dark" disabled="@_testing" @onclick="TestPrintAsync">@L["Hw.TestPrint"]</button>
+            </section>
+
+            <section class="panel card">
+                <div class="head">
+                    <span class="card-title">@L["Hw.Drawer"]</span>
+                    <span class="pill @(Printer.Capabilities.SupportsDrawer ? "pill-ok" : "pill-info")"><span class="dot"></span>@(Printer.Capabilities.SupportsDrawer ? (_form.DrawerViaPrinter ? L["Hw.ViaPrinter"] : L["Hw.NotConfigured"]) : L["Hw.NotAvailable"])</span>
+                </div>
+                <label class="check">@L["Hw.DrawerViaPrinter"] <InputCheckbox @bind-Value="_form.DrawerViaPrinter" /></label>
+                <div class="kv"><span>@L["Hw.OpensOn"]</span><span>@L["Hw.OpensOnValue"]</span></div>
+                <div class="kv"><span>@L["Hw.ManualOpen"]</span><span>@L["Hw.ManualOpenValue"]</span></div>
+                <div class="hint">@(Printer.Capabilities.SupportsDrawer ? L["Hw.DrawerHint"] : L["Drawer.NotAvailableWeb"])</div>
+                <button type="button" class="btn btn-dark" disabled="@(!Printer.Capabilities.SupportsDrawer || _testing)" @onclick="TestDrawerAsync">@L["Hw.TestDrawer"]</button>
+            </section>
+        </div>
+
+        <div class="actions">
+            @if (_message is not null)
+            {
+                <span class="pill @(_ok ? "pill-ok" : "pill-bad")" role="status">@_message</span>
+            }
+            <button type="submit" class="btn btn-primary" disabled="@_busy">@(_busy ? L["Common.Saving"] : L["Common.Save"])</button>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private IReadOnlyList<TerminalDto> _terminals = [];
+    private IReadOnlyList<string> _printers = [];
+    private Guid? _terminalId;
+    private TerminalForm _form = new();
+    private EditContext? _ctx;
+    private ContractValidator? _validator;
+    private ApiStatus? _status;
+    private PrinterStatus _printerStatus = PrinterStatus.Unsupported;
+    private string _storeName = "";
+    private string? _message;
+    private string? _testScan;
+    private string? _lastScan;
+    private bool _loading = true;
+    private bool _busy;
+    private bool _ok;
+    private bool _testing;
+
+    private TerminalDto? Current => _terminals.FirstOrDefault(t => t.Id == _terminalId);
+
+    private IEnumerable<string> PrinterChoices =>
+        string.IsNullOrEmpty(_form.PrinterName) || _printers.Contains(_form.PrinterName) ? _printers : _printers.Append(_form.PrinterName);
+
+    private string PrinterStatusText => _printerStatus switch
+    {
+        PrinterStatus.Ok => Printer.Capabilities.SupportsRawPrinting ? L["Hw.Ready"] : L["Hw.BrowserPrint"],
+        PrinterStatus.Offline => L["Hw.Offline"],
+        PrinterStatus.OutOfPaper => L["Hw.OutOfPaper"],
+        _ => string.IsNullOrEmpty(_form.PrinterName) ? L["Hw.NotConfigured"] : L["Hw.NotAvailable"],
+    };
+
+    private sealed class TerminalForm
+    {
+        public string Name { get; set; } = "";
+
+        public string? MachineId { get; set; }
+
+        public string? SerialNo { get; set; }
+
+        public string? PtuNo { get; set; }
+
+        public PaperWidth PaperWidth { get; set; }
+
+        public string? PrinterName { get; set; }
+
+        public bool AutoCut { get; set; }
+
+        public bool DrawerViaPrinter { get; set; }
+
+        public static TerminalForm From(TerminalDto t) => new()
+        {
+            Name = t.Name,
+            MachineId = t.MachineId,
+            SerialNo = t.SerialNo,
+            PtuNo = t.PtuNo,
+            PaperWidth = t.PaperWidth,
+            PrinterName = t.PrinterName,
+            AutoCut = t.AutoCut,
+            DrawerViaPrinter = t.DrawerViaPrinter,
+        };
+
+        public UpdateTerminalRequest ToRequest() => new(
+            Name.Trim(),
+            Blank(MachineId),
+            Blank(SerialNo),
+            Blank(PtuNo),
+            PaperWidth,
+            Blank(PrinterName),
+            AutoCut,
+            DrawerViaPrinter);
+
+        public PrinterSettings Settings => new(PaperWidth, Blank(PrinterName), AutoCut, DrawerViaPrinter);
+
+        private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _status = null;
+        var list = await TerminalApi.ListAsync(_cts.Token);
+        if (list.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        _loading = false;
+        if (!list.IsOk)
+        {
+            _status = list.Status;
+            return;
+        }
+
+        _terminals = list.Value!;
+        var identity = await TerminalStore.GetAsync(_cts.Token);
+        var preferred = _terminals.FirstOrDefault(t => t.Id == identity?.TerminalId)
+            ?? _terminals.FirstOrDefault(t => t.Code == identity?.Code)
+            ?? _terminals.FirstOrDefault();
+        Pick(preferred);
+
+        var store = await SettingsApi.GetStoreAsync(_cts.Token);
+        _storeName = store.IsOk ? store.Value!.StoreName : "";
+        if (Printer.Capabilities.SupportsPrinterSelection)
+        {
+            _printers = await Printer.GetPrintersAsync(_cts.Token);
+        }
+
+        await RefreshStatusAsync();
+    }
+
+    private void Pick(TerminalDto? terminal)
+    {
+        _terminalId = terminal?.Id;
+        if (terminal is not null)
+        {
+            _form = TerminalForm.From(terminal);
+            _ctx = new EditContext(_form);
+        }
+    }
+
+    private async Task OnTerminalChanged(ChangeEventArgs e)
+    {
+        if (Guid.TryParse(e.Value?.ToString(), out var id))
+        {
+            Pick(_terminals.FirstOrDefault(t => t.Id == id));
+            await RefreshStatusAsync();
+        }
+    }
+
+    private async Task RefreshStatusAsync()
+    {
+        try
+        {
+            _printerStatus = await Printer.GetStatusAsync(_form.Settings, _cts.Token);
+        }
+        catch (Exception) when (!_cts.IsCancellationRequested)
+        {
+            _printerStatus = PrinterStatus.Offline;
+        }
+    }
+
+    private void OnTestScanKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(_testScan))
+        {
+            _lastScan = _testScan.Trim();
+            _testScan = "";
+        }
+    }
+
+    private async Task TestPrintAsync()
+    {
+        _testing = true;
+        _message = null;
+        var result = await Printing.PrintTestAsync(_form.Settings, _storeName, Current?.Code ?? "", _cts.Token);
+        _testing = false;
+        _printerStatus = result.Status;
+        _ok = result.Succeeded;
+        _message = result.Succeeded ? L["Hw.TestPrinted"] : L["Hw.TestFailed", result.Error ?? PrinterStatusText];
+    }
+
+    private async Task TestDrawerAsync()
+    {
+        _testing = true;
+        _message = null;
+        var result = await Printer.KickDrawerAsync(_form.Settings, _cts.Token);
+        _testing = false;
+        _ok = result.Succeeded;
+        _message = result.Succeeded ? L["Hw.DrawerOpened"] : L["Drawer.Failed"];
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_terminalId is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        _message = null;
+        var result = await TerminalApi.UpdateAsync(_terminalId.Value, _form.ToRequest(), _cts.Token);
+        _busy = false;
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        _ok = result.IsOk;
+        if (result.IsOk)
+        {
+            _terminals = _terminals.Select(t => t.Id == result.Value!.Id ? result.Value : t).ToList();
+            _message = L["Common.Saved"];
+            await RefreshStatusAsync();
+            return;
+        }
+
+        var unmatched = _validator?.ShowProblem(result.Problem) ?? [];
+        _message = result.IsOffline ? L["State.OfflineBody"] : unmatched.Count > 0 ? string.Join(" ", unmatched) : result.Problem.Message ?? L["State.ErrorBody"];
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

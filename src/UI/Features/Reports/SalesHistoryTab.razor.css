@@ -1,0 +1,7 @@
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.filters .field { width: 170px; }
+.filters .field.si { width: 220px; }
+.filters .btn { height: 48px; }
+.si-link { border: 0; background: transparent; padding: 0; color: var(--info); font-weight: 700; font-size: 14px; text-decoration: underline; }
+.pager { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.close { height: 52px; }

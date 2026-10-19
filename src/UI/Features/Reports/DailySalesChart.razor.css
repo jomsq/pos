@@ -1,0 +1,29 @@
+.chart { display: flex; flex-direction: column; gap: 6px; }
+.plot { position: relative; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.axis { stroke: var(--ink3); stroke-width: 1; opacity: .6; }
+.tick { fill: var(--ink3); font-size: 11px; }
+.bar { fill: var(--bar); }
+.bar.today { fill: var(--acc); }
+.value { fill: var(--ink2); font-size: 11px; font-weight: 700; }
+.value.today { fill: var(--ink); font-weight: 800; }
+.day { fill: var(--ink3); font-size: 11px; font-weight: 500; }
+.day.today { fill: var(--ink); font-weight: 800; }
+.hover-bg { fill: var(--sunk); }
+.hit { fill: transparent; cursor: default; outline: none; }
+.hit:focus-visible { stroke: var(--info); stroke-width: 2; }
+.tooltip {
+    position: absolute; transform: translate(-50%, calc(-100% - 26px)); pointer-events: none; z-index: 2;
+    display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 9px; white-space: nowrap;
+    background: var(--ink); color: var(--bg); box-shadow: var(--shadow-raised); font-size: 12px;
+}
+.tt-date { font-weight: 700; opacity: .85; }
+.tt-value { font-size: 15px; font-weight: 800; }
+.tt-sub { opacity: .85; }
+.table-toggle { display: flex; justify-content: flex-end; }
+.data { width: 100%; border-collapse: collapse; font-size: 14px; }
+.data th, .data td { padding: 6px 10px; border-top: 1px solid var(--line); text-align: left; font-weight: 500; }
+.data thead th { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); border-top: 0; }
+.data .r { text-align: right; }
+.data tr.today th, .data tr.today td { font-weight: 800; }

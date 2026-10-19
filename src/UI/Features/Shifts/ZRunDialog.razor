@@ -1,0 +1,160 @@
+@* End of day: previews the Z-reading for a counter with no open shift, then runs it (manager PIN when the role
+   needs one). The caller prints the stored reading. *@
+@implements IDisposable
+@inject IShiftClient Shifts
+@inject ReceiptLayout Layout
+
+@if (_asking)
+{
+    <ApprovalDialog Action="ApprovalAction.EndOfDay" Title="@L["ZRun.PinTitle"]"
+                    Subject="@L["ZRun.PinSubject", _preview?.TerminalCode ?? ""]" Detail="@Summary"
+                    ApproveText="@L["ZRun.PinApprove"]" Amount="_preview?.NetAmount" Context="@TerminalId?.ToString()"
+                    OnApproved="OnApprovedAsync" OnCancel="() => _asking = false" />
+}
+else
+{
+    <Modal Label="@L["ZRun.Title"]" Width="560" OnDismiss="OnClose">
+        <EscapeKey OnEscape="OnClose" />
+        <div class="head">
+            <span class="dialog-title">@L["ZRun.Title"]</span>
+            @if (Mode == PermissionMode.Pin)
+            {
+                <span class="pill pill-warn"><Icon Name="lock" Size="14" />@L["PaidOut.NeedsPin"]</span>
+            }
+        </div>
+        <span class="intro">@L["ZRun.Intro"]</span>
+        @if (_status is { } failure)
+        {
+            <StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" Message="@_problem" />
+        }
+        else if (_preview is null)
+        {
+            <StateView Kind="StateKind.Loading" />
+        }
+        else
+        {
+            <span class="summary" data-testid="z-summary">@Summary</span>
+            <div class="paper-wrap">
+                <ReceiptPreview Document="Layout.BuildZReading(_preview, Width)" AriaLabel="@L["ZRun.PreviewAria"]" />
+            </div>
+        }
+        @if (_error is not null)
+        {
+            <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+        }
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" @onclick="OnClose">@L["Common.CancelEsc"]</button>
+            <button type="button" class="btn btn-dark run" disabled="@(_busy || _preview is null)" @onclick="RunAsync">
+                @if (Mode == PermissionMode.Pin)
+                {
+                    <Icon Name="lock" Size="18" />
+                }
+                @(_busy ? L["ZRun.Running"] : L["ZRun.Run"])
+            </button>
+        </div>
+    </Modal>
+}
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private ZReadingDto? _preview;
+    private ApiStatus? _status;
+    private string? _problem;
+    private string? _error;
+    private bool _asking;
+    private bool _busy;
+
+    /// <summary>Null at the counter (its own terminal); the counter's id in the back office.</summary>
+    [Parameter] public Guid? TerminalId { get; set; }
+
+    /// <summary>The role's EndOfDay permission.</summary>
+    [Parameter] public PermissionMode Mode { get; set; } = PermissionMode.Pin;
+
+    [Parameter] public PaperWidth Width { get; set; } = PaperWidth.Mm58;
+
+    [Parameter] public EventCallback<ZReadingDto> OnRan { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private string Summary => _preview is null
+        ? ""
+        : L["ZRun.Summary", _preview.TerminalCode, _preview.TransactionCount, Fmt.Peso(_preview.NetAmount),
+            _preview.StartAt is { } start ? Fmt.DayTime(start) : L["ZRun.NoActivity"].Value];
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _status = null;
+        _problem = null;
+        var result = await Shifts.PreviewZReadingAsync(TerminalId, _cts.Token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (result.IsOk)
+        {
+            _preview = result.Value!;
+        }
+        else
+        {
+            _status = result.Status;
+            _problem = result.Problem.Message;
+        }
+    }
+
+    private async Task RunAsync()
+    {
+        _error = null;
+        switch (Mode)
+        {
+            case PermissionMode.Denied:
+                _error = L["ZRun.Denied"];
+                return;
+            case PermissionMode.Pin:
+                _asking = true;
+                return;
+            default:
+                await PostAsync(null);
+                return;
+        }
+    }
+
+    private async Task OnApprovedAsync(ApprovalOutcome outcome)
+    {
+        _asking = false;
+        await PostAsync(outcome.Token);
+    }
+
+    private async Task PostAsync(string? approvalToken)
+    {
+        _busy = true;
+        var result = await Shifts.RunZReadingAsync(new RunZReadingRequest(TerminalId, approvalToken), _cts.Token);
+        _busy = false;
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (result.IsOk)
+        {
+            await OnRan.InvokeAsync(result.Value!);
+            return;
+        }
+
+        _error = result.Status switch
+        {
+            ApiStatus.Offline => L["State.OfflineBody"],
+            ApiStatus.Conflict => result.Problem.Message ?? L["ZRun.Conflict"],
+            ApiStatus.Forbidden => result.Problem.Message ?? L["ZRun.Forbidden"],
+            _ => result.Problem.Message ?? L["State.ErrorBody"],
+        };
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

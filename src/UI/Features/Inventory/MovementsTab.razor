@@ -1,0 +1,157 @@
+@implements IDisposable
+@inject IInventoryClient Inventory
+@inject ICatalogClient Catalog
+
+<section class="card move-head" aria-label="@L["Move.Pick"]">
+    <div class="move-pick">
+        @if (_product is { } product)
+        {
+            <div class="chosen">
+                <Icon Name="search" />
+                <span class="chosen-text">@product.Name</span>
+                <button type="button" class="chosen-clear" aria-label="@L["Adj.ChangeProduct"]" @onclick="Clear"><Icon Name="x" Size="16" /></button>
+            </div>
+        }
+        else
+        {
+            <ProductPicker Label="@L["Move.Pick"]" Placeholder="@L["Move.PickPlaceholder"]" OnPick="PickAsync" AutoFocus="true" />
+        }
+    </div>
+    @if (_product is not null)
+    {
+        <div class="onhand">
+            <span class="page-sub">@L["Move.OnHandNow"]</span>
+            <span class="onhand-value">@StockText.BaseQty(_product.StockOnHand, _product.BaseUnit)</span>
+        </div>
+    }
+</section>
+
+<div class="dgrid" style="--cols: 150px 140px minmax(150px,1fr) 90px 90px 100px 110px; --min: 900px">
+    @if (_product is null)
+    {
+        <StateView Kind="StateKind.Empty" IconName="search" Title="@L["Move.EmptyTitle"]" Message="@L["Move.EmptyBody"]" />
+    }
+    else if (_status is { } failure)
+    {
+        <StateView Kind="StateView.For(failure)" OnRetry="() => LoadAsync(_pageNo)" />
+    }
+    else if (_page is null)
+    {
+        <StateView Kind="StateKind.Loading" />
+    }
+    else if (_page.Items.Count == 0)
+    {
+        <StateView Kind="StateKind.Empty" Title="@L["Move.NoneTitle"]" Message="@L["Move.NoneBody"]" />
+    }
+    else
+    {
+        <div class="dgrid-inner" role="table" aria-label="@L["Move.Table", _product.Name]">
+            <div class="dgrid-row dgrid-head" role="row">
+                <span role="columnheader">@L["Move.ColDate"]</span>
+                <span role="columnheader">@L["Move.ColType"]</span>
+                <span role="columnheader">@L["Move.ColRef"]</span>
+                <span role="columnheader" class="r">@L["Move.ColIn"]</span>
+                <span role="columnheader" class="r">@L["Move.ColOut"]</span>
+                <span role="columnheader" class="r">@L["Move.ColBalance"]</span>
+                <span role="columnheader">@L["Move.ColBy"]</span>
+            </div>
+            @foreach (var m in _page.Items)
+            {
+                <div @key="m.Id" class="dgrid-row" role="row">
+                    <span role="cell" class="dim">@StockText.When(m.CreatedAt)</span>
+                    <span role="cell"><span class="tag @StockText.MovementTag(m.Type)">@StockText.Movement(L, m.Type)</span></span>
+                    <span role="cell" class="ref">@m.RefNo</span>
+                    <span role="cell" class="r num-good">@(m.QtyIn > 0 ? Fmt.Qty(m.QtyIn) : "")</span>
+                    <span role="cell" class="r num-bad">@(m.QtyOut > 0 ? Fmt.Qty(m.QtyOut) : "")</span>
+                    <span role="cell" class="r strong">@Fmt.Qty(m.BalanceAfter)</span>
+                    <span role="cell" class="dim">@(m.ByName ?? "—")</span>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@if (_page is { TotalCount: > 0 } paged && paged.TotalCount > paged.PageSize)
+{
+    var from = (paged.Page - 1) * paged.PageSize + 1;
+    var to = Math.Min(paged.TotalCount, paged.Page * paged.PageSize);
+    <div class="pager">
+        <span class="page-sub">@L["Inventory.Showing", from, to, paged.TotalCount]</span>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-md" disabled="@(paged.Page <= 1)" @onclick="() => LoadAsync(paged.Page - 1)">@L["Products.Prev"]</button>
+        <button type="button" class="btn btn-md" disabled="@(to >= paged.TotalCount)" @onclick="() => LoadAsync(paged.Page + 1)">@L["Products.Next"]</button>
+    </div>
+}
+
+@code {
+    private const int PageSize = 50;
+    private readonly CancellationTokenSource _cts = new();
+    private ProductDto? _product;
+    private PagedResult<StockMovementDto>? _page;
+    private ApiStatus? _status;
+    private int _pageNo = 1;
+
+    private async Task PickAsync(PickedProduct picked)
+    {
+        _status = null;
+        _page = null;
+        var result = await Catalog.GetProductAsync(picked.Product.Id, _cts.Token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (!result.IsOk)
+        {
+            // Still show the history with what the lookup returned.
+            var p = picked.Product;
+            _product = new ProductDto(p.Id, p.Name, p.Sku, p.Barcode, null, p.BaseUnit, 0, p.RetailPrice, 0, 0, false, p.ScPwdEligible,
+                p.BasicNecessity, p.VatExempt, true, p.StockOnHand, [], p.Tiers);
+        }
+        else
+        {
+            _product = result.Value!;
+        }
+
+        await LoadAsync(1);
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        if (_product is null)
+        {
+            return;
+        }
+
+        _status = null;
+        _pageNo = Math.Max(1, page);
+        var result = await Inventory.GetMovementsAsync(new StockMovementQuery(_product.Id, null, null, null, _pageNo, PageSize), _cts.Token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (result.IsOk)
+        {
+            _page = result.Value;
+        }
+        else
+        {
+            _page = null;
+            _status = result.Status;
+        }
+    }
+
+    private void Clear()
+    {
+        _product = null;
+        _page = null;
+        _status = null;
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

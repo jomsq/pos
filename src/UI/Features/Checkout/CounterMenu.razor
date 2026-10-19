@@ -1,0 +1,70 @@
+@inject ThemeState Theme
+
+<Modal Label="@L["Menu.Title"]" Width="420" OnDismiss="OnClose">
+    <div class="head">
+        <span class="dialog-title">@L["Menu.Title"]</span>
+        <span class="kbd">F1</span>
+    </div>
+    <nav class="items" aria-label="@L["Menu.Title"]">
+        @if (CanViewSales)
+        {
+            <button type="button" class="item" disabled="@(!CartIsEmpty || !Online)" @onclick="() => OnPick.InvokeAsync(CounterMenuItem.SalesHistory)">
+                <span class="item-title">@L["Menu.SalesHistory"]</span>
+                <span class="item-sub">@(!Online ? L["Sync.NeedsInternet"] : CartIsEmpty ? L["Menu.SalesHistorySub"] : L["Menu.FinishFirst"])</span>
+            </button>
+        }
+        @if (CanPaidOut)
+        {
+            <button type="button" class="item" disabled="@(!Online)" @onclick="() => OnPick.InvokeAsync(CounterMenuItem.PaidOut)">
+                <span class="item-title">@L["Menu.PaidOut"]</span>
+                <span class="item-sub">@(!Online ? L["Sync.NeedsInternet"] : L["Menu.PaidOutSub"])</span>
+            </button>
+        }
+        <button type="button" class="item" disabled="@(!CartIsEmpty)" @onclick="() => OnPick.InvokeAsync(CounterMenuItem.CloseShift)">
+            <span class="item-title">@L["Menu.CloseShift"]</span>
+            <span class="item-sub">@(CartIsEmpty ? L["Menu.CloseShiftSub"] : L["Menu.FinishFirst"])</span>
+        </button>
+        @if (CanEndOfDay)
+        {
+            <button type="button" class="item" disabled="@(!CartIsEmpty || !Online)" @onclick="() => OnPick.InvokeAsync(CounterMenuItem.EndOfDay)">
+                <span class="item-title">@L["Menu.EndOfDay"]</span>
+                <span class="item-sub">@(!Online ? L["Sync.NeedsInternet"] : CartIsEmpty ? L["Menu.EndOfDaySub"] : L["Menu.FinishFirst"])</span>
+            </button>
+        }
+        @if (CanUseBackOffice)
+        {
+            <button type="button" class="item" disabled="@(!Online)" @onclick="() => OnPick.InvokeAsync(CounterMenuItem.BackOffice)">
+                <span class="item-title">@L["Menu.BackOffice"]</span>
+                <span class="item-sub">@(!Online ? L["Sync.NeedsInternet"] : L["Menu.BackOfficeSub"])</span>
+            </button>
+        }
+        <button type="button" class="item" @onclick="Theme.ToggleAsync">
+            <span class="item-title">@L["Menu.Theme"]</span>
+            <span class="item-sub">@(Theme.Choice switch { ThemeChoice.Dark => L["Theme.Dark"], ThemeChoice.Light => L["Theme.Light"], _ => L["Theme.System"] })</span>
+        </button>
+        <button type="button" class="item" disabled="@(!CartIsEmpty)" @onclick="() => OnPick.InvokeAsync(CounterMenuItem.SignOut)">
+            <span class="item-title">@L["Auth.SignOut"]</span>
+            <span class="item-sub">@(CartIsEmpty ? L["Menu.SignOutSub"] : L["Menu.FinishFirst"])</span>
+        </button>
+    </nav>
+    <button type="button" class="btn btn-outline close" @onclick="OnClose">@L["Common.CloseEsc"]</button>
+</Modal>
+
+@code {
+    [Parameter] public bool CartIsEmpty { get; set; }
+
+    [Parameter] public bool CanUseBackOffice { get; set; }
+
+    [Parameter] public bool CanViewSales { get; set; }
+
+    [Parameter] public bool CanPaidOut { get; set; }
+
+    [Parameter] public bool CanEndOfDay { get; set; }
+
+    /// <summary>False when the counter is offline: refunds, paid-outs, the Z-reading and the back office need the server.</summary>
+    [Parameter] public bool Online { get; set; } = true;
+
+    [Parameter] public EventCallback<CounterMenuItem> OnPick { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+}

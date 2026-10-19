@@ -1,0 +1,55 @@
+@* Loading, empty, error and offline placeholders for lists and pages. *@
+<div class="state @Class" role="@(Kind == StateKind.Loading ? "status" : Kind is StateKind.Error or StateKind.Offline ? "alert" : null)">
+    @switch (Kind)
+    {
+        case StateKind.Loading:
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="state-body">@(Title ?? L["State.Loading"])</span>
+            break;
+        case StateKind.Offline:
+            <Icon Name="wifi-off" Size="36" Stroke="var(--warn)" />
+            <span class="state-title">@(Title ?? L["State.OfflineTitle"])</span>
+            <span class="state-body">@(Message ?? L["State.OfflineBody"])</span>
+            break;
+        case StateKind.Error:
+            <Icon Name="alert" Size="36" Stroke="var(--bad)" />
+            <span class="state-title">@(Title ?? L["State.ErrorTitle"])</span>
+            <span class="state-body">@(Message ?? L["State.ErrorBody"])</span>
+            break;
+        default:
+            @if (!string.IsNullOrEmpty(IconName))
+            {
+                <Icon Name="@IconName" Size="56" Stroke="var(--ink3)" StrokeWidth="1.6" />
+            }
+            <span class="state-title">@Title</span>
+            @if (Message is not null)
+            {
+                <span class="state-body">@Message</span>
+            }
+            break;
+    }
+    @ChildContent
+    @if (OnRetry.HasDelegate && Kind is StateKind.Error or StateKind.Offline)
+    {
+        <button type="button" class="btn" @onclick="OnRetry">@L["State.Retry"]</button>
+    }
+</div>
+
+@code {
+    [Parameter] public StateKind Kind { get; set; }
+
+    [Parameter] public string? Title { get; set; }
+
+    [Parameter] public string? Message { get; set; }
+
+    [Parameter] public string? IconName { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public EventCallback OnRetry { get; set; }
+
+    /// <summary>Maps an API status to the matching state.</summary>
+    public static StateKind For(ApiStatus status) => status == ApiStatus.Offline ? StateKind.Offline : StateKind.Error;
+}

@@ -1,0 +1,24 @@
+.picker { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.search {
+    height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px;
+    border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink2);
+}
+.search:focus-within { border-color: var(--acc); }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 16px; }
+.picker-spin { width: 18px; height: 18px; border-width: 2px; }
+.picker-msg { font-size: 13px; font-weight: 600; color: var(--bad); }
+.picker-results {
+    position: absolute; top: 52px; left: 0; right: 0; z-index: 20; max-height: 320px; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-dialog);
+    display: flex; flex-direction: column; padding: 4px;
+}
+.picker-result {
+    min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 12px; border: 0; border-radius: 9px;
+    background: transparent; color: var(--ink); text-align: left;
+}
+.picker-result:hover, .picker-result[aria-selected="true"] { background: var(--sunk); }
+.picker-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.picker-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.picker-meta { font-size: 12px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.picker-stock { font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.picker-stock.out { color: var(--bad); font-weight: 700; }

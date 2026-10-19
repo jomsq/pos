@@ -1,0 +1,5 @@
+.form { display: flex; flex-direction: column; gap: 14px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.intro { font-size: 14px; color: var(--ink2); line-height: 1.4; }
+.amount { height: 60px; font-size: 26px; font-weight: 800; }
+.note { font-size: 13px; color: var(--ink3); line-height: 1.4; }

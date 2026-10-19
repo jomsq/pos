@@ -1,0 +1,19 @@
+<div class="pin-dots @Class" role="status" aria-label="@L["Pin.DigitsEntered", Count, Length]">
+    @for (var i = 0; i < Length; i++)
+    {
+        var filled = i < Count;
+        <span @key="i" class="pin-dot @(filled ? "filled" : null)" style="@DotStyle"></span>
+    }
+</div>
+
+@code {
+    [Parameter] public int Count { get; set; }
+
+    [Parameter] public int Length { get; set; } = 4;
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public int DotSize { get; set; } = 16;
+
+    private string DotStyle => $"width:{DotSize}px;height:{DotSize}px";
+}

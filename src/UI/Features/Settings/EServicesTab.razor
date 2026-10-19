@@ -1,0 +1,265 @@
+@* Settings › E-services (owner): fees, load margin, low-balance thresholds, billers and load promos. *@
+@implements IDisposable
+@inject IEServiceClient EServices
+@inject ReceiptLayout Layout
+
+@if (_status is { } failure)
+{
+    <StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" />
+}
+else if (_ctx is null)
+{
+    <StateView Kind="StateKind.Loading" />
+}
+else
+{
+    <EditForm EditContext="_ctx" OnValidSubmit="SaveAsync" FormName="eservice-settings">
+        <ContractValidator @ref="_validator" Build="() => _form.ToDto()" ResolveField="Resolve" />
+        <section class="panel rows" aria-labelledby="h-es-fees">
+            <h2 id="h-es-fees" class="card-title head">@L["EsSet.FeesTitle"]</h2>
+            <span class="intro">@L["EsSet.Intro"]</span>
+            <div class="tax-row">
+                <span class="tax-text"><span class="tax-title">@L["EsSet.Fee"]</span><span class="tax-sub">@L["EsSet.FeeSub"]</span></span>
+                <span class="pct"><span>&#x20B1;</span><InputNumber class="input pct-input" @bind-Value="_form.CashInOutFeePer500" aria-label="@L["EsSet.Fee"]" /></span>
+                <ValidationMessage For="() => _form.CashInOutFeePer500" />
+            </div>
+            <div class="tax-row">
+                <span class="tax-text"><span class="tax-title">@L["EsSet.Margin"]</span><span class="tax-sub">@L["EsSet.MarginSub"]</span></span>
+                <span class="pct"><InputNumber class="input pct-input" @bind-Value="_form.LoadMarginPercent" aria-label="@L["EsSet.Margin"]" /><span>%</span></span>
+                <ValidationMessage For="() => _form.LoadMarginPercent" />
+            </div>
+            @foreach (var t in Thresholds)
+            {
+                <div @key="t.Key" class="tax-row">
+                    <span class="tax-text"><span class="tax-title">@t.Title</span><span class="tax-sub">@L["EsSet.LowSub"]</span></span>
+                    <span class="pct"><span>&#x20B1;</span>
+                        <input class="input pct-input" type="text" inputmode="decimal" aria-label="@t.Title"
+                               value="@t.Get().ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" @onchange="e => SetThreshold(t, e.Value)" />
+                    </span>
+                    <ValidationMessage For="t.For" />
+                </div>
+            }
+            <div class="tax-row">
+                <span class="tax-text"><span class="tax-title">@L["EsSet.GCashNumber"]</span><span class="tax-sub">@L["EsSet.GCashNumberSub"]</span></span>
+                <InputText class="input num-input" type="tel" @bind-Value="_form.StoreGCashNumber" aria-label="@L["EsSet.GCashNumber"]" />
+                <ValidationMessage For="() => _form.StoreGCashNumber" />
+            </div>
+        </section>
+        <div class="actions">
+            @if (_message is not null)
+            {
+                <span class="pill @(_ok ? "pill-ok" : "pill-bad")" role="status">@_message</span>
+            }
+            <button type="submit" class="btn btn-primary" disabled="@_busy">@(_busy ? L["Common.Saving"] : L["Common.Save"])</button>
+        </div>
+    </EditForm>
+
+    <section class="panel list" aria-labelledby="h-billers">
+        <div class="list-head">
+            <h2 id="h-billers" class="card-title">@L["EsSet.Billers"]</h2>
+            <button type="button" class="btn btn-md" @onclick="() => EditBiller(null)"><Icon Name="plus" Size="18" />@L["EsSet.AddBiller"]</button>
+        </div>
+        @if (_billersStatus is { } billersFailure)
+        {
+            <StateView Kind="StateView.For(billersFailure)" OnRetry="LoadListsAsync" />
+        }
+        else if (_billers.Count == 0)
+        {
+            <span class="muted">@L["EsSet.NoBillers"]</span>
+        }
+        @foreach (var b in _billers)
+        {
+            <div @key="b.Id" class="item @(b.IsActive ? null : "inactive")">
+                <span class="item-text"><span class="item-name">@b.Name</span><span class="item-sub">@b.Category · @b.AccountLabel</span></span>
+                <span class="item-fig">@L["EsSet.FeeValue", Fmt.Peso(b.Fee)]</span>
+                @if (!b.IsActive)
+                {
+                    <span class="pill">@L["EsSet.Inactive"]</span>
+                }
+                <button type="button" class="btn btn-sm btn-outline" aria-label="@L["EsSet.EditAria", b.Name]" @onclick="() => EditBiller(b)">@L["EsSet.Edit"]</button>
+            </div>
+        }
+    </section>
+
+    <section class="panel list" aria-labelledby="h-promos">
+        <div class="list-head">
+            <h2 id="h-promos" class="card-title">@L["EsSet.Promos"]</h2>
+            <button type="button" class="btn btn-md" @onclick="() => EditPromo(null)"><Icon Name="plus" Size="18" />@L["EsSet.AddPromo"]</button>
+        </div>
+        @if (_promosStatus is { } promosFailure)
+        {
+            <StateView Kind="StateView.For(promosFailure)" OnRetry="LoadListsAsync" />
+        }
+        else if (_promos.Count == 0)
+        {
+            <span class="muted">@L["EsSet.NoPromos"]</span>
+        }
+        @foreach (var p in _promos)
+        {
+            <div @key="p.Id" class="item @(p.IsActive ? null : "inactive")">
+                <span class="item-text"><span class="item-name">@p.Label</span><span class="item-sub">@PromoSub(p)</span></span>
+                <span class="item-fig">@Fmt.Peso(p.Price)</span>
+                @if (!p.IsActive)
+                {
+                    <span class="pill">@L["EsSet.Inactive"]</span>
+                }
+                <button type="button" class="btn btn-sm btn-outline" aria-label="@L["EsSet.EditAria", p.Label]" @onclick="() => EditPromo(p)">@L["EsSet.Edit"]</button>
+            </div>
+        }
+    </section>
+}
+
+@if (_billerDialog)
+{
+    <BillerDialog Biller="_editBiller" OnSaved="OnBillerSavedAsync" OnCancel="() => _billerDialog = false" />
+}
+
+@if (_promoDialog)
+{
+    <LoadPromoDialog Promo="_editPromo" OnSaved="OnPromoSavedAsync" OnCancel="() => _promoDialog = false" />
+}
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private EServiceSettingsForm _form = new();
+    private EditContext? _ctx;
+    private ContractValidator? _validator;
+    private ApiStatus? _status;
+    private string? _message;
+    private bool _ok;
+    private bool _busy;
+    private IReadOnlyList<BillerDto> _billers = [];
+    private IReadOnlyList<LoadPromoDto> _promos = [];
+    private ApiStatus? _billersStatus;
+    private ApiStatus? _promosStatus;
+    private bool _billerDialog;
+    private BillerDto? _editBiller;
+    private bool _promoDialog;
+    private LoadPromoDto? _editPromo;
+
+    private sealed record Threshold(string Key, string Title, Func<decimal> Get, Action<decimal> Set, System.Linq.Expressions.Expression<Func<decimal>> For);
+
+    private IEnumerable<Threshold> Thresholds =>
+    [
+        new("gcash", L["EsSet.LowGCash"], () => _form.GCashLowThreshold, v => _form.GCashLowThreshold = v, () => _form.GCashLowThreshold),
+        new("load", L["EsSet.LowLoad"], () => _form.LoadLowThreshold, v => _form.LoadLowThreshold = v, () => _form.LoadLowThreshold),
+        new("bills", L["EsSet.LowBills"], () => _form.BillsLowThreshold, v => _form.BillsLowThreshold = v, () => _form.BillsLowThreshold),
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _status = null;
+        var result = await EServices.GetSettingsAsync(_cts.Token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (!result.IsOk)
+        {
+            _status = result.Status == ApiStatus.Offline ? ApiStatus.Offline : ApiStatus.Error;
+            return;
+        }
+
+        _form = EServiceSettingsForm.From(result.Value!);
+        _ctx = new EditContext(_form);
+        await LoadListsAsync();
+    }
+
+    private async Task LoadListsAsync()
+    {
+        var billersTask = EServices.GetBillersAsync(true, _cts.Token);
+        var promosTask = EServices.GetLoadPromosAsync(true, _cts.Token);
+        var billers = await billersTask;
+        var promos = await promosTask;
+        _billersStatus = billers.IsOk ? null : billers.Status == ApiStatus.Offline ? ApiStatus.Offline : ApiStatus.Error;
+        _promosStatus = promos.IsOk ? null : promos.Status == ApiStatus.Offline ? ApiStatus.Offline : ApiStatus.Error;
+        _billers = billers.IsOk ? billers.Value!.OrderBy(b => b.Category).ThenBy(b => b.Name).ToList() : [];
+        _promos = promos.IsOk ? promos.Value!.OrderBy(p => p.Price).ToList() : [];
+    }
+
+    private FieldIdentifier? Resolve(string key) =>
+        string.Equals(key, "loadMargin", StringComparison.OrdinalIgnoreCase) ? new FieldIdentifier(_form, nameof(EServiceSettingsForm.LoadMarginPercent)) : null;
+
+    private void SetThreshold(Threshold t, object? value)
+    {
+        if (Fmt.ParseDecimal(value?.ToString()) is { } v)
+        {
+            t.Set(v);
+            _ctx?.NotifyFieldChanged(FieldIdentifier.Create(t.For));
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _message = null;
+        var result = await EServices.SaveSettingsAsync(_form.ToDto(), _cts.Token);
+        _busy = false;
+        switch (result.Status)
+        {
+            case ApiStatus.Ok:
+                _form = EServiceSettingsForm.From(result.Value!);
+                _ctx = new EditContext(_form);
+                _ok = true;
+                _message = L["Common.Saved"];
+                break;
+            case ApiStatus.Cancelled:
+                break;
+            case ApiStatus.Invalid:
+                var unmatched = _validator?.ShowProblem(result.Problem) ?? [];
+                _ok = false;
+                _message = unmatched.Count > 0 ? string.Join(" ", unmatched) : L["EsSet.CheckFields"];
+                break;
+            case ApiStatus.Offline:
+                _ok = false;
+                _message = L["State.OfflineBody"];
+                break;
+            default:
+                _ok = false;
+                _message = result.Problem.Message ?? L["State.ErrorBody"];
+                break;
+        }
+    }
+
+    private void EditBiller(BillerDto? biller)
+    {
+        _editBiller = biller;
+        _billerDialog = true;
+    }
+
+    private void EditPromo(LoadPromoDto? promo)
+    {
+        _editPromo = promo;
+        _promoDialog = true;
+    }
+
+    private async Task OnBillerSavedAsync(BillerDto biller)
+    {
+        _billerDialog = false;
+        await LoadListsAsync();
+    }
+
+    private async Task OnPromoSavedAsync(LoadPromoDto promo)
+    {
+        _promoDialog = false;
+        await LoadListsAsync();
+    }
+
+    private string PromoSub(LoadPromoDto p)
+    {
+        var network = p.Network is { } n ? Layout.NetworkName(n) : L["EsSet.AllNetworks"].Value;
+        return string.IsNullOrWhiteSpace(p.Validity) ? network : p.Validity + " · " + network;
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

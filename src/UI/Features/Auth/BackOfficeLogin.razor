@@ -1,0 +1,117 @@
+@page "/login"
+@layout BlankLayout
+@implements IDisposable
+@inject IAuthClient Auth
+@inject AuthSession Session
+@inject NavigationManager Nav
+
+<PageTitle>@L["Login.Title"]</PageTitle>
+
+<div class="login-page">
+    <section class="login-card panel" aria-labelledby="login-title">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">MG</div>
+            <div class="brand-text">
+                <span class="brand-name">@L["App.StoreShort"]</span>
+                <span class="brand-sub">@L["Login.BackOffice"]</span>
+            </div>
+        </div>
+        <h1 id="login-title" class="title">@L["Login.Heading"]</h1>
+
+        @if (_cashier)
+        {
+            <div class="banner banner-info" role="alert">
+                <span>@L["Login.CashierUseCounter"] <a href="@Routes.CounterLogin">@L["Login.GoToCounter"]</a></span>
+            </div>
+        }
+        else if (_error is not null)
+        {
+            <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+        }
+
+        <EditForm Model="_form" OnValidSubmit="SubmitAsync" class="form" FormName="login">
+            <ContractValidator Build="() => new LoginRequest(_form.Email, _form.Password)" />
+            <label class="field">@L["Login.Email"]
+                <InputText class="input" type="email" autocomplete="username" @bind-Value="_form.Email" />
+                <ValidationMessage For="() => _form.Email" />
+            </label>
+            <label class="field">@L["Login.Password"]
+                <InputText class="input" type="password" autocomplete="current-password" @bind-Value="_form.Password" />
+                <ValidationMessage For="() => _form.Password" />
+            </label>
+            <button type="submit" class="btn btn-primary btn-lg" disabled="@_busy">@(_busy ? L["Login.SigningIn"] : L["Login.SignIn"])</button>
+        </EditForm>
+
+        <span class="hint">@L["Login.CounterHint"] <a href="@Routes.CounterLogin">@L["Login.GoToCounter"]</a></span>
+    </section>
+</div>
+
+@code {
+    private readonly LoginForm _form = new();
+    private readonly CancellationTokenSource _cts = new();
+    private string? _error;
+    private bool _busy;
+    private bool _cashier;
+
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+
+    private sealed class LoginForm
+    {
+        public string Email { get; set; } = "";
+
+        public string Password { get; set; } = "";
+    }
+
+    private async Task SubmitAsync()
+    {
+        _busy = true;
+        _error = null;
+        _cashier = false;
+        var result = await Auth.LoginAsync(new LoginRequest(_form.Email.Trim(), _form.Password), _cts.Token);
+        _busy = false;
+
+        if (result.IsOk)
+        {
+            if (result.Value!.User.Role == UserRole.Cashier)
+            {
+                _cashier = true;
+                return;
+            }
+
+            await Session.SignInAsync(result.Value);
+            var target = !string.IsNullOrEmpty(ReturnUrl) && ReturnUrl.StartsWith('/') && !ReturnUrl.StartsWith("//", StringComparison.Ordinal)
+                ? ReturnUrl
+                : Routes.Products;
+            Nav.NavigateTo(target, replace: true);
+            return;
+        }
+
+        switch (result.Status)
+        {
+            case ApiStatus.Cancelled:
+                return;
+            case ApiStatus.Forbidden:
+                _cashier = true;
+                return;
+            case ApiStatus.Offline:
+                _error = L["State.OfflineBody"];
+                return;
+            case ApiStatus.Locked:
+                _error = result.Problem.Message ?? L["Login.Locked"];
+                return;
+            case ApiStatus.Unauthorized:
+            case ApiStatus.Invalid:
+                _error = L["Login.Wrong"];
+                return;
+            default:
+                _error = result.Problem.Message ?? L["State.ErrorBody"];
+                return;
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

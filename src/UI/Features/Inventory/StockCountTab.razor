@@ -1,0 +1,154 @@
+@if (_banner is not null)
+{
+    <div class="banner banner-ok" role="status"><Icon Name="check" Size="18" /><span>@_banner</span></div>
+}
+@if (_error is not null)
+{
+    <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+}
+
+@if (_count is { } count)
+{
+    var counted = CountedCount;
+    var total = _lines.Count;
+    var percent = total == 0 ? 0 : (int)Math.Round(100m * counted / total);
+    var open = count.Status == StockCountStatus.InProgress;
+    var editable = open && !ReadOnly;
+    <section class="card count-head" aria-labelledby="h-count">
+        <div class="count-text">
+            <span id="h-count" class="card-title">@L["Count.Heading", count.Number, count.Name]</span>
+            <span class="page-sub">@(open ? L["Count.StartedLive", Fmt.Time(count.StartedAt), count.StartedByName] : L["Count.Started", Fmt.DayTime(count.StartedAt), count.StartedByName])</span>
+            <div class="progress" role="progressbar" aria-label="@L["Count.Progress", counted, total]" aria-valuemin="0" aria-valuemax="@total" aria-valuenow="@counted">
+                <div class="progress-fill" style="width:@(percent)%"></div>
+            </div>
+        </div>
+        <span class="count-num">@counted / @total</span>
+        @if (editable)
+        {
+            <button type="button" class="btn" @onclick="OpenScanAsync"><Icon Name="barcode" Size="18" />@L["Count.ScanNext"]</button>
+            <button type="button" class="btn btn-dark finish" disabled="@(_busy || counted == 0)" @onclick="() => _confirm = CountConfirm.Post">@L["Count.Finish"]</button>
+        }
+        else
+        {
+            <span class="tag @(count.Status == StockCountStatus.Posted ? "tag-ok" : count.Status == StockCountStatus.InProgress ? "tag-info" : "tag-bad")">@StatusName(count.Status)</span>
+        }
+    </section>
+
+    <div class="count-tools">
+        <button type="button" class="btn btn-md btn-ghost" @onclick="BackToListAsync"><Icon Name="back" Size="18" />@L["Count.AllCounts"]</button>
+        <span class="spacer"></span>
+        @if (editable)
+        {
+            <button type="button" class="btn btn-md btn-outline cancel-count" disabled="@_busy" @onclick="() => _confirm = CountConfirm.Cancel">@L["Count.Cancel"]</button>
+        }
+    </div>
+
+    @if (editable && _scanOpen)
+    {
+        <div class="scan-bar">
+            <ProductPicker @ref="_picker" Label="@L["Count.ScanNext"]" Placeholder="@L["Count.ScanPlaceholder"]" OnPick="FocusLine" AutoFocus="true" KeepFocus="false" />
+        </div>
+    }
+
+    <div class="dgrid" style="--cols: minmax(240px,2fr) 120px 140px 120px 130px; --min: 760px">
+        <div class="dgrid-inner" role="table" aria-label="@L["Count.Lines"]">
+            <div class="dgrid-row dgrid-head" role="row">
+                <span role="columnheader">@L["Count.ColProduct"]</span>
+                <span role="columnheader" class="r">@L["Count.ColSystem"]</span>
+                <span role="columnheader" class="r">@L["Count.ColCounted"]</span>
+                <span role="columnheader" class="r">@L["Count.ColVariance"]</span>
+                <span role="columnheader" class="r">@L["Count.ColValue"]</span>
+            </div>
+            @foreach (var line in _lines)
+            {
+                <div @key="line.ProductId" class="dgrid-row @(line.ProductId == _focusedId ? "sel" : null)" role="row" data-product="@line.ProductName">
+                    <span role="cell" class="cell-name"><span>@line.ProductName</span><span class="cell-sub mono">@line.Sku</span></span>
+                    <span role="cell" class="r">
+                        <span class="sys">@Fmt.Qty(line.SystemQtyAtStart)</span>
+                        @if (line.ExpectedAtCount is { } expected && expected != line.SystemQtyAtStart)
+                        {
+                            <span class="cell-sub expected">@L["Count.ExpectedAt", Fmt.Qty(expected)]</span>
+                        }
+                    </span>
+                    <span role="cell" class="r">
+                        @if (editable)
+                        {
+                            <input @ref="_inputs[line.ProductId]" type="text" inputmode="decimal" class="input r counted @(line.CountedQty is null ? null : "done")"
+                                   aria-label="@L["Count.CountedOf", line.ProductName]" placeholder="@L["Count.NotCounted"]"
+                                   value="@(line.CountedQty is { } q ? Fmt.Qty(q) : "")" disabled="@(_saving.Contains(line.ProductId))"
+                                   @onchange="e => RecordAsync(line, e)" />
+                        }
+                        else if (line.CountedQty is { } countedQty)
+                        {
+                            <span class="strong">@Fmt.Qty(countedQty)</span>
+                        }
+                        else
+                        {
+                            <span class="muted">@L["Count.NotCounted"]</span>
+                        }
+                    </span>
+                    <span role="cell" class="r variance @VarianceClass(line.Variance)">@(line.Variance is { } v ? StockText.Signed(v) : "")</span>
+                    <span role="cell" class="r value @VarianceClass(line.VarianceValue, zeroPlain: true)">@(line.VarianceValue is { } value ? StockText.SignedPeso(value) : "")</span>
+                </div>
+            }
+        </div>
+    </div>
+    @if (_lineError is not null)
+    {
+        <span class="field-error" role="alert">@_lineError</span>
+    }
+}
+else if (_listStatus is { } failure)
+{
+    <div class="card"><StateView Kind="StateView.For(failure)" OnRetry="LoadListAsync" /></div>
+}
+else if (_counts is null || _loadingCount)
+{
+    <div class="card"><StateView Kind="StateKind.Loading" /></div>
+}
+else
+{
+    <section class="card counts" aria-labelledby="h-counts">
+        <div class="counts-head">
+            <span id="h-counts" class="card-title">@L["Count.ListTitle"]</span>
+            <span class="spacer"></span>
+            @if (!ReadOnly)
+            {
+                <button type="button" class="btn btn-primary" @onclick="() => _starting = true">@L["Count.StartButton"]</button>
+            }
+        </div>
+        @if (_counts.Count == 0)
+        {
+            <StateView Kind="StateKind.Empty" IconName="box" Title="@L["Count.NoneTitle"]" Message="@L["Count.NoneBody"]" />
+        }
+        else
+        {
+            @foreach (var c in _counts)
+            {
+                <div @key="c.Id" class="count-row">
+                    <span class="count-title">@L["Count.Heading", c.Number, c.Name]</span>
+                    <span class="page-sub count-meta">@L["Count.Started", Fmt.DayTime(c.StartedAt), c.StartedByName]</span>
+                    <span class="count-progress">@L["Count.Fraction", c.CountedCount, c.LineCount]</span>
+                    <span class="tag @(c.Status == StockCountStatus.InProgress ? "tag-info" : c.Status == StockCountStatus.Posted ? "tag-ok" : "tag-bad")">@StatusName(c.Status)</span>
+                    <button type="button" class="btn btn-sm" @onclick="() => OpenCountAsync(c.Id)">@(c.Status == StockCountStatus.InProgress && !ReadOnly ? L["Count.Continue"] : L["Count.View"])</button>
+                </div>
+            }
+        }
+    </section>
+}
+
+@if (_starting)
+{
+    <StartCountDialog OnStarted="OnStartedAsync" OnCancel="() => _starting = false" />
+}
+
+@if (_confirm == CountConfirm.Post && _count is not null)
+{
+    <ConfirmDialog Title="@L["Count.PostTitle", _count.Number]" Body="@PostSummary" ConfirmText="@L["Count.PostConfirm"]"
+                   Busy="_busy" Error="@_confirmError" OnConfirm="PostAsync" OnCancel="CloseConfirm" />
+}
+else if (_confirm == CountConfirm.Cancel && _count is not null)
+{
+    <ConfirmDialog Title="@L["Count.CancelTitle", _count.Number]" Body="@L["Count.CancelBody"]" ConfirmText="@L["Count.CancelConfirm"]"
+                   CancelText="@L["Count.KeepCounting"]" Danger="true" Busy="_busy" Error="@_confirmError" OnConfirm="CancelCountAsync" OnCancel="CloseConfirm" />
+}

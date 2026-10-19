@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <!-- Windows builds on Windows, Mac Catalyst on macOS (MAUI does not build on Linux). -->
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">net10.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">net10.0-maccatalyst</TargetFrameworks>
+
+    <OutputType>Exe</OutputType>
+    <OutputType Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">WinExe</OutputType>
+    <RootNamespace>Desktop</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCssItems>false</EnableDefaultCssItems>
+
+    <!-- Display name -->
+    <ApplicationTitle>Mini Grocery POS</ApplicationTitle>
+
+    <!-- App identifier -->
+    <ApplicationId>com.quintara.minigrocerypos</ApplicationId>
+
+    <!-- Versions: bump both on every release -->
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <!-- Unpackaged for development; packaging (MSIX or installer) is set up by devops -->
+    <WindowsPackageType>None</WindowsPackageType>
+
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <!--
+    MSIX packaging defaults (devops-owned). WindowsPackageType stays None above for local
+    `dotnet build -t:Run` dev (unpackaged). CI/publish opts in with -p:WindowsPackageType=MSIX,
+    which turns these on and produces an UNSIGNED .msix that CI signs explicitly.
+    See .github/workflows/desktop-windows.yml and docs/releasing.md.
+  -->
+  <PropertyGroup Condition="'$(WindowsPackageType)' == 'MSIX'">
+    <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+    <AppxBundle>Never</AppxBundle>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <AppxAutoIncrementPackageRevision>false</AppxAutoIncrementPackageRevision>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- App Icon -->
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0B7A4B" />
+
+    <!-- Splash Screen -->
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#111513" BaseSize="128,128" />
+
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Embedded config, loaded in MauiProgram with AddJsonStream. No secrets: these ship inside the app. -->
+    <Content Remove="appsettings.json;appsettings.Development.json" />
+    <None Remove="appsettings.json;appsettings.Development.json" />
+    <EmbeddedResource Include="appsettings.json" LogicalName="Desktop.appsettings.json" />
+    <EmbeddedResource Include="appsettings.Development.json" LogicalName="Desktop.appsettings.Development.json" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+    <!-- Debug only: allow http://localhost (App Transport Security). Release stays HTTPS-only. -->
+    <None Remove="Platforms\MacCatalyst\Info.Debug.plist" />
+    <PartialAppManifest Include="Platforms\MacCatalyst\Info.Debug.plist" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\UI\UI.csproj" />
+    <ProjectReference Include="..\Offline\Offline.csproj" />
+  </ItemGroup>
+
+</Project>

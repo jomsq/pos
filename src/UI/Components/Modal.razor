@@ -1,0 +1,36 @@
+@* Dialog over a shaded backdrop. Esc handling is done by the owner through IHotkeyService. *@
+<div class="overlay" @onclick="OnBackdrop">
+    <div @ref="_dialog" tabindex="-1" role="dialog" aria-modal="true" aria-label="@Label" class="dialog @Class" style="@(Width is null ? null : $"width:{Width}px")"
+         @onclick:stopPropagation="true">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] public int? Width { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Called when the shaded area outside the dialog is clicked.</summary>
+    [Parameter] public EventCallback OnDismiss { get; set; }
+
+    private ElementReference _dialog;
+
+    /// <summary>Set false when a child field takes focus itself (e.g. the search box).</summary>
+    [Parameter] public bool FocusOnOpen { get; set; } = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Move focus out of the field behind (e.g. the scan box) so keypad digits reach the dialog.
+        if (firstRender && FocusOnOpen)
+        {
+            await _dialog.FocusAsync();
+        }
+    }
+
+    private Task OnBackdrop() => OnDismiss.HasDelegate ? OnDismiss.InvokeAsync() : Task.CompletedTask;
+}

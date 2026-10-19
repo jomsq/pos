@@ -1,0 +1,118 @@
+@implements IDisposable
+
+@if (_asking)
+{
+    <ApprovalDialog Action="ApprovalAction.Refund" Title="@L["Refund.PinTitle"]"
+                    Subject="@L["Refund.PinSubject", Fmt.Peso(Totals.Total), Detail.Receipt.SiNo]" Detail="@PinDetail"
+                    ApproveText="@L["Refund.Approve"]" Danger="true" Amount="Totals.Total" Context="@Detail.Receipt.Id.ToString()"
+                    OnApproved="OnApprovedAsync" OnCancel="() => _asking = false" />
+}
+else
+{
+    <Modal Label="@Title" Width="960" OnDismiss="OnClose" Class="refund-dialog">
+        <EscapeKey OnEscape="OnClose" />
+        <div class="layout">
+            <div class="left">
+                <span class="eyebrow">@(Mode == PermissionMode.Pin ? L["Refund.EyebrowPin"] : L["Refund.Eyebrow"])</span>
+                <span class="title">@Title</span>
+                <span class="sub">@SoldLine</span>
+
+                <div class="lines" role="group" aria-label="@L["Refund.Lines"]">
+                    @foreach (var line in Detail.Lines)
+                    {
+                        var remaining = Remaining(line);
+                        var qty = QtyOf(line);
+                        var on = qty > 0;
+                        <div @key="line.SaleLineId" class="line @(on ? "on" : null) @(remaining <= 0 ? "done" : null)">
+                            <input type="checkbox" class="pick" checked="@on" disabled="@(remaining <= 0)"
+                                   aria-label="@L["Refund.PickLine", line.Name]" @onchange="() => Toggle(line)" />
+                            <span class="line-text">
+                                <span class="line-name">@line.Name</span>
+                                <span class="line-meta">@LineMeta(line)</span>
+                            </span>
+                            @if (remaining > 0)
+                            {
+                                <span class="stepper">
+                                    <button type="button" aria-label="@L["Refund.Fewer", line.Name]" disabled="@(qty <= 0)" @onclick="() => Step(line, -1)">&#x2212;</button>
+                                    <input type="text" inputmode="decimal" aria-label="@L["Refund.QtyOf", line.Name]" value="@Fmt.Qty(qty)"
+                                           @onchange="e => SetQty(line, e.Value)" />
+                                    <button type="button" aria-label="@L["Refund.More", line.Name]" disabled="@(qty >= remaining)" @onclick="() => Step(line, 1)">+</button>
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="tag tag-key">@L["Refund.FullyRefunded"]</span>
+                            }
+                            <span class="line-amount" data-testid="line-amount">@Fmt.Peso(qty * line.UnitPrice)</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="reasons" role="group" aria-label="@L["Refund.Reason"]">
+                    @foreach (var reason in Reasons)
+                    {
+                        <button @key="reason" type="button" class="toggle-btn" aria-pressed="@(_reason == reason ? "true" : "false")"
+                                @onclick="() => PickReason(reason)">@Printing.ReasonName(reason)</button>
+                    }
+                </div>
+                <label class="restock">
+                    <input type="checkbox" checked="@_returnToStock" @onchange="ToggleRestock" />
+                    @L["Refund.ReturnToStock"]
+                </label>
+            </div>
+
+            <div class="right">
+                <div class="amount-row">
+                    <span class="amount-label">@L["Refund.RefundIn", Printing.MethodName(_method).ToLowerInvariant()]</span>
+                    <span class="amount" data-testid="refund-amount">@Fmt.Peso(Totals.Total)</span>
+                </div>
+                @if (Totals.DiscountAmount > 0 || Totals.LessVat > 0)
+                {
+                    <span class="hint">@L["Refund.DiscountShare", Fmt.Peso(Totals.DiscountAmount + Totals.LessVat)]</span>
+                }
+                <span class="hint">@PriceNote@(_method == PaymentMethod.Cash ? " " + DrawerNote : "")</span>
+
+                <div class="methods" role="group" aria-label="@L["Refund.Method"]">
+                    @foreach (var method in Methods)
+                    {
+                        var allowed = MethodAllowed(method);
+                        <button @key="method" type="button" class="toggle-btn" aria-pressed="@(_method == method ? "true" : "false")"
+                                disabled="@(!allowed)" title="@(allowed ? null : L["Refund.MethodNotPaid", Printing.MethodName(method)].Value)"
+                                @onclick="() => PickMethod(method)">@Printing.MethodName(method)</button>
+                    }
+                </div>
+                @if (_method != PaymentMethod.Cash)
+                {
+                    <label class="field">@(_method == PaymentMethod.Card ? L["Refund.CardRef"] : L["Refund.WalletRef"])
+                        <input class="input" type="text" autocomplete="off" maxlength="40" inputmode="@(_method == PaymentMethod.Card ? "text" : "numeric")"
+                               aria-invalid="@(ReferenceError is null ? null : "true")" @bind="_reference" @bind:event="oninput" />
+                        @if (ReferenceError is { } refError)
+                        {
+                            <span class="field-error">@refError</span>
+                        }
+                    </label>
+                }
+
+                @if (_error is not null)
+                {
+                    <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+                }
+                <span class="spacer"></span>
+                <div class="dialog-actions">
+                    <button type="button" class="btn btn-outline" @onclick="OnClose">@L["Common.CancelEsc"]</button>
+                    <button type="button" class="btn btn-danger submit" disabled="@(!CanSubmit)" @onclick="SubmitAsync">
+                        @if (Mode == PermissionMode.Pin)
+                        {
+                            <Icon Name="lock" Size="18" />
+                            @L["Refund.Approve"]
+                        }
+                        else
+                        {
+                            @(_busy ? L["Refund.Saving"] : L["Refund.Submit", Fmt.Peso(Totals.Total)])
+                        }
+                    </button>
+                </div>
+            </div>
+        </div>
+    </Modal>
+}

@@ -1,0 +1,256 @@
+@* Search by name or SKU, or scan a barcode (Enter). A unit barcode picks that unit (e.g. box of 72). *@
+@implements IDisposable
+@inject ICatalogClient Catalog
+
+<div class="picker @Class">
+    <label class="search" for="@_id">
+        <Icon Name="@(ScanOnly ? "barcode" : "search")" />
+        @* form= a missing id: Enter scans instead of submitting a surrounding form. *@
+        <input id="@_id" @ref="_input" type="search" autocomplete="off" placeholder="@Placeholder" aria-label="@Label" form="@(_id + "-none")"
+               role="combobox" aria-expanded="@(_results.Count > 0 ? "true" : "false")" aria-controls="@(_id + "-list")"
+               value="@_query" @oninput="OnInput" @onkeydown="OnKeyDown" disabled="@Disabled" />
+        @if (_busy)
+        {
+            <span class="spinner picker-spin" aria-hidden="true"></span>
+        }
+    </label>
+    @if (_message is not null)
+    {
+        <span class="picker-msg" role="alert">@_message</span>
+    }
+    @if (_results.Count > 0)
+    {
+        <div class="picker-results" role="listbox" id="@(_id + "-list")" aria-label="@L["Find.Results"]">
+            @foreach (var (product, index) in _results.Select((p, i) => (p, i)))
+            {
+                <button @key="product.Id" type="button" role="option" aria-selected="@(index == _highlight ? "true" : "false")"
+                        class="picker-result" @onclick="() => PickAsync(product)">
+                    <span class="picker-main">
+                        <span class="picker-name">@product.Name</span>
+                        <span class="picker-meta mono">@product.Sku@(product.Barcode is null ? "" : " · " + product.Barcode)</span>
+                    </span>
+                    <span class="picker-stock @(product.StockOnHand <= 0 ? "out" : null)">@L["Find.InStock", Fmt.Qty(product.StockOnHand), Units.Plural(product.BaseUnit, product.StockOnHand)]</span>
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private readonly string _id = "pick-" + Guid.NewGuid().ToString("N")[..8];
+    private readonly CancellationTokenSource _cts = new();
+    private CancellationTokenSource? _searchCts;
+    private ElementReference _input;
+    private IReadOnlyList<CounterProductDto> _results = [];
+    private string _query = "";
+    private string? _message;
+    private bool _busy;
+    private int _highlight;
+    private bool _focused;
+    private bool _disposed;
+
+    [Parameter] public string Placeholder { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>Only barcodes: typed text is not searched (e.g. "Scan next item" in a count).</summary>
+    [Parameter] public bool ScanOnly { get; set; }
+
+    [Parameter] public bool AutoFocus { get; set; }
+
+    /// <summary>Put the cursor back in the box after a pick (keep scanning). Off when the parent moves focus itself.</summary>
+    [Parameter] public bool KeepFocus { get; set; } = true;
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public EventCallback<PickedProduct> OnPick { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (AutoFocus && !_focused)
+        {
+            _focused = true;
+            await FocusAsync();
+        }
+    }
+
+    public async Task FocusAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        try
+        {
+            await _input.FocusAsync();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Microsoft.JSInterop.JSException or TaskCanceledException)
+        {
+            // not rendered yet, or already removed by the parent after the pick
+        }
+    }
+
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        _query = e.Value?.ToString() ?? "";
+        _message = null;
+        _highlight = 0;
+        if (_searchCts is not null)
+        {
+            await _searchCts.CancelAsync();
+            _searchCts.Dispose();
+            _searchCts = null;
+        }
+
+        var text = _query.Trim();
+        if (ScanOnly || text.Length < 2 || UI.Features.Checkout.Checkout.IsBarcodeLike(text))
+        {
+            // Barcodes are looked up on Enter (scanners send it); short text waits for more letters.
+            _results = [];
+            return;
+        }
+
+        _searchCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+        var token = _searchCts.Token;
+        try
+        {
+            await Task.Delay(250, token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        await SearchAsync(text, token);
+    }
+
+    private async Task SearchAsync(string text, CancellationToken token)
+    {
+        _busy = true;
+        StateHasChanged();
+        var result = await Catalog.LookupAsync(text, token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        _busy = false;
+        if (result.IsOk)
+        {
+            _results = result.Value!;
+            _message = _results.Count == 0 ? L["Picker.NoMatch", text].Value : null;
+        }
+        else
+        {
+            _results = [];
+            _message = result.IsOffline ? L["State.OfflineBody"] : L["State.ErrorBody"];
+        }
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                _highlight = Math.Min(_highlight + 1, Math.Max(0, _results.Count - 1));
+                break;
+            case "ArrowUp":
+                _highlight = Math.Max(_highlight - 1, 0);
+                break;
+            case "Escape":
+                _results = [];
+                _message = null;
+                break;
+            case "Enter":
+                await SubmitAsync();
+                break;
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        var text = _query.Trim();
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        if (UI.Features.Checkout.Checkout.IsBarcodeLike(text))
+        {
+            await ScanAsync(text);
+            return;
+        }
+
+        if (_results.Count > 0)
+        {
+            await PickAsync(_results[Math.Clamp(_highlight, 0, _results.Count - 1)]);
+        }
+        else if (!ScanOnly && text.Length >= 2)
+        {
+            _searchCts?.Cancel();
+            await SearchAsync(text, _cts.Token);
+        }
+    }
+
+    private async Task ScanAsync(string code)
+    {
+        _searchCts?.Cancel();
+        _busy = true;
+        _message = null;
+        var result = await Catalog.ByBarcodeAsync(code, _cts.Token);
+        _busy = false;
+        switch (result.Status)
+        {
+            case ApiStatus.Ok:
+                var lookup = result.Value!;
+                Clear();
+                await OnPick.InvokeAsync(new PickedProduct(lookup.Product, lookup.UnitName, lookup.QtyInBase, FromScan: true));
+                break;
+            case ApiStatus.Cancelled:
+                return;
+            case ApiStatus.NotFound:
+                _message = L["Picker.NotFound", code];
+                _query = "";
+                break;
+            case ApiStatus.Offline:
+                _message = L["State.OfflineBody"];
+                break;
+            default:
+                _message = result.Problem.Message ?? L["State.ErrorBody"].Value;
+                break;
+        }
+
+        if (KeepFocus || result.Status != ApiStatus.Ok)
+        {
+            await FocusAsync();
+        }
+    }
+
+    private async Task PickAsync(CounterProductDto product)
+    {
+        Clear();
+        await OnPick.InvokeAsync(new PickedProduct(product, product.BaseUnit, 1, FromScan: false));
+        if (KeepFocus)
+        {
+            await FocusAsync();
+        }
+    }
+
+    private void Clear()
+    {
+        _query = "";
+        _results = [];
+        _message = null;
+        _highlight = 0;
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _cts.Cancel();
+        _searchCts?.Cancel();
+    }
+}

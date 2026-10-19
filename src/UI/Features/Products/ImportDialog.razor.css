@@ -1,0 +1,20 @@
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.link { color: var(--info); text-decoration: underline; }
+.intro { font-size: 14px; color: var(--ink2); line-height: 1.4; }
+.file {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px; border-radius: 12px;
+    border: 1.5px dashed var(--line); background: var(--sunk); font-size: 14px;
+}
+.file-label { flex: 1 1 200px; font-weight: 700; overflow-wrap: anywhere; }
+.counts { display: flex; flex-wrap: wrap; gap: 6px; }
+.counts .pill:not([class*="pill-"]) { background: var(--key); color: var(--ink2); }
+.plain { margin: 0; padding-left: 18px; }
+.note { font-size: 14px; color: var(--ink2); }
+.rows { max-height: 340px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+.tr { display: grid; grid-template-columns: 56px 120px minmax(140px, 1fr) 100px minmax(200px, 2fr); gap: 10px; align-items: start; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 14px; min-width: 720px; }
+.tr.head { border-top: 0; background: var(--sunk); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); position: sticky; top: 0; }
+.tr.error { background: var(--badSoft); }
+.name { font-weight: 600; overflow-wrap: anywhere; }
+.details { display: flex; flex-direction: column; gap: 2px; }
+.err { color: var(--bad); font-weight: 600; }
+.chg { color: var(--ink2); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; }

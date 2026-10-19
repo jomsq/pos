@@ -1,0 +1,174 @@
+@using Microsoft.Extensions.DependencyInjection
+@implements IAsyncDisposable
+@inject ISalesClient Sales
+@inject IHotkeyService Hotkeys
+@inject IOfflineCapability OfflineCapability
+@inject IServiceProvider Services
+
+<Modal Label="@L["Held.Title"]" Width="620" OnDismiss="OnClose">
+    <div class="head">
+        <span class="dialog-title">@L["Held.Title"]</span>
+        <span class="muted small">@L["Held.ClearAtClose"]</span>
+    </div>
+
+    <div class="list">
+        @if (_loading)
+        {
+            <StateView Kind="StateKind.Loading" />
+        }
+        else if (_status is { } failure)
+        {
+            <StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" />
+        }
+        else if (_held.Count == 0)
+        {
+            <span class="empty">@L["Held.None"]</span>
+        }
+        else
+        {
+            @foreach (var held in _held)
+            {
+                <div @key="held.Id" class="held">
+                    <div class="held-main">
+                        <span class="held-name">@HeldName(held)</span>
+                        <span class="held-meta">@HeldMeta(held)</span>
+                    </div>
+                    <span class="held-total">@Fmt.Peso(held.Total)</span>
+                    <button type="button" class="btn btn-dark" disabled="@(!CartIsEmpty || _busy)" @onclick="() => OnResume.InvokeAsync(held)">@L["Held.Resume"]</button>
+                </div>
+            }
+            @if (!CartIsEmpty)
+            {
+                <span class="hint">@L["Held.FinishFirst"]</span>
+            }
+        }
+    </div>
+
+    @if (!CartIsEmpty)
+    {
+        <label class="field">@L["Held.Note"]
+            <input class="input" type="text" maxlength="200" placeholder="@L["Held.NotePlaceholder"]" @bind="_note" @bind:event="oninput" />
+        </label>
+    }
+    @if (Error is not null)
+    {
+        <div class="banner banner-bad" role="alert"><span>@Error</span></div>
+    }
+
+    <div class="dialog-actions">
+        <button type="button" class="btn btn-outline" @onclick="OnClose">@L["Common.CloseEsc"]</button>
+        <button type="button" class="btn btn-primary" disabled="@(CartIsEmpty || _busy)" @onclick="HoldAsync">@L["Held.HoldCurrent"]</button>
+    </div>
+</Modal>
+
+@code {
+    private static readonly string[] Chords = ["F6", "Escape"];
+    private readonly CancellationTokenSource _cts = new();
+    private IReadOnlyList<HeldSaleDto> _held = [];
+    private bool _loading = true;
+    private ApiStatus? _status;
+    private string? _note;
+    private bool _busy;
+    private IAsyncDisposable? _hotkeys;
+
+    private IOfflineSales? OfflineSales =>
+        OfflineCapability.IsOfflineCapable ? Services.GetService<IOfflineSales>() : null;
+
+    [Parameter] public bool CartIsEmpty { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public EventCallback<string?> OnHold { get; set; }
+
+    [Parameter] public EventCallback<HeldSaleDto> OnResume { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _hotkeys = await Hotkeys.RegisterAsync(Chords, async chord =>
+            {
+                if (chord == "F6")
+                {
+                    await HoldAsync();
+                }
+                else
+                {
+                    await OnClose.InvokeAsync();
+                }
+
+                await InvokeAsync(StateHasChanged);
+            });
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _status = null;
+
+        // Local-first: an offline-capable counter reads held sales from the local store so the list works offline.
+        // The web host never registers IOfflineSales and falls through to the online client unchanged.
+        if (OfflineSales is { } offline)
+        {
+            var held = await offline.GetHeldSalesAsync(_cts.Token);
+            _loading = false;
+            _held = held.OrderBy(h => h.HeldAt).ToList();
+            return;
+        }
+
+        var result = await Sales.GetHeldAsync(_cts.Token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        _loading = false;
+        if (result.IsOk)
+        {
+            _held = result.Value!.OrderBy(h => h.HeldAt).ToList();
+        }
+        else
+        {
+            _status = result.Status;
+        }
+    }
+
+    private async Task HoldAsync()
+    {
+        if (CartIsEmpty || _busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        await OnHold.InvokeAsync(_note);
+        _busy = false;
+    }
+
+    private string HeldName(HeldSaleDto held)
+    {
+        var name = string.IsNullOrWhiteSpace(held.CustomerName) ? L["Customer.WalkIn"].Value : held.CustomerName;
+        return held.CustomerType == CustomerType.Retail ? name : name + " · " + L["Customer." + held.CustomerType];
+    }
+
+    private string HeldMeta(HeldSaleDto held)
+    {
+        var meta = L["Held.Meta", held.Code, held.LineCount, Fmt.Time(held.HeldAt), held.HeldByName].Value;
+        return string.IsNullOrWhiteSpace(held.Note) ? meta : meta + " · " + held.Note;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _cts.CancelAsync();
+        _cts.Dispose();
+        if (_hotkeys is not null)
+        {
+            await _hotkeys.DisposeAsync();
+        }
+    }
+}

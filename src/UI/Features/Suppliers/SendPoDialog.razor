@@ -1,0 +1,47 @@
+@* Send (or resend) a PO: marks it Sent and, when the supplier has an email address, emails it. *@
+<Modal Label="@L["Po.SendTitle", Number]" Width="480" OnDismiss="OnCancel">
+    <EscapeKey OnEscape="OnCancel" />
+    <span class="dialog-title">@L["Po.SendTitle", Number]</span>
+    <span class="send-body">@(Resend ? L["Po.ResendBody"] : L["Po.SendBody", SupplierName])</span>
+    <label class="check @(HasEmail ? null : "off")">
+        <span class="check-text">
+            <span>@L["Po.SendEmail"]</span>
+            <span class="field-hint">@(HasEmail ? L["Po.SendEmailTo", SupplierEmail!] : L["Po.SendNoEmail"])</span>
+        </span>
+        <input type="checkbox" checked="@(_email && HasEmail)" disabled="@(!HasEmail || Resend)" @onchange="e => _email = e.Value is true" aria-label="@L["Po.SendEmail"]" />
+    </label>
+    @if (!string.IsNullOrEmpty(Error))
+    {
+        <div class="banner banner-bad" role="alert"><span>@Error</span></div>
+    }
+    <div class="dialog-actions">
+        <button type="button" class="btn btn-outline" @onclick="OnCancel">@L["Common.CancelEsc"]</button>
+        <button type="button" class="btn btn-dark send" disabled="@Busy" @onclick="() => OnSend.InvokeAsync(_email && HasEmail)">
+            @(Resend ? L["Po.ResendConfirm"] : _email && HasEmail ? L["Po.SendConfirmEmail"] : L["Po.SendConfirm"])
+        </button>
+    </div>
+</Modal>
+
+@code {
+    private bool _email = true;
+
+    [Parameter, EditorRequired] public string Number { get; set; } = "";
+
+    [Parameter] public string SupplierName { get; set; } = "";
+
+    [Parameter] public string? SupplierEmail { get; set; }
+
+    /// <summary>The PO is already Sent: this only emails it again.</summary>
+    [Parameter] public bool Resend { get; set; }
+
+    [Parameter] public bool Busy { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>True to email the supplier.</summary>
+    [Parameter] public EventCallback<bool> OnSend { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private bool HasEmail => !string.IsNullOrWhiteSpace(SupplierEmail);
+}

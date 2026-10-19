@@ -1,0 +1,371 @@
+@implements IDisposable
+@inject ISettingsClient SettingsApi
+
+@if (_status is { } failure)
+{
+    <StateView Kind="StateView.For(failure)" OnRetry="LoadAsync" />
+}
+else if (_loading)
+{
+    <StateView Kind="StateKind.Loading" />
+}
+else
+{
+    <section class="panel matrix-box">
+        <div class="matrix" role="table" aria-label="@L["Settings.Permissions"]">
+            <div class="mrow head" role="row">
+                <span role="columnheader">@L["Settings.Permission"]</span>
+                @foreach (var role in Roles)
+                {
+                    <span @key="role" role="columnheader">@L["Role." + role]</span>
+                }
+            </div>
+            @foreach (var key in Keys)
+            {
+                <div @key="key" class="mrow" role="row">
+                    <span role="rowheader" class="perm">@L["Perm." + key]</span>
+                    @foreach (var role in Roles)
+                    {
+                        var mode = ModeOf(role, key);
+                        var locked = role == UserRole.Owner;
+                        <span @key="role" role="cell">
+                            <button type="button" class="cell mode-@mode.ToString().ToLowerInvariant()" disabled="@locked"
+                                    aria-label="@L["Settings.CellAria", L["Perm." + key], L["Role." + role], ModeText(mode)]" @onclick="() => Cycle(role, key)">
+                                @if (mode == PermissionMode.Allowed)
+                                {
+                                    <Icon Name="check" Size="14" StrokeWidth="3" />
+                                }
+                                @ModeText(mode)
+                            </button>
+                        </span>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+    <div class="actions">
+        <span class="field-hint">@L["Settings.MatrixHint"]</span>
+        <span class="spacer"></span>
+        @if (_permMessage is not null)
+        {
+            <span class="pill @(_permOk ? "pill-ok" : "pill-bad")" role="status">@_permMessage</span>
+        }
+        <button type="button" class="btn btn-primary" disabled="@(!_dirty || _busy)" @onclick="SavePermissionsAsync">@L["Settings.SavePermissions"]</button>
+    </div>
+
+    <section class="panel people">
+        <div class="people-head">
+            <span class="people-title">@L["Settings.People"]</span>
+            <button type="button" class="btn btn-md btn-primary" @onclick="OpenAdd">@L["Settings.AddPerson"]</button>
+        </div>
+        @if (_peopleMessage is not null)
+        {
+            <div class="banner @(_peopleOk ? "banner-ok" : "banner-bad")" role="status"><span>@_peopleMessage</span></div>
+        }
+        @foreach (var user in _users)
+        {
+            <div @key="user.Id" class="person @(user.IsActive ? null : "inactive")">
+                <span class="person-name">@user.DisplayName</span>
+                <span class="person-role">@L["Role." + user.Role]</span>
+                <span class="person-meta">@PersonMeta(user)</span>
+                <button type="button" class="btn btn-sm btn-outline" @onclick="() => OpenResetPin(user)">@L["Settings.ResetPin"]</button>
+                @if (user.Role != UserRole.Owner)
+                {
+                    <button type="button" class="btn btn-sm btn-outline" @onclick="() => ToggleActiveAsync(user)">@(user.IsActive ? L["Settings.Deactivate"] : L["Settings.Activate"])</button>
+                }
+            </div>
+        }
+    </section>
+}
+
+@if (_adding)
+{
+    <Modal Label="@L["Settings.AddPerson"]" Width="520" OnDismiss="() => _adding = false">
+        <EditForm EditContext="_addCtx" OnValidSubmit="AddAsync" FormName="add-person" class="dialog-form">
+            <ContractValidator @ref="_addValidator" Build="BuildCreate" />
+            <span class="dialog-title">@L["Settings.AddPerson"]</span>
+            <label class="field">@L["Settings.PersonName"]<InputText class="input" @bind-Value="_add.DisplayName" /><ValidationMessage For="() => _add.DisplayName" /></label>
+            <label class="field">@L["Settings.Role"]
+                <InputSelect class="input" @bind-Value="_add.Role">
+                    <option value="@UserRole.Cashier">@L["Role.Cashier"]</option>
+                    <option value="@UserRole.Manager">@L["Role.Manager"]</option>
+                </InputSelect>
+            </label>
+            @if (_add.Role == UserRole.Manager)
+            {
+                <label class="field">@L["Settings.Email"]<InputText class="input" type="email" @bind-Value="_add.Email" /><ValidationMessage For="() => _add.Email" /><span class="field-hint">@L["Settings.EmailHint"]</span></label>
+                <label class="field">@L["Settings.Password"]<InputText class="input" type="password" autocomplete="new-password" @bind-Value="_add.Password" /><ValidationMessage For="() => _add.Password" /></label>
+            }
+            <label class="field">@L["Settings.Pin"]<InputText class="input mono" inputmode="numeric" maxlength="4" autocomplete="off" @bind-Value="_add.Pin" /><ValidationMessage For="() => _add.Pin" /></label>
+            @if (_dialogError is not null)
+            {
+                <div class="banner banner-bad" role="alert"><span>@_dialogError</span></div>
+            }
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-outline" @onclick="() => _adding = false">@L["Common.Cancel"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@_busy">@L["Settings.AddPersonSave"]</button>
+            </div>
+        </EditForm>
+    </Modal>
+}
+
+@if (_resetting is not null)
+{
+    <Modal Label="@L["Settings.ResetPinFor", _resetting.DisplayName]" Width="420" OnDismiss="() => _resetting = null">
+        <EditForm EditContext="_pinCtx" OnValidSubmit="ResetPinAsync" FormName="reset-pin" class="dialog-form">
+            <ContractValidator Build="() => new ResetPinRequest(_pin.Pin)" />
+            <span class="dialog-title">@L["Settings.ResetPinFor", _resetting.DisplayName]</span>
+            <label class="field">@L["Settings.NewPin"]<InputText class="input mono" inputmode="numeric" maxlength="4" autocomplete="off" @bind-Value="_pin.Pin" /><ValidationMessage For="() => _pin.Pin" /></label>
+            @if (_dialogError is not null)
+            {
+                <div class="banner banner-bad" role="alert"><span>@_dialogError</span></div>
+            }
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-outline" @onclick="() => _resetting = null">@L["Common.Cancel"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@_busy">@L["Settings.ResetPin"]</button>
+            </div>
+        </EditForm>
+    </Modal>
+}
+
+@code {
+    private static readonly UserRole[] Roles = [UserRole.Owner, UserRole.Manager, UserRole.Cashier];
+    private static readonly PermissionKey[] Keys = Enum.GetValues<PermissionKey>();
+    private readonly CancellationTokenSource _cts = new();
+    private readonly Dictionary<(UserRole, PermissionKey), PermissionMode> _matrix = [];
+    private IReadOnlyList<UserDto> _users = [];
+    private bool _loading = true;
+    private ApiStatus? _status;
+    private bool _dirty;
+    private bool _busy;
+    private string? _permMessage;
+    private bool _permOk;
+    private string? _peopleMessage;
+    private bool _peopleOk;
+    private string? _dialogError;
+    private bool _adding;
+    private AddForm _add = new();
+    private EditContext? _addCtx;
+    private ContractValidator? _addValidator;
+    private UserDto? _resetting;
+    private PinForm _pin = new();
+    private EditContext? _pinCtx;
+
+    private sealed class AddForm
+    {
+        public string DisplayName { get; set; } = "";
+
+        public UserRole Role { get; set; } = UserRole.Cashier;
+
+        public string? Email { get; set; }
+
+        public string? Password { get; set; }
+
+        public string Pin { get; set; } = "";
+    }
+
+    private sealed class PinForm
+    {
+        public string Pin { get; set; } = "";
+    }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _status = null;
+        var permsTask = SettingsApi.GetPermissionsAsync(_cts.Token);
+        var usersTask = SettingsApi.GetUsersAsync(_cts.Token);
+        var perms = await permsTask;
+        var users = await usersTask;
+        if (perms.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        _loading = false;
+        if (!perms.IsOk || !users.IsOk)
+        {
+            _status = perms.IsOk ? users.Status : perms.Status;
+            return;
+        }
+
+        _matrix.Clear();
+        foreach (var p in perms.Value!)
+        {
+            _matrix[(p.Role, p.Key)] = p.Mode;
+        }
+
+        _users = users.Value!.OrderBy(u => u.Role).ThenBy(u => u.DisplayName).ToList();
+        _dirty = false;
+    }
+
+    private PermissionMode ModeOf(UserRole role, PermissionKey key) =>
+        role == UserRole.Owner ? PermissionMode.Allowed : _matrix.TryGetValue((role, key), out var mode) ? mode : PermissionMode.Denied;
+
+    private string ModeText(PermissionMode mode) => mode switch
+    {
+        PermissionMode.Allowed => L["Perm.Allowed"],
+        PermissionMode.Pin => L["Perm.Pin"],
+        _ => L["Perm.Denied"],
+    };
+
+    /// <summary>Allowed → Manager PIN → Not allowed → Allowed. Owner cells are locked.</summary>
+    private void Cycle(UserRole role, PermissionKey key)
+    {
+        if (role == UserRole.Owner)
+        {
+            return;
+        }
+
+        _matrix[(role, key)] = ModeOf(role, key) switch
+        {
+            PermissionMode.Allowed => PermissionMode.Pin,
+            PermissionMode.Pin => PermissionMode.Denied,
+            _ => PermissionMode.Allowed,
+        };
+        _dirty = true;
+        _permMessage = null;
+    }
+
+    private async Task SavePermissionsAsync()
+    {
+        _busy = true;
+        var list = Roles.SelectMany(r => Keys.Select(k => new PermissionDto(r, k, ModeOf(r, k)))).ToList();
+        var result = await SettingsApi.SavePermissionsAsync(new UpdatePermissionsRequest(list), _cts.Token);
+        _busy = false;
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        _permOk = result.IsOk;
+        if (result.IsOk)
+        {
+            foreach (var p in result.Value!)
+            {
+                _matrix[(p.Role, p.Key)] = p.Mode;
+            }
+
+            _dirty = false;
+            _permMessage = L["Common.Saved"];
+        }
+        else
+        {
+            _permMessage = result.IsOffline ? L["State.OfflineBody"] : result.Problem.Message ?? L["State.ErrorBody"];
+        }
+    }
+
+    private string PersonMeta(UserDto user)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrEmpty(user.Email))
+        {
+            parts.Add(user.Email);
+        }
+
+        parts.Add(user.LastLoginAt is { } last ? L["Settings.LastIn", Fmt.DateShort(Fmt.ToLocal(last)), Fmt.Time(last)] : L["Settings.NeverIn"]);
+        if (!user.IsActive)
+        {
+            parts.Add(L["Settings.Inactive"]);
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    private CreateUserRequest BuildCreate() => new(
+        _add.DisplayName.Trim(),
+        _add.Role == UserRole.Manager && !string.IsNullOrWhiteSpace(_add.Email) ? _add.Email.Trim() : null,
+        _add.Role == UserRole.Manager && !string.IsNullOrEmpty(_add.Password) ? _add.Password : null,
+        _add.Role,
+        _add.Pin.Trim());
+
+    private void OpenAdd()
+    {
+        _add = new AddForm();
+        _addCtx = new EditContext(_add);
+        _dialogError = null;
+        _adding = true;
+    }
+
+    private async Task AddAsync()
+    {
+        _busy = true;
+        _dialogError = null;
+        var result = await SettingsApi.CreateUserAsync(BuildCreate(), _cts.Token);
+        _busy = false;
+        if (result.IsOk)
+        {
+            _adding = false;
+            _peopleOk = true;
+            _peopleMessage = L["Settings.PersonAdded", result.Value!.DisplayName];
+            await LoadAsync();
+            return;
+        }
+
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        var unmatched = _addValidator?.ShowProblem(result.Problem) ?? [];
+        _dialogError = result.IsOffline ? L["State.OfflineBody"] : unmatched.Count > 0 ? string.Join(" ", unmatched) : result.Problem.Message ?? L["State.ErrorBody"];
+    }
+
+    private void OpenResetPin(UserDto user)
+    {
+        _pin = new PinForm();
+        _pinCtx = new EditContext(_pin);
+        _dialogError = null;
+        _resetting = user;
+    }
+
+    private async Task ResetPinAsync()
+    {
+        if (_resetting is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        var result = await SettingsApi.ResetPinAsync(_resetting.Id, new ResetPinRequest(_pin.Pin.Trim()), _cts.Token);
+        _busy = false;
+        if (result.IsOk)
+        {
+            _peopleOk = true;
+            _peopleMessage = L["Settings.PinReset", _resetting.DisplayName];
+            _resetting = null;
+            return;
+        }
+
+        if (result.Status != ApiStatus.Cancelled)
+        {
+            _dialogError = result.Status == ApiStatus.Offline ? L["State.OfflineBody"] : result.Problem.Message ?? L["State.ErrorBody"];
+        }
+    }
+
+    private async Task ToggleActiveAsync(UserDto user)
+    {
+        var result = await SettingsApi.UpdateUserAsync(user.Id, new UpdateUserRequest(user.DisplayName, user.Role, !user.IsActive), _cts.Token);
+        if (result.Status == ApiStatus.Cancelled)
+        {
+            return;
+        }
+
+        _peopleOk = result.IsOk;
+        _peopleMessage = result.IsOk
+            ? (user.IsActive ? L["Settings.Deactivated", user.DisplayName] : L["Settings.Activated", user.DisplayName])
+            : result.Problem.Message ?? L["State.ErrorBody"];
+        if (result.IsOk)
+        {
+            _users = _users.Select(u => u.Id == user.Id ? result.Value! : u).ToList();
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

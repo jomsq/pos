@@ -1,0 +1,224 @@
+@page "/counter/receipt/{SaleId:guid}"
+@layout CounterLayout
+@inherits CounterPageBase
+
+<PageTitle>@L["ReceiptPage.Title"]</PageTitle>
+
+<div class="counter-screen receipt-screen">
+    <header class="counter-header">
+        <span class="counter-header-title">@L["ReceiptPage.Heading"]</span>
+        @if (_receipt is not null)
+        {
+            <span class="counter-header-sub">@L["ReceiptPage.Sub", _receipt.SiNo, Fmt.DateShort(Fmt.ToLocal(_receipt.CreatedAt)), Fmt.Time(_receipt.CreatedAt)]</span>
+        }
+    </header>
+
+    @if (LoadFailure is { } failure)
+    {
+        <StateView Kind="StateView.For(failure)" OnRetry="LoadSessionAsync" Class="fill" />
+    }
+    else if (_loadStatus is { } status)
+    {
+        <StateView Kind="StateView.For(status)" OnRetry="LoadReceiptAsync" Class="fill" />
+    }
+    else if (!Ready || _receipt is null)
+    {
+        <StateView Kind="StateKind.Loading" Class="fill" />
+    }
+    else
+    {
+        <main class="counter-main">
+            <aside class="side">
+                <div class="done">
+                    <span class="done-title">@CompleteLine</span>
+                    @if (HasCash)
+                    {
+                        <span class="eyebrow give">@L["ReceiptPage.GiveChange"]</span>
+                        <span class="done-change" data-testid="receipt-change">@Fmt.Peso(_receipt.Change)</span>
+                        <span class="done-sub">@L["ReceiptPage.ReceivedTotal", Fmt.Peso(CashReceived), Fmt.Peso(_receipt.Totals.Total)]</span>
+                    }
+                    else
+                    {
+                        <span class="done-change">@Fmt.Peso(_receipt.Totals.Total)</span>
+                    }
+                </div>
+
+                @if (PrinterDown)
+                {
+                    <div class="alert" role="alert">
+                        <span class="alert-title">@L["ReceiptPage.PrinterDownTitle"]</span>
+                        <span class="alert-body">@(Counter.LastPrint?.Status == PrinterStatus.OutOfPaper ? L["ReceiptPage.PaperBody"] : L["ReceiptPage.PrinterDownBody"])</span>
+                    </div>
+                }
+                @if (_message is not null)
+                {
+                    <div class="banner banner-warn" role="status"><span>@_message</span></div>
+                }
+
+                <div class="panel widths">
+                    <span class="eyebrow">@L["ReceiptPage.PaperWidth"]</span>
+                    <div class="seg" role="group" aria-label="@L["ReceiptPage.PaperWidth"]">
+                        <button type="button" aria-pressed="@(_width == PaperWidth.Mm58 ? "true" : "false")" @onclick="() => _width = PaperWidth.Mm58">58 mm</button>
+                        <button type="button" aria-pressed="@(_width == PaperWidth.Mm80 ? "true" : "false")" @onclick="() => _width = PaperWidth.Mm80">80 mm</button>
+                    </div>
+                    <span class="hint">@L["ReceiptPage.WidthHint"]</span>
+                </div>
+
+                <button type="button" class="btn btn-lg" disabled="@_busy" @onclick="ReprintAsync">@L["ReceiptPage.Reprint"]</button>
+                <button type="button" class="cta new-sale" @onclick="NewSale">
+                    <span class="cta-title">@L["ReceiptPage.NewSale"]</span>
+                    <span class="kbd-outline">@L["Key.Enter"]</span>
+                </button>
+                <span class="hint">@L["ReceiptPage.ReprintNote"]</span>
+            </aside>
+
+            <section class="previews" aria-label="@L["ReceiptPage.Previews"]">
+                @foreach (var width in Widths)
+                {
+                    <div @key="width" class="preview">
+                        <span class="preview-title">@(width == PaperWidth.Mm58 ? L["ReceiptPage.Title58"] : L["ReceiptPage.Title80"])</span>
+                        <ReceiptPreview Document="Printing.Layout(_receipt, width)" Selected="@(width == _width)" AriaLabel="@(width == PaperWidth.Mm58 ? L["ReceiptPage.Title58"] : L["ReceiptPage.Title80"])" />
+                    </div>
+                }
+            </section>
+        </main>
+    }
+</div>
+
+@code {
+    private static readonly PaperWidth[] Widths = [PaperWidth.Mm58, PaperWidth.Mm80];
+    private static readonly string[] Chords = ["Enter", "F11", "Escape"];
+    private ReceiptDto? _receipt;
+    private ApiStatus? _loadStatus;
+    private PaperWidth _width;
+    private string? _message;
+    private bool _busy;
+
+    [Parameter] public Guid SaleId { get; set; }
+
+    [Inject] private ISalesClient Sales { get; set; } = default!;
+
+    [Inject] private ReceiptPrinting Printing { get; set; } = default!;
+
+    [Inject] private IOfflineCapability OfflineCapability { get; set; } = default!;
+
+    [Inject] private IServiceProvider Services { get; set; } = default!;
+
+    private IOfflineSales? OfflineSales => OfflineCapability.IsOfflineCapable ? Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetService<IOfflineSales>(Services) : null;
+
+    protected override IReadOnlyCollection<string> HotkeyChords => Chords;
+
+    private bool HasCash => _receipt?.Payments.Any(p => p.Method == PaymentMethod.Cash) == true;
+
+    private decimal CashReceived => _receipt?.Payments.Sum(p => p.Tendered ?? p.Amount) ?? 0;
+
+    private bool PrinterDown => Counter.LastPrint is { Succeeded: false, Status: not PrinterStatus.Unsupported } && Counter.LastReceipt?.Id == SaleId;
+
+    private string CompleteLine
+    {
+        get
+        {
+            var methods = _receipt!.Payments.Select(p => p.Method).Distinct().ToList();
+            if (methods.Count > 1)
+            {
+                return L["ReceiptPage.CompleteSplit"];
+            }
+
+            return L["ReceiptPage.Complete", methods.Count == 0 ? "" : Printing.MethodName(methods[0]).ToLowerInvariant()];
+        }
+    }
+
+    protected override async Task<bool> OnCounterReadyAsync()
+    {
+        _width = Counter.Printer.PaperWidth;
+        await LoadReceiptAsync();
+        return true;
+    }
+
+    private async Task LoadReceiptAsync()
+    {
+        _loadStatus = null;
+        if (Counter.LastReceipt?.Id == SaleId)
+        {
+            _receipt = Counter.LastReceipt;
+            return;
+        }
+
+        if (OfflineSales is { } offline)
+        {
+            // Local-first: the receipt for a just-made sale lives in the local store; no server call.
+            _receipt = await offline.GetLastReceiptAsync(Ct);
+            if (_receipt is null || _receipt.Id != SaleId)
+            {
+                _loadStatus = ApiStatus.NotFound;
+            }
+
+            return;
+        }
+
+        var result = await Sales.GetReceiptAsync(SaleId, Ct);
+        if (result.IsOk)
+        {
+            _receipt = result.Value;
+        }
+        else if (result.Status != ApiStatus.Cancelled)
+        {
+            _loadStatus = result.Status;
+        }
+    }
+
+    protected override async Task OnHotkeyAsync(string chord)
+    {
+        switch (chord)
+        {
+            case "Enter":
+            case "Escape":
+                NewSale();
+                break;
+            case "F11":
+                await ReprintAsync();
+                break;
+        }
+    }
+
+    private async Task ReprintAsync()
+    {
+        if (_receipt is null || _busy)
+        {
+            return;
+        }
+
+        _busy = true;
+        _message = null;
+
+        // Local-first: reprint straight from the local receipt, no server round-trip.
+        if (OfflineSales is not null)
+        {
+            var printedLocal = await Printing.PrintReceiptAsync(_receipt, openDrawer: false, Ct);
+            _message = printedLocal.Succeeded ? L["ReceiptPage.Reprinted"].Value : null;
+            _busy = false;
+            return;
+        }
+
+        var result = await Sales.ReprintAsync(_receipt.Id, Ct);
+        if (result.IsOk)
+        {
+            _receipt = result.Value!;
+            Counter.SetLastReceipt(_receipt);
+            var printed = await Printing.PrintReceiptAsync(_receipt, openDrawer: false, Ct);
+            _message = printed.Succeeded ? L["ReceiptPage.Reprinted"].Value : null;
+        }
+        else if (result.Status != ApiStatus.Cancelled)
+        {
+            _message = result.IsOffline ? L["State.OfflineBody"] : result.Problem.Message ?? L["State.ErrorBody"];
+        }
+
+        _busy = false;
+    }
+
+    private void NewSale()
+    {
+        Cart.Clear();
+        Nav.NavigateTo(Routes.Checkout);
+    }
+}

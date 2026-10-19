@@ -1,0 +1,80 @@
+@* Add or edit a biller. Field rules come from SaveBillerRequest. *@
+@implements IDisposable
+@inject IEServiceClient EServices
+
+<Modal Label="@Title" Width="520" OnDismiss="OnCancel" FocusOnOpen="false">
+    <EscapeKey OnEscape="OnCancel" />
+    <EditForm EditContext="_ctx" OnValidSubmit="SaveAsync" FormName="biller" class="es-dialog-form">
+        <ContractValidator @ref="_validator" Build="() => _form.ToRequest()" />
+        <span class="dialog-title">@Title</span>
+        <label class="field">@L["EsSet.BillerName"]
+            <InputText class="input" @bind-Value="_form.Name" />
+            <ValidationMessage For="() => _form.Name" />
+        </label>
+        <div class="es-row2">
+            <label class="field">@L["EsSet.Category"]
+                <InputText class="input" placeholder="@L["EsSet.CategoryPlaceholder"]" @bind-Value="_form.Category" />
+                <ValidationMessage For="() => _form.Category" />
+            </label>
+            <label class="field">@L["EsSet.AccountLabel"]
+                <InputText class="input" placeholder="@L["EsSet.AccountLabelPlaceholder"]" @bind-Value="_form.AccountLabel" />
+                <ValidationMessage For="() => _form.AccountLabel" />
+            </label>
+        </div>
+        <label class="field">@L["EsSet.BillerFee"]
+            <InputNumber class="input" @bind-Value="_form.Fee" />
+            <ValidationMessage For="() => _form.Fee" />
+        </label>
+        <label class="check">@L["EsSet.Active"] <InputCheckbox @bind-Value="_form.IsActive" /></label>
+        @if (_error is not null)
+        {
+            <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+        }
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-outline" @onclick="OnCancel">@L["Common.CancelEsc"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@_busy">@(_busy ? L["Common.Saving"] : L["Common.Save"])</button>
+        </div>
+    </EditForm>
+</Modal>
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private BillerForm _form = new();
+    private EditContext _ctx = default!;
+    private ContractValidator? _validator;
+    private string? _error;
+    private bool _busy;
+
+    /// <summary>Null adds a new biller.</summary>
+    [Parameter] public BillerDto? Biller { get; set; }
+
+    [Parameter] public EventCallback<BillerDto> OnSaved { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private string Title => Biller is null ? L["EsSet.AddBiller"] : L["EsSet.EditTitle", Biller.Name];
+
+    protected override void OnInitialized()
+    {
+        _form = Biller is null ? new BillerForm() : BillerForm.From(Biller);
+        _ctx = new EditContext(_form);
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        _error = null;
+        var request = _form.ToRequest();
+        var result = Biller is null
+            ? await EServices.CreateBillerAsync(request, _cts.Token)
+            : await EServices.UpdateBillerAsync(Biller.Id, request, _cts.Token);
+        _busy = false;
+        _error = await EServiceDialogs.HandleAsync(result, _validator, OnSaved, L);
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

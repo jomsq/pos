@@ -1,0 +1,144 @@
+@page "/suppliers"
+@page "/suppliers/po/new"
+@page "/suppliers/po/{Id:guid}"
+@attribute [Authorize]
+@inherits BackOfficePageBase
+
+<PageTitle>@L["Suppliers.Title"]</PageTitle>
+
+@if (!Ready)
+{
+    <StateView Kind="StateKind.Loading" />
+}
+else
+{
+    <div class="page-title">
+        <div class="page-title-text">
+            <h1>@L["Suppliers.Heading"]</h1>
+            @if (_summary is { } s)
+            {
+                <span class="page-sub">@L["Suppliers.Sub", s.SupplierCount, s.OpenPoCount, Fmt.Peso(s.OnOrderValue)]</span>
+            }
+        </div>
+        @if (CanWrite)
+        {
+            <button type="button" class="btn" @onclick="() => OpenSupplierDialog(null)">@L["Suppliers.AddSupplier"]</button>
+            <a class="btn btn-primary" href="@Routes.NewPurchaseOrder(_selectedId)">@L["Suppliers.NewPo"]</a>
+        }
+    </div>
+
+    @if (!CanWrite)
+    {
+        <div class="banner banner-info" role="note"><Icon Name="lock" Size="18" /><span>@L["Suppliers.ReadOnly"]</span></div>
+    }
+
+    <div class="cols">
+        <section class="panel supplier-list" aria-label="@L["Suppliers.List"]">
+            @if (_suppliersStatus is { } failure)
+            {
+                <StateView Kind="StateView.For(failure)" OnRetry="LoadSuppliersAsync" />
+            }
+            else if (_suppliers is null)
+            {
+                <StateView Kind="StateKind.Loading" />
+            }
+            else if (_suppliers.Count == 0)
+            {
+                <StateView Kind="StateKind.Empty" IconName="box" Title="@L["Suppliers.NoneTitle"]" Message="@L["Suppliers.NoneBody"]">
+                    @if (CanWrite)
+                    {
+                        <button type="button" class="btn btn-primary" @onclick="() => OpenSupplierDialog(null)">@L["Suppliers.AddSupplier"]</button>
+                    }
+                </StateView>
+            }
+            else
+            {
+                @foreach (var supplier in _suppliers)
+                {
+                    var selected = supplier.Id == _selectedId;
+                    <div @key="supplier.Id" class="sup @(selected ? "sel" : null) @(supplier.IsActive ? null : "inactive")">
+                        <button type="button" class="sup-main" aria-pressed="@(selected ? "true" : "false")" @onclick="() => SelectSupplier(supplier.Id)">
+                            <span class="sup-top">
+                                <span class="sup-name">@supplier.Name</span>
+                                <span class="sup-open @(supplier.OpenPoCount > 0 ? "has" : null)">@(supplier.OpenPoCount > 0 ? L["Suppliers.Open", supplier.OpenPoCount] : L["Suppliers.OpenNone"])</span>
+                            </span>
+                            <span class="sup-meta">@Meta(supplier)</span>
+                        </button>
+                        @if (CanWrite)
+                        {
+                            <button type="button" class="sup-edit" aria-label="@L["Suppliers.Edit", supplier.Name]" @onclick="() => OpenSupplierDialog(supplier)">@L["Suppliers.EditShort"]</button>
+                        }
+                    </div>
+                }
+            }
+        </section>
+
+        <section class="po-col" aria-label="@L["Suppliers.PoSection"]">
+            @if (_suppliers is null && _suppliersStatus is null)
+            {
+                <div class="card"><StateView Kind="StateKind.Loading" /></div>
+            }
+            else if (IsNew && !CanWrite)
+            {
+                <div class="card"><StateView Kind="StateKind.Empty" IconName="lock" Title="@L["Suppliers.ReadOnlyNewTitle"]" Message="@L["Suppliers.ReadOnly"]" /></div>
+            }
+            else if (IsNew || PanelPoId is not null)
+            {
+                @* After the supplier list: a new PO preselects ?supplierId= from it. *@
+                <PurchaseOrderPanel PoId="PanelPoId" IsNew="IsNew" NewSupplierId="SupplierId" NewProductIds="ProductIdList"
+                                    Suppliers="_suppliers ?? []" ReadOnly="!CanWrite" OnSaved="OnPoSavedAsync" OnSupplier="OnPanelSupplierAsync" />
+            }
+            else if (Selected is not null && _recent is null && _recentStatus is null)
+            {
+                <div class="card"><StateView Kind="StateKind.Loading" /></div>
+            }
+            else if (_suppliers is { Count: > 0 } && Selected is { } chosen)
+            {
+                <div class="card none">
+                    <StateView Kind="StateKind.Empty" IconName="box" Title="@L["Suppliers.NoOpenTitle", chosen.Name]" Message="@SupplierFacts(chosen)">
+                        @if (CanWrite)
+                        {
+                            <a class="btn btn-primary" href="@Routes.NewPurchaseOrder(chosen.Id)">@L["Suppliers.NewPoFor", chosen.Name]</a>
+                        }
+                    </StateView>
+                </div>
+            }
+
+            @if (Selected is { } current)
+            {
+                <div class="card recent">
+                    <span class="card-title">@L["Suppliers.Recent"]</span>
+                    @if (_recentStatus is { } recentFailure)
+                    {
+                        <StateView Kind="StateView.For(recentFailure)" OnRetry="() => LoadRecentAsync(current.Id)" />
+                    }
+                    else if (_recent is null)
+                    {
+                        <StateView Kind="StateKind.Loading" />
+                    }
+                    else if (_recent.Count == 0)
+                    {
+                        <span class="page-sub">@L["Suppliers.RecentNone"]</span>
+                    }
+                    else
+                    {
+                        @foreach (var po in _recent)
+                        {
+                            <a @key="po.Id" class="recent-row @(po.Id == PanelPoId ? "cur" : null)" href="@Routes.PurchaseOrder(po.Id)">
+                                <span class="mono recent-no">@po.Number</span>
+                                <span class="recent-date">@RecentDate(po)</span>
+                                <span class="tag @StockText.PoTag(po.Status)">@StockText.PoStatus(L, po.Status)</span>
+                                <span class="recent-total">@Fmt.Peso(po.Total)</span>
+                            </a>
+                        }
+                    }
+                </div>
+            }
+        </section>
+    </div>
+}
+
+@if (_editing)
+{
+    <SupplierDialog Supplier="_editSupplier" OnSaved="OnSupplierSavedAsync" OnCancel="() => _editing = false" />
+}

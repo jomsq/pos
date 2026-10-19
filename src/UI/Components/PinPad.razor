@@ -1,0 +1,43 @@
+@* 3×4 keypad: digits, Clear and delete-last. Physical keys are wired by the owner via IHotkeyService. *@
+<div class="keypad">
+    @foreach (var digit in Digits)
+    {
+        <button @key="digit" type="button" style="@KeyStyle" aria-label="@digit" disabled="@Disabled" @onclick="() => Press(digit)">@digit</button>
+    }
+    <button type="button" style="@KeyStyle" class="keypad-word" aria-label="@L["Pin.ClearAria"]" disabled="@Disabled" @onclick="Clear">@L["Pin.Clear"]</button>
+    <button type="button" style="@KeyStyle" aria-label="0" disabled="@Disabled" @onclick="@(() => Press("0"))">0</button>
+    <button type="button" style="@KeyStyle" aria-label="@L["Pin.BackspaceAria"]" disabled="@Disabled" @onclick="Backspace">&#x232B;</button>
+</div>
+
+@code {
+    private static readonly string[] Digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+    [Parameter] public string Value { get; set; } = "";
+
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    [Parameter] public int Length { get; set; } = 4;
+
+    [Parameter] public int KeyHeight { get; set; } = 56;
+
+    [Parameter] public bool Disabled { get; set; }
+
+    private string KeyStyle => $"height:{KeyHeight}px";
+
+    /// <summary>Applies a key from the keypad or the keyboard: a digit, "Backspace" or "Clear".</summary>
+    public static string Apply(string value, string key, int length) => key switch
+    {
+        "Backspace" => value.Length > 0 ? value[..^1] : value,
+        "Clear" => "",
+        _ when key.Length == 1 && char.IsAsciiDigit(key[0]) && value.Length < length => value + key,
+        _ => value,
+    };
+
+    private Task Press(string digit) => Set(Apply(Value, digit, Length));
+
+    private Task Clear() => Set("");
+
+    private Task Backspace() => Set(Apply(Value, "Backspace", Length));
+
+    private Task Set(string value) => value == Value ? Task.CompletedTask : ValueChanged.InvokeAsync(value);
+}

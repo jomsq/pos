@@ -1,0 +1,5250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Receipt.Reprint" xml:space="preserve">
+    <value>REPRINT</value>
+  </data>
+  <data name="Receipt.SalesInvoice" xml:space="preserve">
+    <value>SALES INVOICE</value>
+  </data>
+  <data name="Receipt.SiNo" xml:space="preserve">
+    <value>SI No.</value>
+  </data>
+  <data name="Receipt.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Receipt.Cashier" xml:space="preserve">
+    <value>Cashier</value>
+  </data>
+  <data name="Receipt.TierSave" xml:space="preserve">
+    <value>{0} · save {1}</value>
+  </data>
+  <data name="Receipt.NoOfItems" xml:space="preserve">
+    <value>No. of items</value>
+  </data>
+  <data name="Receipt.Items" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="Receipt.TotalAtRetail" xml:space="preserve">
+    <value>Total at retail</value>
+  </data>
+  <data name="Receipt.TierSavings" xml:space="preserve">
+    <value>Tier savings</value>
+  </data>
+  <data name="Receipt.LessVat" xml:space="preserve">
+    <value>Less VAT (SC/PWD)</value>
+  </data>
+  <data name="Receipt.DiscountScPwd" xml:space="preserve">
+    <value>SC/PWD discount</value>
+  </data>
+  <data name="Receipt.DiscountBnpc" xml:space="preserve">
+    <value>SC/PWD 5% basic goods</value>
+  </data>
+  <data name="Receipt.Discount" xml:space="preserve">
+    <value>Discount</value>
+  </data>
+  <data name="Receipt.Total" xml:space="preserve">
+    <value>TOTAL</value>
+  </data>
+  <data name="Receipt.RefNo" xml:space="preserve">
+    <value>Ref {0}</value>
+  </data>
+  <data name="Receipt.CardInfo" xml:space="preserve">
+    <value>Appr {0} · card ****{1}</value>
+  </data>
+  <data name="Receipt.Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Receipt.VatableSales" xml:space="preserve">
+    <value>VATable Sales</value>
+  </data>
+  <data name="Receipt.VatAmount" xml:space="preserve">
+    <value>VAT Amount ({0})</value>
+  </data>
+  <data name="Receipt.VatExemptSales" xml:space="preserve">
+    <value>VAT-Exempt Sales</value>
+  </data>
+  <data name="Receipt.ZeroRatedSales" xml:space="preserve">
+    <value>Zero-Rated Sales</value>
+  </data>
+  <data name="Receipt.ScPwdId" xml:space="preserve">
+    <value>SC/PWD ID No.: {0}</value>
+  </data>
+  <data name="Receipt.ScPwdName" xml:space="preserve">
+    <value>Name: {0}</value>
+  </data>
+  <data name="Receipt.Signature" xml:space="preserve">
+    <value>Signature:</value>
+  </data>
+  <data name="Receipt.Customer" xml:space="preserve">
+    <value>Customer:</value>
+  </data>
+  <data name="Receipt.Address" xml:space="preserve">
+    <value>Address:</value>
+  </data>
+  <data name="Receipt.Tin" xml:space="preserve">
+    <value>TIN:</value>
+  </data>
+  <data name="Receipt.PosBy" xml:space="preserve">
+    <value>POS by {0}</value>
+  </data>
+  <data name="Receipt.AccredNo" xml:space="preserve">
+    <value>Accred. No. {0}</value>
+  </data>
+  <data name="Receipt.PtuNo" xml:space="preserve">
+    <value>PTU No. {0}</value>
+  </data>
+  <data name="Receipt.ServesAsInvoice" xml:space="preserve">
+    <value>THIS SERVES AS YOUR SALES INVOICE</value>
+  </data>
+  <data name="Receipt.Operator" xml:space="preserve">
+    <value>{0}, Prop.</value>
+  </data>
+  <data name="Receipt.VatRegTin" xml:space="preserve">
+    <value>VAT REG TIN {0}</value>
+  </data>
+  <data name="Receipt.MinSn" xml:space="preserve">
+    <value>MIN {0} SN {1}</value>
+  </data>
+  <data name="XReading.Title" xml:space="preserve">
+    <value>X-READING</value>
+  </data>
+  <data name="XReading.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="XReading.Counter" xml:space="preserve">
+    <value>Counter</value>
+  </data>
+  <data name="XReading.Opened" xml:space="preserve">
+    <value>Opened</value>
+  </data>
+  <data name="XReading.Closed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="XReading.NotInvoice" xml:space="preserve">
+    <value>THIS IS NOT A SALES INVOICE</value>
+  </data>
+  <data name="TestPrint.Title" xml:space="preserve">
+    <value>PRINTER TEST</value>
+  </data>
+  <data name="TestPrint.Columns" xml:space="preserve">
+    <value>Characters per line</value>
+  </data>
+  <data name="TestPrint.Ok" xml:space="preserve">
+    <value>If you can read this, the printer works.</value>
+  </data>
+  <data name="Pay.Cash" xml:space="preserve">
+    <value>Cash</value>
+  </data>
+  <data name="Pay.GCash" xml:space="preserve">
+    <value>GCash</value>
+  </data>
+  <data name="Pay.Maya" xml:space="preserve">
+    <value>Maya</value>
+  </data>
+  <data name="Pay.Card" xml:space="preserve">
+    <value>Card</value>
+  </data>
+  <data name="Pay.Split" xml:space="preserve">
+    <value>Split</value>
+  </data>
+  <data name="Shift.StartingFloat" xml:space="preserve">
+    <value>Starting float</value>
+  </data>
+  <data name="Shift.CashSales" xml:space="preserve">
+    <value>Cash sales</value>
+  </data>
+  <data name="Shift.CashRefunds" xml:space="preserve">
+    <value>Cash refunds</value>
+  </data>
+  <data name="Shift.PaidOuts" xml:space="preserve">
+    <value>Paid out</value>
+  </data>
+  <data name="Shift.Expected" xml:space="preserve">
+    <value>Expected in drawer</value>
+  </data>
+  <data name="Shift.Counted" xml:space="preserve">
+    <value>Counted</value>
+  </data>
+  <data name="Shift.Variance" xml:space="preserve">
+    <value>Variance</value>
+  </data>
+  <data name="Shift.Transactions" xml:space="preserve">
+    <value>Transactions</value>
+  </data>
+  <data name="Shift.GrossSales" xml:space="preserve">
+    <value>Gross sales</value>
+  </data>
+  <data name="Shift.TierSavings" xml:space="preserve">
+    <value>Tier savings given</value>
+  </data>
+  <data name="Shift.ScPwdDiscounts" xml:space="preserve">
+    <value>SC/PWD discounts ({0})</value>
+  </data>
+  <data name="Shift.VoidedLines" xml:space="preserve">
+    <value>Voided lines ({0})</value>
+  </data>
+  <data name="Shift.Vat" xml:space="preserve">
+    <value>VAT 12%</value>
+  </data>
+  <data name="Shift.SiRange" xml:space="preserve">
+    <value>SI range</value>
+  </data>
+  <data name="App.StoreShort" xml:space="preserve">
+    <value>Mini Grocery</value>
+  </data>
+  <data name="App.Title" xml:space="preserve">
+    <value>Mini Grocery POS</value>
+  </data>
+  <data name="Common.CancelEsc" xml:space="preserve">
+    <value>Cancel · Esc</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Common.CloseEsc" xml:space="preserve">
+    <value>Close · Esc</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Common.Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="Common.Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="Common.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Common.Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="Common.No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Common.On" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="Common.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Common.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Key.Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="Key.Esc" xml:space="preserve">
+    <value>Esc</value>
+  </data>
+  <data name="State.Loading" xml:space="preserve">
+    <value>Loading…</value>
+  </data>
+  <data name="State.OfflineTitle" xml:space="preserve">
+    <value>Can't reach the server</value>
+  </data>
+  <data name="State.OfflineBody" xml:space="preserve">
+    <value>Check the network cable or Wi-Fi, then try again.</value>
+  </data>
+  <data name="State.ErrorTitle" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="State.ErrorBody" xml:space="preserve">
+    <value>The server could not complete the request. Try again.</value>
+  </data>
+  <data name="State.Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Pin.DigitsEntered" xml:space="preserve">
+    <value>{0} of {1} digits entered</value>
+  </data>
+  <data name="Pin.Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Pin.ClearAria" xml:space="preserve">
+    <value>Clear PIN</value>
+  </data>
+  <data name="Pin.BackspaceAria" xml:space="preserve">
+    <value>Delete last digit</value>
+  </data>
+  <data name="Approval.Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Approval.Approver" xml:space="preserve">
+    <value>Approved by</value>
+  </data>
+  <data name="Approval.ManagerPin" xml:space="preserve">
+    <value>Manager PIN · {0}</value>
+  </data>
+  <data name="Approval.NoApprovers" xml:space="preserve">
+    <value>No manager or owner has a PIN yet. Set one in Settings › Roles + permissions.</value>
+  </data>
+  <data name="Approval.ApproversFailed" xml:space="preserve">
+    <value>Could not load the managers. Try again.</value>
+  </data>
+  <data name="Approval.Locked" xml:space="preserve">
+    <value>Too many wrong PINs. Wait 5 minutes and try again.</value>
+  </data>
+  <data name="Approval.NotAllowed" xml:space="preserve">
+    <value>This person cannot approve this action.</value>
+  </data>
+  <data name="Approval.WrongPin" xml:space="preserve">
+    <value>Wrong PIN. Try again.</value>
+  </data>
+  <data name="Auth.ForbiddenTitle" xml:space="preserve">
+    <value>You don't have access to this page</value>
+  </data>
+  <data name="Auth.ForbiddenBody" xml:space="preserve">
+    <value>Ask the owner to change your role in Settings.</value>
+  </data>
+  <data name="Auth.GoHome" xml:space="preserve">
+    <value>Go to start</value>
+  </data>
+  <data name="Auth.SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>Page not found</value>
+  </data>
+  <data name="NotFound.Body" xml:space="preserve">
+    <value>The link may be old or mistyped.</value>
+  </data>
+  <data name="Nav.Label" xml:space="preserve">
+    <value>Back office</value>
+  </data>
+  <data name="Nav.Checkout" xml:space="preserve">
+    <value>Checkout</value>
+  </data>
+  <data name="Nav.Products" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="Nav.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Theme.Toggle" xml:space="preserve">
+    <value>Theme: {0}. Tap to change.</value>
+  </data>
+  <data name="Role.Owner" xml:space="preserve">
+    <value>Owner</value>
+  </data>
+  <data name="Role.Manager" xml:space="preserve">
+    <value>Manager</value>
+  </data>
+  <data name="Role.Cashier" xml:space="preserve">
+    <value>Cashier</value>
+  </data>
+  <data name="Login.Title" xml:space="preserve">
+    <value>Sign in · Mini Grocery POS</value>
+  </data>
+  <data name="Login.BackOffice" xml:space="preserve">
+    <value>Back office</value>
+  </data>
+  <data name="Login.Heading" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Login.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Login.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Login.SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="Login.SigningIn" xml:space="preserve">
+    <value>Signing in…</value>
+  </data>
+  <data name="Login.Wrong" xml:space="preserve">
+    <value>Wrong email or password.</value>
+  </data>
+  <data name="Login.Locked" xml:space="preserve">
+    <value>Too many tries. Wait a few minutes and try again.</value>
+  </data>
+  <data name="Login.CashierUseCounter" xml:space="preserve">
+    <value>Cashiers sign in at the counter with their PIN.</value>
+  </data>
+  <data name="Login.GoToCounter" xml:space="preserve">
+    <value>Go to the counter</value>
+  </data>
+  <data name="Login.CounterHint" xml:space="preserve">
+    <value>Working the counter?</value>
+  </data>
+  <data name="CounterLogin.Title" xml:space="preserve">
+    <value>Counter sign in · Mini Grocery POS</value>
+  </data>
+  <data name="CounterLogin.SideLabel" xml:space="preserve">
+    <value>Counter status</value>
+  </data>
+  <data name="CounterLogin.CounterLine" xml:space="preserve">
+    <value>{0} · Terminal {1}</value>
+  </data>
+  <data name="CounterLogin.HardwareCheck" xml:space="preserve">
+    <value>Hardware check</value>
+  </data>
+  <data name="CounterLogin.NotRegisteredTitle" xml:space="preserve">
+    <value>This counter is not registered</value>
+  </data>
+  <data name="CounterLogin.NotRegisteredBody" xml:space="preserve">
+    <value>An owner must register this computer as a counter before anyone can sign in with a PIN.</value>
+  </data>
+  <data name="CounterLogin.Register" xml:space="preserve">
+    <value>Register this counter</value>
+  </data>
+  <data name="CounterLogin.Who" xml:space="preserve">
+    <value>Who is at the counter?</value>
+  </data>
+  <data name="CounterLogin.NoUsers" xml:space="preserve">
+    <value>Nobody has a PIN yet. The owner can add people in Settings.</value>
+  </data>
+  <data name="CounterLogin.OwnerRole" xml:space="preserve">
+    <value>Owner · full access</value>
+  </data>
+  <data name="CounterLogin.BackOfficeNote" xml:space="preserve">
+    <value>Owners and managers can also sign in to the back office on the web.</value>
+  </data>
+  <data name="CounterLogin.BackOfficeLink" xml:space="preserve">
+    <value>Back office sign in</value>
+  </data>
+  <data name="CounterLogin.SigningInAs" xml:space="preserve">
+    <value>Signing in as</value>
+  </data>
+  <data name="CounterLogin.PickYourName" xml:space="preserve">
+    <value>Tap your name</value>
+  </data>
+  <data name="CounterLogin.ForgotPin" xml:space="preserve">
+    <value>Forgot PIN? Ask the owner to reset it in Settings.</value>
+  </data>
+  <data name="CounterLogin.Locked" xml:space="preserve">
+    <value>Too many wrong PINs. This person is locked for 5 minutes.</value>
+  </data>
+  <data name="CounterLogin.WrongPin" xml:space="preserve">
+    <value>Wrong PIN. Try again.</value>
+  </data>
+  <data name="Register.Title" xml:space="preserve">
+    <value>Register counter · Mini Grocery POS</value>
+  </data>
+  <data name="Register.Heading" xml:space="preserve">
+    <value>Register this counter</value>
+  </data>
+  <data name="Register.Body" xml:space="preserve">
+    <value>An owner signs in once to link this computer to a counter. After that, staff sign in with their PIN.</value>
+  </data>
+  <data name="Register.SignInOwner" xml:space="preserve">
+    <value>Sign in as owner</value>
+  </data>
+  <data name="Register.OwnerOnly" xml:space="preserve">
+    <value>Only the owner can register a counter.</value>
+  </data>
+  <data name="Register.NoTerminals" xml:space="preserve">
+    <value>No counters are set up yet.</value>
+  </data>
+  <data name="Register.PickCounter" xml:space="preserve">
+    <value>Which counter is this?</value>
+  </data>
+  <data name="Register.ReplaceWarning" xml:space="preserve">
+    <value>Registering issues a new key. If this counter was set up on another computer, that computer will need to be registered again.</value>
+  </data>
+  <data name="Register.Back" xml:space="preserve">
+    <value>Back to counter sign in</value>
+  </data>
+  <data name="Hw.Scanner" xml:space="preserve">
+    <value>Barcode scanner</value>
+  </data>
+  <data name="Hw.ScannerShort" xml:space="preserve">
+    <value>Scanner</value>
+  </data>
+  <data name="Hw.Printer" xml:space="preserve">
+    <value>Receipt printer</value>
+  </data>
+  <data name="Hw.PrinterShort" xml:space="preserve">
+    <value>Printer</value>
+  </data>
+  <data name="Hw.Drawer" xml:space="preserve">
+    <value>Cash drawer</value>
+  </data>
+  <data name="Hw.DrawerShort" xml:space="preserve">
+    <value>Drawer</value>
+  </data>
+  <data name="Hw.Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="Hw.Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Hw.KeyboardInput" xml:space="preserve">
+    <value>Keyboard input</value>
+  </data>
+  <data name="Hw.BrowserPrint" xml:space="preserve">
+    <value>Browser print</value>
+  </data>
+  <data name="Hw.NotConfigured" xml:space="preserve">
+    <value>Not set up</value>
+  </data>
+  <data name="Hw.NotAvailable" xml:space="preserve">
+    <value>Not available</value>
+  </data>
+  <data name="Hw.ViaPrinter" xml:space="preserve">
+    <value>Connected via printer</value>
+  </data>
+  <data name="Hw.Offline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="Hw.OutOfPaper" xml:space="preserve">
+    <value>Out of paper</value>
+  </data>
+  <data name="Hw.Online" xml:space="preserve">
+    <value>Online</value>
+  </data>
+  <data name="Cash.Bill" xml:space="preserve">
+    <value>Bill</value>
+  </data>
+  <data name="Cash.Coin" xml:space="preserve">
+    <value>Coin</value>
+  </data>
+  <data name="Cash.CoinShort" xml:space="preserve">
+    <value>coin</value>
+  </data>
+  <data name="Cash.CountOf" xml:space="preserve">
+    <value>Count of {0} ({1})</value>
+  </data>
+  <data name="Cash.Fewer" xml:space="preserve">
+    <value>Fewer {0} ({1})</value>
+  </data>
+  <data name="Cash.More" xml:space="preserve">
+    <value>More {0} ({1})</value>
+  </data>
+  <data name="Customer.Retail" xml:space="preserve">
+    <value>Retail</value>
+  </data>
+  <data name="Customer.Wholesale" xml:space="preserve">
+    <value>Wholesale</value>
+  </data>
+  <data name="Customer.Dealer" xml:space="preserve">
+    <value>Dealer</value>
+  </data>
+  <data name="Customer.WalkIn" xml:space="preserve">
+    <value>Walk-in customer</value>
+  </data>
+  <data name="Status.Label" xml:space="preserve">
+    <value>Hardware status</value>
+  </data>
+  <data name="Checkout.Title" xml:space="preserve">
+    <value>Checkout · Mini Grocery POS</value>
+  </data>
+  <data name="Checkout.StoreCounter" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Checkout.ShiftNo" xml:space="preserve">
+    <value>Shift {0}</value>
+  </data>
+  <data name="Checkout.LastSi" xml:space="preserve">
+    <value>Last SI {0}</value>
+  </data>
+  <data name="Checkout.Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="Checkout.OfflineBanner" xml:space="preserve">
+    <value>Offline. Sales can't be completed until the connection returns. You can keep ringing up items.</value>
+  </data>
+  <data name="Checkout.Cart" xml:space="preserve">
+    <value>Cart</value>
+  </data>
+  <data name="Checkout.ScanPlaceholder" xml:space="preserve">
+    <value>Scan barcode or type product name</value>
+  </data>
+  <data name="Checkout.FindItem" xml:space="preserve">
+    <value>Find item</value>
+  </data>
+  <data name="Checkout.NotFoundTitle" xml:space="preserve">
+    <value>Item not found</value>
+  </data>
+  <data name="Checkout.NotFoundBefore" xml:space="preserve">
+    <value>Barcode</value>
+  </data>
+  <data name="Checkout.NotFoundAfter" xml:space="preserve">
+    <value>is not in your product list. Nothing was added.</value>
+  </data>
+  <data name="Checkout.AddNewProduct" xml:space="preserve">
+    <value>Add new product</value>
+  </data>
+  <data name="Checkout.SearchByName" xml:space="preserve">
+    <value>Search by name</value>
+  </data>
+  <data name="Checkout.Dismiss" xml:space="preserve">
+    <value>Dismiss · Esc</value>
+  </data>
+  <data name="Checkout.ColItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="Checkout.ColQty" xml:space="preserve">
+    <value>Qty</value>
+  </data>
+  <data name="Checkout.ColTier" xml:space="preserve">
+    <value>Price tier</value>
+  </data>
+  <data name="Checkout.ColUnitPrice" xml:space="preserve">
+    <value>Unit price</value>
+  </data>
+  <data name="Checkout.ColLineTotal" xml:space="preserve">
+    <value>Line total</value>
+  </data>
+  <data name="Checkout.ColActions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Checkout.EmptyTitle" xml:space="preserve">
+    <value>Ready to scan</value>
+  </data>
+  <data name="Checkout.EmptyBody" xml:space="preserve">
+    <value>Scan an item or press F3 to find it by name.</value>
+  </data>
+  <data name="Checkout.ResumeHeld" xml:space="preserve">
+    <value>Resume held sale · F7</value>
+  </data>
+  <data name="Checkout.ReprintLast" xml:space="preserve">
+    <value>Reprint last · F11</value>
+  </data>
+  <data name="Checkout.LastSale" xml:space="preserve">
+    <value>Last sale SI {0} · {1} · {2}</value>
+  </data>
+  <data name="Checkout.Scanned" xml:space="preserve">
+    <value>Scanned</value>
+  </data>
+  <data name="Checkout.LineMeta" xml:space="preserve">
+    <value>{0} · per {1}</value>
+  </data>
+  <data name="Checkout.UpsellHint" xml:space="preserve">
+    <value>Add {0} more for {1} at {2}</value>
+  </data>
+  <data name="Checkout.DecreaseQty" xml:space="preserve">
+    <value>Decrease quantity of {0}</value>
+  </data>
+  <data name="Checkout.IncreaseQty" xml:space="preserve">
+    <value>Increase quantity of {0}</value>
+  </data>
+  <data name="Checkout.SetQty" xml:space="preserve">
+    <value>Quantity of {0}. Tap to type a quantity.</value>
+  </data>
+  <data name="Checkout.TierAria" xml:space="preserve">
+    <value>Price tier {0}. Tap to change.</value>
+  </data>
+  <data name="Checkout.TierSource" xml:space="preserve">
+    <value>{0} · tap to change</value>
+  </data>
+  <data name="Checkout.SourceAuto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="Checkout.SourceCustomer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="Checkout.SourceOverride" xml:space="preserve">
+    <value>Override</value>
+  </data>
+  <data name="Checkout.Saves" xml:space="preserve">
+    <value>Saves {0}</value>
+  </data>
+  <data name="Checkout.VoidLineAria" xml:space="preserve">
+    <value>Void {0}</value>
+  </data>
+  <data name="Checkout.Summary" xml:space="preserve">
+    <value>Sale summary</value>
+  </data>
+  <data name="Checkout.CustomerType" xml:space="preserve">
+    <value>Customer type</value>
+  </data>
+  <data name="Checkout.Customer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="Checkout.NoCustomer" xml:space="preserve">
+    <value>No customer picked</value>
+  </data>
+  <data name="Checkout.RetailNote" xml:space="preserve">
+    <value>Walk-in customer · prices switch tier by quantity</value>
+  </data>
+  <data name="Checkout.WholesaleNote" xml:space="preserve">
+    <value>{0} · wholesale price on every line</value>
+  </data>
+  <data name="Checkout.DealerNote" xml:space="preserve">
+    <value>{0} · dealer price where set</value>
+  </data>
+  <data name="Checkout.Items" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="Checkout.ItemsValue" xml:space="preserve">
+    <value>{0} units · {1} lines</value>
+  </data>
+  <data name="Checkout.SubtotalRetail" xml:space="preserve">
+    <value>Subtotal at retail</value>
+  </data>
+  <data name="Checkout.TierSavings" xml:space="preserve">
+    <value>Tier savings</value>
+  </data>
+  <data name="Checkout.LessVat" xml:space="preserve">
+    <value>Less VAT {0} (exempt)</value>
+  </data>
+  <data name="Checkout.DiscountScPwd" xml:space="preserve">
+    <value>SC/PWD {0}</value>
+  </data>
+  <data name="Checkout.DiscountBnpc" xml:space="preserve">
+    <value>SC/PWD {0} basic goods</value>
+  </data>
+  <data name="Checkout.DiscountManual" xml:space="preserve">
+    <value>Manual {0}</value>
+  </data>
+  <data name="Checkout.VatableSales" xml:space="preserve">
+    <value>VATable sales</value>
+  </data>
+  <data name="Checkout.Vat" xml:space="preserve">
+    <value>VAT {0}</value>
+  </data>
+  <data name="Checkout.VatExempt" xml:space="preserve">
+    <value>VAT-exempt sales</value>
+  </data>
+  <data name="Checkout.TotalDue" xml:space="preserve">
+    <value>Total due</value>
+  </data>
+  <data name="Checkout.CustomerSaves" xml:space="preserve">
+    <value>Customer saves {0} vs retail</value>
+  </data>
+  <data name="Checkout.Pay" xml:space="preserve">
+    <value>Pay</value>
+  </data>
+  <data name="Checkout.PaySub" xml:space="preserve">
+    <value>Cash, GCash, Maya, card</value>
+  </data>
+  <data name="Checkout.Reconnect" xml:space="preserve">
+    <value>Reconnect to complete sales</value>
+  </data>
+  <data name="Checkout.ActQuantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Checkout.ActVoid" xml:space="preserve">
+    <value>Void line</value>
+  </data>
+  <data name="Checkout.ActDiscount" xml:space="preserve">
+    <value>Discount</value>
+  </data>
+  <data name="Checkout.ActHold" xml:space="preserve">
+    <value>Hold</value>
+  </data>
+  <data name="Checkout.ActResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Checkout.ActDrawer" xml:space="preserve">
+    <value>Open drawer</value>
+  </data>
+  <data name="Checkout.ActReprint" xml:space="preserve">
+    <value>Reprint</value>
+  </data>
+  <data name="Checkout.ActNewProduct" xml:space="preserve">
+    <value>New product</value>
+  </data>
+  <data name="Checkout.Added" xml:space="preserve">
+    <value>Beep · added {0}</value>
+  </data>
+  <data name="Checkout.ScanOffline" xml:space="preserve">
+    <value>Can't look up the barcode: the server is not reachable.</value>
+  </data>
+  <data name="Checkout.TierDenied" xml:space="preserve">
+    <value>Your role can't change price tiers.</value>
+  </data>
+  <data name="Checkout.AddProductDenied" xml:space="preserve">
+    <value>Ask a manager or the owner to add this product.</value>
+  </data>
+  <data name="Checkout.NoLastSale" xml:space="preserve">
+    <value>No sale has been made on this counter yet.</value>
+  </data>
+  <data name="Checkout.Reprinted" xml:space="preserve">
+    <value>Reprinted SI {0}</value>
+  </data>
+  <data name="Checkout.SellDenied" xml:space="preserve">
+    <value>Your role can't take payments.</value>
+  </data>
+  <data name="Printer.OutOfPaperTitle" xml:space="preserve">
+    <value>Printer is out of paper</value>
+  </data>
+  <data name="Printer.OutOfPaperBody" xml:space="preserve">
+    <value>Sale {0} was saved. Load a new {1} roll, then reprint the receipt.</value>
+  </data>
+  <data name="Printer.OfflineTitle" xml:space="preserve">
+    <value>Printer offline</value>
+  </data>
+  <data name="Printer.OfflineBody" xml:space="preserve">
+    <value>Check the USB cable and power. Sales are still saved; reprint when the printer is back.</value>
+  </data>
+  <data name="Printer.ReprintLast" xml:space="preserve">
+    <value>Reprint last · F11</value>
+  </data>
+  <data name="Find.Title" xml:space="preserve">
+    <value>Find item</value>
+  </data>
+  <data name="Find.Placeholder" xml:space="preserve">
+    <value>Type a product name, SKU or barcode</value>
+  </data>
+  <data name="Find.Results" xml:space="preserve">
+    <value>Search results</value>
+  </data>
+  <data name="Find.TypeMore" xml:space="preserve">
+    <value>Type at least 2 letters.</value>
+  </data>
+  <data name="Find.NoResults" xml:space="preserve">
+    <value>No product named "{0}"</value>
+  </data>
+  <data name="Find.NoResultsBody" xml:space="preserve">
+    <value>Check the spelling, or add it as a new product.</value>
+  </data>
+  <data name="Find.InStock" xml:space="preserve">
+    <value>{0} {1} in stock</value>
+  </data>
+  <data name="Find.AddNew" xml:space="preserve">
+    <value>Add as new · F10</value>
+  </data>
+  <data name="Qty.Title" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Qty.Current" xml:space="preserve">
+    <value>Now {0} {1}</value>
+  </data>
+  <data name="Qty.New" xml:space="preserve">
+    <value>New quantity</value>
+  </data>
+  <data name="Qty.Decimal" xml:space="preserve">
+    <value>Decimal point</value>
+  </data>
+  <data name="Qty.Apply" xml:space="preserve">
+    <value>Apply · Enter</value>
+  </data>
+  <data name="Qty.InvalidCount" xml:space="preserve">
+    <value>Enter a whole number of at least 1.</value>
+  </data>
+  <data name="Qty.InvalidWeighed" xml:space="preserve">
+    <value>Enter a weight above 0.</value>
+  </data>
+  <data name="Discount.Title" xml:space="preserve">
+    <value>Discount</value>
+  </data>
+  <data name="Discount.ScPwd" xml:space="preserve">
+    <value>Senior / PWD</value>
+  </data>
+  <data name="Discount.ScPwdSub" xml:space="preserve">
+    <value>{0} off + VAT exempt</value>
+  </data>
+  <data name="Discount.Bnpc" xml:space="preserve">
+    <value>Senior / PWD basic goods</value>
+  </data>
+  <data name="Discount.BnpcSub" xml:space="preserve">
+    <value>{0} off basic necessities</value>
+  </data>
+  <data name="Discount.Manual" xml:space="preserve">
+    <value>Manual discount</value>
+  </data>
+  <data name="Discount.ManualSub" xml:space="preserve">
+    <value>Up to {0}</value>
+  </data>
+  <data name="Discount.ManualSubPin" xml:space="preserve">
+    <value>Up to {0} · manager PIN</value>
+  </data>
+  <data name="Discount.None" xml:space="preserve">
+    <value>No discount</value>
+  </data>
+  <data name="Discount.NoneSub" xml:space="preserve">
+    <value>Remove discount</value>
+  </data>
+  <data name="Discount.NotAllowed" xml:space="preserve">
+    <value>Not allowed for your role</value>
+  </data>
+  <data name="Discount.IdNo" xml:space="preserve">
+    <value>SC / PWD ID no.</value>
+  </data>
+  <data name="Discount.IdNoPlaceholder" xml:space="preserve">
+    <value>e.g. 0123-4567</value>
+  </data>
+  <data name="Discount.IdNoRequired" xml:space="preserve">
+    <value>Enter the ID number.</value>
+  </data>
+  <data name="Discount.IdName" xml:space="preserve">
+    <value>Name on ID</value>
+  </data>
+  <data name="Discount.IdNamePlaceholder" xml:space="preserve">
+    <value>Full name</value>
+  </data>
+  <data name="Discount.IdNameRequired" xml:space="preserve">
+    <value>Enter the name on the ID.</value>
+  </data>
+  <data name="Discount.Percent" xml:space="preserve">
+    <value>Discount percent</value>
+  </data>
+  <data name="Discount.PercentHint" xml:space="preserve">
+    <value>Up to {0}.</value>
+  </data>
+  <data name="Discount.PercentInvalid" xml:space="preserve">
+    <value>Enter a percent above 0 and up to {0}.</value>
+  </data>
+  <data name="Discount.Note" xml:space="preserve">
+    <value>Applies to eligible items only. ID number and name print on the receipt for BIR records. Manual discounts need a manager PIN.</value>
+  </data>
+  <data name="Discount.Excluded" xml:space="preserve">
+    <value>Not eligible here: {0}.</value>
+  </data>
+  <data name="Discount.Apply" xml:space="preserve">
+    <value>Apply · Enter</value>
+  </data>
+  <data name="Discount.PinTitle" xml:space="preserve">
+    <value>Manual discount · manager approval</value>
+  </data>
+  <data name="Discount.PinSubject" xml:space="preserve">
+    <value>Manual discount {0}</value>
+  </data>
+  <data name="Discount.PinDetail" xml:space="preserve">
+    <value>Takes {0} off this sale. Logged with cashier, manager and time.</value>
+  </data>
+  <data name="Discount.PinApprove" xml:space="preserve">
+    <value>Approve discount · Enter</value>
+  </data>
+  <data name="Held.Title" xml:space="preserve">
+    <value>Held sales</value>
+  </data>
+  <data name="Held.ClearAtClose" xml:space="preserve">
+    <value>Held sales clear at shift close</value>
+  </data>
+  <data name="Held.None" xml:space="preserve">
+    <value>No held sales on this shift.</value>
+  </data>
+  <data name="Held.Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="Held.FinishFirst" xml:space="preserve">
+    <value>Hold or finish the current sale before resuming another.</value>
+  </data>
+  <data name="Held.Note" xml:space="preserve">
+    <value>Note (optional)</value>
+  </data>
+  <data name="Held.NotePlaceholder" xml:space="preserve">
+    <value>e.g. went to get wallet</value>
+  </data>
+  <data name="Held.HoldCurrent" xml:space="preserve">
+    <value>Hold current sale · F6</value>
+  </data>
+  <data name="Held.Meta" xml:space="preserve">
+    <value>#{0} · {1} lines · held {2} by {3}</value>
+  </data>
+  <data name="Held.Held" xml:space="preserve">
+    <value>Sale held as {0}</value>
+  </data>
+  <data name="Held.Resumed" xml:space="preserve">
+    <value>Resumed {0}</value>
+  </data>
+  <data name="Held.DeleteFailed" xml:space="preserve">
+    <value>{0} was resumed but is still listed as held. It clears at shift close.</value>
+  </data>
+  <data name="Held.MissingProducts" xml:space="preserve">
+    <value>Some items in the held sale no longer exist and were left out.</value>
+  </data>
+  <data name="Menu.Title" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="Menu.CloseShift" xml:space="preserve">
+    <value>Close shift</value>
+  </data>
+  <data name="Menu.CloseShiftSub" xml:space="preserve">
+    <value>Count the drawer and print the X-reading</value>
+  </data>
+  <data name="Menu.FinishFirst" xml:space="preserve">
+    <value>Finish or hold the current sale first</value>
+  </data>
+  <data name="Menu.BackOffice" xml:space="preserve">
+    <value>Back office</value>
+  </data>
+  <data name="Menu.BackOfficeSub" xml:space="preserve">
+    <value>Products and settings</value>
+  </data>
+  <data name="Menu.Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="Menu.SignOutSub" xml:space="preserve">
+    <value>Next cashier signs in with their PIN</value>
+  </data>
+  <data name="Void.Title" xml:space="preserve">
+    <value>Void line · manager approval</value>
+  </data>
+  <data name="Void.Subject" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="Void.Detail" xml:space="preserve">
+    <value>Removes {0} from this sale. Logged with cashier, manager and time.</value>
+  </data>
+  <data name="Void.Approve" xml:space="preserve">
+    <value>Approve void · Enter</value>
+  </data>
+  <data name="Void.WrongItem" xml:space="preserve">
+    <value>Wrong item</value>
+  </data>
+  <data name="Void.ChangedMind" xml:space="preserve">
+    <value>Customer changed mind</value>
+  </data>
+  <data name="Void.PriceDispute" xml:space="preserve">
+    <value>Price dispute</value>
+  </data>
+  <data name="Void.Damaged" xml:space="preserve">
+    <value>Damaged item</value>
+  </data>
+  <data name="Void.Denied" xml:space="preserve">
+    <value>Your role can't void lines.</value>
+  </data>
+  <data name="Void.ByAllowedRole" xml:space="preserve">
+    <value>Removed by manager</value>
+  </data>
+  <data name="Drawer.Title" xml:space="preserve">
+    <value>Open cash drawer</value>
+  </data>
+  <data name="Drawer.Subject" xml:space="preserve">
+    <value>No-sale drawer open</value>
+  </data>
+  <data name="Drawer.Detail" xml:space="preserve">
+    <value>Logged as a no-sale event with cashier, manager and time.</value>
+  </data>
+  <data name="Drawer.Approve" xml:space="preserve">
+    <value>Open drawer · Enter</value>
+  </data>
+  <data name="Drawer.NotAvailableWeb" xml:space="preserve">
+    <value>Drawer not available on web</value>
+  </data>
+  <data name="Drawer.Denied" xml:space="preserve">
+    <value>Your role can't open the drawer without a sale.</value>
+  </data>
+  <data name="Drawer.Failed" xml:space="preserve">
+    <value>The drawer did not open. Check the printer and its drawer cable.</value>
+  </data>
+  <data name="ShiftOpen.Title" xml:space="preserve">
+    <value>Open shift · Mini Grocery POS</value>
+  </data>
+  <data name="ShiftOpen.Heading" xml:space="preserve">
+    <value>Open shift</value>
+  </data>
+  <data name="ShiftOpen.CountTitle" xml:space="preserve">
+    <value>Count the starting cash</value>
+  </data>
+  <data name="ShiftOpen.CountHint" xml:space="preserve">
+    <value>Tap + and − or type a count</value>
+  </data>
+  <data name="ShiftOpen.Float" xml:space="preserve">
+    <value>Starting cash float</value>
+  </data>
+  <data name="ShiftOpen.Matches" xml:space="preserve">
+    <value>Matches last close</value>
+  </data>
+  <data name="ShiftOpen.MoreThanLast" xml:space="preserve">
+    <value>{0} more than last close</value>
+  </data>
+  <data name="ShiftOpen.LessThanLast" xml:space="preserve">
+    <value>{0} less than last close</value>
+  </data>
+  <data name="ShiftOpen.LastShift" xml:space="preserve">
+    <value>Last shift</value>
+  </data>
+  <data name="ShiftOpen.NoLastShift" xml:space="preserve">
+    <value>This is the first shift on this counter.</value>
+  </data>
+  <data name="ShiftOpen.ClosedBy" xml:space="preserve">
+    <value>Closed by</value>
+  </data>
+  <data name="ShiftOpen.FloatLeft" xml:space="preserve">
+    <value>Float left in drawer</value>
+  </data>
+  <data name="ShiftOpen.Variance" xml:space="preserve">
+    <value>Cash variance</value>
+  </data>
+  <data name="ShiftOpen.OpenDrawer" xml:space="preserve">
+    <value>Open drawer to count · F9</value>
+  </data>
+  <data name="ShiftOpen.Start" xml:space="preserve">
+    <value>Start shift</value>
+  </data>
+  <data name="ShiftOpen.Starting" xml:space="preserve">
+    <value>Starting…</value>
+  </data>
+  <data name="ShiftOpen.AlreadyOpen" xml:space="preserve">
+    <value>A shift is already open on this counter.</value>
+  </data>
+  <data name="ShiftClose.Title" xml:space="preserve">
+    <value>Close shift · Mini Grocery POS</value>
+  </data>
+  <data name="ShiftClose.Heading" xml:space="preserve">
+    <value>Close shift</value>
+  </data>
+  <data name="ShiftClose.Back" xml:space="preserve">
+    <value>Checkout</value>
+  </data>
+  <data name="ShiftClose.Sub" xml:space="preserve">
+    <value>Shift {0} · {1} · {2} to now · {3}</value>
+  </data>
+  <data name="ShiftClose.ReadingType" xml:space="preserve">
+    <value>Reading type</value>
+  </data>
+  <data name="ShiftClose.XTab" xml:space="preserve">
+    <value>X-reading · this shift</value>
+  </data>
+  <data name="ShiftClose.CountTitle" xml:space="preserve">
+    <value>Count the drawer</value>
+  </data>
+  <data name="ShiftClose.Blind" xml:space="preserve">
+    <value>Blind count</value>
+  </data>
+  <data name="ShiftClose.LooseCoins" xml:space="preserve">
+    <value>Loose coins</value>
+  </data>
+  <data name="ShiftClose.Recon" xml:space="preserve">
+    <value>Cash reconciliation</value>
+  </data>
+  <data name="ShiftClose.BlindTitle" xml:space="preserve">
+    <value>Count first, then see the reading</value>
+  </data>
+  <data name="ShiftClose.BlindBody" xml:space="preserve">
+    <value>Count every bill and coin in the drawer. The expected amount shows after you finish, so the count stays honest.</value>
+  </data>
+  <data name="ShiftClose.DoneCounting" xml:space="preserve">
+    <value>Done counting · show reading</value>
+  </data>
+  <data name="ShiftClose.CashInDrawer" xml:space="preserve">
+    <value>Cash in drawer</value>
+  </data>
+  <data name="ShiftClose.Short" xml:space="preserve">
+    <value>Discrepancy · short</value>
+  </data>
+  <data name="ShiftClose.ShortBody" xml:space="preserve">
+    <value>Counted cash is less than expected. Recount, or add a note before closing. Shortages over {0} need a manager PIN.</value>
+  </data>
+  <data name="ShiftClose.Over" xml:space="preserve">
+    <value>Discrepancy · over</value>
+  </data>
+  <data name="ShiftClose.OverBody" xml:space="preserve">
+    <value>Counted cash is more than expected. Recount, or add a note before closing.</value>
+  </data>
+  <data name="ShiftClose.Even" xml:space="preserve">
+    <value>Cash matches</value>
+  </data>
+  <data name="ShiftClose.EvenBody" xml:space="preserve">
+    <value>Counted cash matches the expected amount.</value>
+  </data>
+  <data name="ShiftClose.Note" xml:space="preserve">
+    <value>Note for the owner</value>
+  </data>
+  <data name="ShiftClose.NotePlaceholder" xml:space="preserve">
+    <value>e.g. Gave change for ₱1,000 bill twice, checking CCTV</value>
+  </data>
+  <data name="ShiftClose.FloatLeft" xml:space="preserve">
+    <value>Float to leave in drawer</value>
+  </data>
+  <data name="ShiftClose.Recount" xml:space="preserve">
+    <value>Recount</value>
+  </data>
+  <data name="ShiftClose.PrintX" xml:space="preserve">
+    <value>Print X-reading · F11</value>
+  </data>
+  <data name="ShiftClose.Close" xml:space="preserve">
+    <value>Close shift</value>
+  </data>
+  <data name="ShiftClose.CloseWithPin" xml:space="preserve">
+    <value>Close shift · manager PIN</value>
+  </data>
+  <data name="ShiftClose.SalesSummary" xml:space="preserve">
+    <value>Sales summary</value>
+  </data>
+  <data name="ShiftClose.ByPayment" xml:space="preserve">
+    <value>Sales by payment</value>
+  </data>
+  <data name="ShiftClose.SalesCount" xml:space="preserve">
+    <value>{0} sales</value>
+  </data>
+  <data name="ShiftClose.ShiftTotals" xml:space="preserve">
+    <value>Shift totals</value>
+  </data>
+  <data name="ShiftClose.AfterCount" xml:space="preserve">
+    <value>Sales totals show after you count the drawer.</value>
+  </data>
+  <data name="ShiftClose.PinTitle" xml:space="preserve">
+    <value>Cash shortage · manager approval</value>
+  </data>
+  <data name="ShiftClose.PinSubject" xml:space="preserve">
+    <value>Shortage of {0}</value>
+  </data>
+  <data name="ShiftClose.PinDetail" xml:space="preserve">
+    <value>The shift closes with this shortage on record. Logged with cashier, manager and time.</value>
+  </data>
+  <data name="ShiftClose.PinApprove" xml:space="preserve">
+    <value>Approve and close · Enter</value>
+  </data>
+  <data name="ShiftClose.NeedsPin" xml:space="preserve">
+    <value>This shortage needs a manager PIN.</value>
+  </data>
+  <data name="ShiftClose.PrintFailed" xml:space="preserve">
+    <value>The X-reading did not print. Check the printer and try again.</value>
+  </data>
+  <data name="Pay.Title" xml:space="preserve">
+    <value>Payment · Mini Grocery POS</value>
+  </data>
+  <data name="Pay.Heading" xml:space="preserve">
+    <value>Payment</value>
+  </data>
+  <data name="Pay.BackToCart" xml:space="preserve">
+    <value>Back to cart</value>
+  </data>
+  <data name="Pay.DueSub" xml:space="preserve">
+    <value>{0} units · {1} lines · VAT included</value>
+  </data>
+  <data name="Pay.Discounts" xml:space="preserve">
+    <value>Discounts</value>
+  </data>
+  <data name="Pay.Method" xml:space="preserve">
+    <value>Payment method</value>
+  </data>
+  <data name="Pay.CashReceived" xml:space="preserve">
+    <value>Cash received</value>
+  </data>
+  <data name="Pay.Exact" xml:space="preserve">
+    <value>Exact</value>
+  </data>
+  <data name="Pay.BillsHint" xml:space="preserve">
+    <value>Bill buttons add to the amount. Exact sets it to the total due.</value>
+  </data>
+  <data name="Pay.ClearAmount" xml:space="preserve">
+    <value>Clear amount</value>
+  </data>
+  <data name="Pay.DoubleZero" xml:space="preserve">
+    <value>Double zero</value>
+  </data>
+  <data name="Pay.StillDue" xml:space="preserve">
+    <value>Still due</value>
+  </data>
+  <data name="Pay.Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Pay.QrAria" xml:space="preserve">
+    <value>Store QR code</value>
+  </data>
+  <data name="Pay.QrTitle" xml:space="preserve">
+    <value>{0} QR</value>
+  </data>
+  <data name="Pay.QrBody" xml:space="preserve">
+    <value>Show the store's printed QR code to the customer</value>
+  </data>
+  <data name="Pay.AskScan" xml:space="preserve">
+    <value>Ask the customer to scan and pay {0}</value>
+  </data>
+  <data name="Pay.Step1" xml:space="preserve">
+    <value>Customer scans the store QR in {0}.</value>
+  </data>
+  <data name="Pay.Step2" xml:space="preserve">
+    <value>Check the payment notification on the store phone.</value>
+  </data>
+  <data name="Pay.Step3" xml:space="preserve">
+    <value>Type the reference number below.</value>
+  </data>
+  <data name="Pay.RefNo" xml:space="preserve">
+    <value>Reference no.</value>
+  </data>
+  <data name="Pay.RefPlaceholder" xml:space="preserve">
+    <value>13-digit reference</value>
+  </data>
+  <data name="Pay.RefInvalid" xml:space="preserve">
+    <value>Enter the 13-digit reference number.</value>
+  </data>
+  <data name="Pay.UseTerminal" xml:space="preserve">
+    <value>Use the card terminal for {0}</value>
+  </data>
+  <data name="Pay.TerminalNote" xml:space="preserve">
+    <value>Terminal is separate from this app. Enter the approval code from the terminal slip to record the sale.</value>
+  </data>
+  <data name="Pay.ApprovalCode" xml:space="preserve">
+    <value>Approval code</value>
+  </data>
+  <data name="Pay.ApprovalPlaceholder" xml:space="preserve">
+    <value>6 characters</value>
+  </data>
+  <data name="Pay.Last4" xml:space="preserve">
+    <value>Card last 4 digits</value>
+  </data>
+  <data name="Pay.Last4Short" xml:space="preserve">
+    <value>Last 4</value>
+  </data>
+  <data name="Pay.CardInvalid" xml:space="preserve">
+    <value>Enter the approval code and the last 4 digits of the card.</value>
+  </data>
+  <data name="Pay.SplitTitle" xml:space="preserve">
+    <value>Split payment</value>
+  </data>
+  <data name="Pay.DrawerOpens" xml:space="preserve">
+    <value>Drawer opens on complete</value>
+  </data>
+  <data name="Pay.Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Pay.RemovePayment" xml:space="preserve">
+    <value>Remove payment</value>
+  </data>
+  <data name="Pay.AddCash" xml:space="preserve">
+    <value>+ Add cash</value>
+  </data>
+  <data name="Pay.AddWallet" xml:space="preserve">
+    <value>+ Add GCash / Maya</value>
+  </data>
+  <data name="Pay.AddCard" xml:space="preserve">
+    <value>+ Add card</value>
+  </data>
+  <data name="Pay.Remaining" xml:space="preserve">
+    <value>Remaining</value>
+  </data>
+  <data name="Pay.NoteCash" xml:space="preserve">
+    <value>Cash drawer opens automatically when you complete a cash sale.</value>
+  </data>
+  <data name="Pay.NoteWallet" xml:space="preserve">
+    <value>Complete only after the payment shows on the store phone.</value>
+  </data>
+  <data name="Pay.NoteCard" xml:space="preserve">
+    <value>Card sales are recorded only. Charge the card on the terminal.</value>
+  </data>
+  <data name="Pay.NoteSplit" xml:space="preserve">
+    <value>Each part is recorded with its own method.</value>
+  </data>
+  <data name="Pay.NoteSplitCash" xml:space="preserve">
+    <value>Drawer opens because part of this sale is cash.</value>
+  </data>
+  <data name="Pay.NotEnoughCash" xml:space="preserve">
+    <value>Not enough cash received</value>
+  </data>
+  <data name="Pay.NotCovered" xml:space="preserve">
+    <value>Payments don't cover the total</value>
+  </data>
+  <data name="Pay.OnlyCashOver" xml:space="preserve">
+    <value>Only cash can be more than the total</value>
+  </data>
+  <data name="Pay.Complete" xml:space="preserve">
+    <value>Complete sale</value>
+  </data>
+  <data name="Pay.Completing" xml:space="preserve">
+    <value>Completing…</value>
+  </data>
+  <data name="Pay.Offline" xml:space="preserve">
+    <value>The sale was not saved: the server is not reachable. Check the connection and press Complete again.</value>
+  </data>
+  <data name="Pay.Conflict" xml:space="preserve">
+    <value>The server could not accept this sale. Go back to the cart and check the items.</value>
+  </data>
+  <data name="Pay.Forbidden" xml:space="preserve">
+    <value>This sale needs an approval that is missing or expired. Go back and apply it again.</value>
+  </data>
+  <data name="ReceiptPage.Title" xml:space="preserve">
+    <value>Receipt · Mini Grocery POS</value>
+  </data>
+  <data name="ReceiptPage.Heading" xml:space="preserve">
+    <value>Receipt</value>
+  </data>
+  <data name="ReceiptPage.Sub" xml:space="preserve">
+    <value>Sales invoice {0} · {1} · {2}</value>
+  </data>
+  <data name="ReceiptPage.Complete" xml:space="preserve">
+    <value>Sale complete · paid in {0}</value>
+  </data>
+  <data name="ReceiptPage.CompleteSplit" xml:space="preserve">
+    <value>Sale complete · split payment</value>
+  </data>
+  <data name="ReceiptPage.GiveChange" xml:space="preserve">
+    <value>Give change</value>
+  </data>
+  <data name="ReceiptPage.ReceivedTotal" xml:space="preserve">
+    <value>Received {0} · Total {1}</value>
+  </data>
+  <data name="ReceiptPage.PrinterDownTitle" xml:space="preserve">
+    <value>Printer offline · receipt not printed</value>
+  </data>
+  <data name="ReceiptPage.PrinterDownBody" xml:space="preserve">
+    <value>The sale is saved. Check the printer cable and power, then press Reprint.</value>
+  </data>
+  <data name="ReceiptPage.PaperBody" xml:space="preserve">
+    <value>The sale is saved. Load a new paper roll, then press Reprint.</value>
+  </data>
+  <data name="ReceiptPage.PaperWidth" xml:space="preserve">
+    <value>Paper width</value>
+  </data>
+  <data name="ReceiptPage.WidthHint" xml:space="preserve">
+    <value>Set once in Settings › Hardware. Both are shown here for review.</value>
+  </data>
+  <data name="ReceiptPage.Reprint" xml:space="preserve">
+    <value>Reprint · F11</value>
+  </data>
+  <data name="ReceiptPage.Reprinted" xml:space="preserve">
+    <value>Reprinted. The copy is marked REPRINT.</value>
+  </data>
+  <data name="ReceiptPage.NewSale" xml:space="preserve">
+    <value>New sale</value>
+  </data>
+  <data name="ReceiptPage.ReprintNote" xml:space="preserve">
+    <value>Reprints are marked REPRINT and logged. Store details come from Settings › Store info.</value>
+  </data>
+  <data name="ReceiptPage.Previews" xml:space="preserve">
+    <value>Receipt previews</value>
+  </data>
+  <data name="ReceiptPage.Title58" xml:space="preserve">
+    <value>58 mm · 32 characters</value>
+  </data>
+  <data name="ReceiptPage.Title80" xml:space="preserve">
+    <value>80 mm · 48 characters</value>
+  </data>
+  <data name="Products.Title" xml:space="preserve">
+    <value>Products · Mini Grocery POS</value>
+  </data>
+  <data name="Products.Heading" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="Products.Sub" xml:space="preserve">
+    <value>{0} products · {1} low or out of stock</value>
+  </data>
+  <data name="Products.Add" xml:space="preserve">
+    <value>+ Add product</value>
+  </data>
+  <data name="Products.SearchPlaceholder" xml:space="preserve">
+    <value>Search name, SKU or scan a barcode</value>
+  </data>
+  <data name="Products.LowOnly" xml:space="preserve">
+    <value>Low stock only</value>
+  </data>
+  <data name="Products.Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Products.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Products.Selection" xml:space="preserve">
+    <value>Selected products</value>
+  </data>
+  <data name="Products.Selected" xml:space="preserve">
+    <value>{0} selected</value>
+  </data>
+  <data name="Products.Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Products.Select" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="Products.SelectOne" xml:space="preserve">
+    <value>Select {0}</value>
+  </data>
+  <data name="Products.ColProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Products.ColCategory" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Products.ColStock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="Products.ColRetail" xml:space="preserve">
+    <value>Retail</value>
+  </data>
+  <data name="Products.ColTiers" xml:space="preserve">
+    <value>Wholesale tiers</value>
+  </data>
+  <data name="Products.ColCost" xml:space="preserve">
+    <value>Cost</value>
+  </data>
+  <data name="Products.ColMargin" xml:space="preserve">
+    <value>Margin</value>
+  </data>
+  <data name="Products.ColReorder" xml:space="preserve">
+    <value>Reorder at</value>
+  </data>
+  <data name="Products.Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Products.Out" xml:space="preserve">
+    <value>Out</value>
+  </data>
+  <data name="Products.OneTier" xml:space="preserve">
+    <value>1 tier · {0}</value>
+  </data>
+  <data name="Products.Tiers" xml:space="preserve">
+    <value>{0} tiers · from {1}</value>
+  </data>
+  <data name="Products.NoMatch" xml:space="preserve">
+    <value>No products match these filters</value>
+  </data>
+  <data name="Products.NoMatchBody" xml:space="preserve">
+    <value>Try another category or search, or turn off Low stock only.</value>
+  </data>
+  <data name="Products.FirstTitle" xml:space="preserve">
+    <value>Add your first products</value>
+  </data>
+  <data name="Products.FirstBody" xml:space="preserve">
+    <value>Scan items one by one. Retail and wholesale prices can be added later.</value>
+  </data>
+  <data name="Products.ScanToAdd" xml:space="preserve">
+    <value>Scan to add</value>
+  </data>
+  <data name="Products.Showing" xml:space="preserve">
+    <value>Showing {0}–{1} of {2} · sorted by name</value>
+  </data>
+  <data name="Products.Prev" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Products.Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="ProductEdit.TitleNew" xml:space="preserve">
+    <value>New product · Mini Grocery POS</value>
+  </data>
+  <data name="ProductEdit.TitleEdit" xml:space="preserve">
+    <value>Edit product · Mini Grocery POS</value>
+  </data>
+  <data name="ProductEdit.NotFound" xml:space="preserve">
+    <value>This product no longer exists</value>
+  </data>
+  <data name="ProductEdit.BackToProducts" xml:space="preserve">
+    <value>Back to products</value>
+  </data>
+  <data name="ProductEdit.NewProduct" xml:space="preserve">
+    <value>New product</value>
+  </data>
+  <data name="ProductEdit.Untitled" xml:space="preserve">
+    <value>Untitled product</value>
+  </data>
+  <data name="ProductEdit.SaveAnother" xml:space="preserve">
+    <value>Save and add another</value>
+  </data>
+  <data name="ProductEdit.Save" xml:space="preserve">
+    <value>Save · Ctrl+S</value>
+  </data>
+  <data name="ProductEdit.Basics" xml:space="preserve">
+    <value>Basics</value>
+  </data>
+  <data name="ProductEdit.Name" xml:space="preserve">
+    <value>Product name</value>
+  </data>
+  <data name="ProductEdit.Sku" xml:space="preserve">
+    <value>SKU</value>
+  </data>
+  <data name="ProductEdit.Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="ProductEdit.NoCategory" xml:space="preserve">
+    <value>No category</value>
+  </data>
+  <data name="ProductEdit.Barcode" xml:space="preserve">
+    <value>Barcode (piece)</value>
+  </data>
+  <data name="ProductEdit.ScanToFill" xml:space="preserve">
+    <value>Scan to fill</value>
+  </data>
+  <data name="ProductEdit.Generate" xml:space="preserve">
+    <value>Generate</value>
+  </data>
+  <data name="ProductEdit.BarcodeValid" xml:space="preserve">
+    <value>Valid EAN-13</value>
+  </data>
+  <data name="ProductEdit.BarcodeInvalid" xml:space="preserve">
+    <value>Not a valid EAN-13 barcode. Check the 13 digits.</value>
+  </data>
+  <data name="ProductEdit.BarcodeHint" xml:space="preserve">
+    <value>No barcode on the pack? Generate makes an in-store code starting with 200 that you can print on labels.</value>
+  </data>
+  <data name="ProductEdit.GenerateFailed" xml:space="preserve">
+    <value>Could not generate a barcode. Try again.</value>
+  </data>
+  <data name="ProductEdit.Units" xml:space="preserve">
+    <value>Units</value>
+  </data>
+  <data name="ProductEdit.UnitsHint" xml:space="preserve">
+    <value>Stock is always counted in the base unit</value>
+  </data>
+  <data name="ProductEdit.BaseUnit" xml:space="preserve">
+    <value>Base unit</value>
+  </data>
+  <data name="ProductEdit.Base" xml:space="preserve">
+    <value>Base: {0}</value>
+  </data>
+  <data name="ProductEdit.UnitName" xml:space="preserve">
+    <value>Unit name</value>
+  </data>
+  <data name="ProductEdit.UnitNamePlaceholder" xml:space="preserve">
+    <value>box</value>
+  </data>
+  <data name="ProductEdit.UnitQty" xml:space="preserve">
+    <value>Quantity in base unit</value>
+  </data>
+  <data name="ProductEdit.UnitBarcode" xml:space="preserve">
+    <value>Unit barcode</value>
+  </data>
+  <data name="ProductEdit.UnitBarcodePlaceholder" xml:space="preserve">
+    <value>No barcode · scan piece, set qty</value>
+  </data>
+  <data name="ProductEdit.Sellable" xml:space="preserve">
+    <value>Sellable</value>
+  </data>
+  <data name="ProductEdit.RemoveUnit" xml:space="preserve">
+    <value>Remove unit {0}</value>
+  </data>
+  <data name="ProductEdit.AddUnit" xml:space="preserve">
+    <value>+ Add unit (pack, case, sack)</value>
+  </data>
+  <data name="ProductEdit.UnitNameRequired" xml:space="preserve">
+    <value>Enter the unit name.</value>
+  </data>
+  <data name="ProductEdit.UnitQtyInvalid" xml:space="preserve">
+    <value>Enter how many base units are in it.</value>
+  </data>
+  <data name="ProductEdit.Pricing" xml:space="preserve">
+    <value>Pricing</value>
+  </data>
+  <data name="ProductEdit.Cost" xml:space="preserve">
+    <value>Cost price per {0}</value>
+  </data>
+  <data name="ProductEdit.Retail" xml:space="preserve">
+    <value>Retail price per {0}</value>
+  </data>
+  <data name="ProductEdit.RetailMargin" xml:space="preserve">
+    <value>Retail margin</value>
+  </data>
+  <data name="ProductEdit.Tiers" xml:space="preserve">
+    <value>Wholesale tiers</value>
+  </data>
+  <data name="ProductEdit.TiersCount" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="ProductEdit.TiersHint" xml:space="preserve">
+    <value>Auto tiers switch in the cart when quantity reaches the minimum</value>
+  </data>
+  <data name="ProductEdit.TierName" xml:space="preserve">
+    <value>Tier name</value>
+  </data>
+  <data name="ProductEdit.Applies" xml:space="preserve">
+    <value>Applies</value>
+  </data>
+  <data name="ProductEdit.MinQty" xml:space="preserve">
+    <value>Min qty</value>
+  </data>
+  <data name="ProductEdit.TierPrice" xml:space="preserve">
+    <value>Price / {0}</value>
+  </data>
+  <data name="ProductEdit.VsRetail" xml:space="preserve">
+    <value>vs retail</value>
+  </data>
+  <data name="ProductEdit.Margin" xml:space="preserve">
+    <value>Margin</value>
+  </data>
+  <data name="ProductEdit.ModeMinQty" xml:space="preserve">
+    <value>Min qty</value>
+  </data>
+  <data name="ProductEdit.ModeManual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="ProductEdit.CashierPicks" xml:space="preserve">
+    <value>Cashier picks</value>
+  </data>
+  <data name="ProductEdit.RemoveTier" xml:space="preserve">
+    <value>Remove tier {0}</value>
+  </data>
+  <data name="ProductEdit.AddTier" xml:space="preserve">
+    <value>+ Add tier, e.g. "Per Case" or "Suki"</value>
+  </data>
+  <data name="ProductEdit.TierNameRequired" xml:space="preserve">
+    <value>Enter a tier name.</value>
+  </data>
+  <data name="ProductEdit.TierNameDuplicate" xml:space="preserve">
+    <value>Each tier needs its own name (and not "Retail").</value>
+  </data>
+  <data name="ProductEdit.TierPriceInvalid" xml:space="preserve">
+    <value>Enter a price above 0.</value>
+  </data>
+  <data name="ProductEdit.TierMinInvalid" xml:space="preserve">
+    <value>Enter the minimum quantity, or switch to Manual.</value>
+  </data>
+  <data name="ProductEdit.MarginWarn" xml:space="preserve">
+    <value>{0} margin is {1}, below your {2} floor in Settings. You can still save.</value>
+  </data>
+  <data name="ProductEdit.RetailWord" xml:space="preserve">
+    <value>Retail</value>
+  </data>
+  <data name="ProductEdit.TierWord" xml:space="preserve">
+    <value>Tier</value>
+  </data>
+  <data name="ProductEdit.Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="ProductEdit.OpeningStock" xml:space="preserve">
+    <value>Opening stock ({0})</value>
+  </data>
+  <data name="ProductEdit.OpeningHint" xml:space="preserve">
+    <value>Only when adding. Change stock later from Inventory.</value>
+  </data>
+  <data name="ProductEdit.OnHand" xml:space="preserve">
+    <value>On hand</value>
+  </data>
+  <data name="ProductEdit.ChangeStock" xml:space="preserve">
+    <value>Change stock from Inventory</value>
+  </data>
+  <data name="ProductEdit.Breakdown" xml:space="preserve">
+    <value>= {0} {1} + {2} {3} · change stock from Inventory</value>
+  </data>
+  <data name="ProductEdit.ReorderLevel" xml:space="preserve">
+    <value>Reorder level</value>
+  </data>
+  <data name="ProductEdit.ReorderQty" xml:space="preserve">
+    <value>Reorder qty</value>
+  </data>
+  <data name="ProductEdit.TrackExpiry" xml:space="preserve">
+    <value>Track expiry dates</value>
+  </data>
+  <data name="ProductEdit.ScPwd" xml:space="preserve">
+    <value>Eligible for SC/PWD discount</value>
+  </data>
+  <data name="ProductEdit.Bnpc" xml:space="preserve">
+    <value>Basic necessity / prime commodity</value>
+  </data>
+  <data name="ProductEdit.VatExempt" xml:space="preserve">
+    <value>VAT-exempt item</value>
+  </data>
+  <data name="ProductEdit.Active" xml:space="preserve">
+    <value>Active (can be sold)</value>
+  </data>
+  <data name="ProductEdit.SavedNamed" xml:space="preserve">
+    <value>Saved {0}</value>
+  </data>
+  <data name="ProductEdit.Duplicate" xml:space="preserve">
+    <value>Another product already uses this barcode or SKU.</value>
+  </data>
+  <data name="ProductEdit.FixErrors" xml:space="preserve">
+    <value>Fix the highlighted fields.</value>
+  </data>
+  <data name="ProductEdit.Forbidden" xml:space="preserve">
+    <value>Your role can't edit products.</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Settings · Mini Grocery POS</value>
+  </data>
+  <data name="Settings.Heading" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Settings.OwnerAccess" xml:space="preserve">
+    <value>Owner access</value>
+  </data>
+  <data name="Settings.Sections" xml:space="preserve">
+    <value>Settings sections</value>
+  </data>
+  <data name="Settings.TabStore" xml:space="preserve">
+    <value>Store info</value>
+  </data>
+  <data name="Settings.TabTax" xml:space="preserve">
+    <value>Tax + discounts</value>
+  </data>
+  <data name="Settings.TabRoles" xml:space="preserve">
+    <value>Roles + permissions</value>
+  </data>
+  <data name="Settings.TabHardware" xml:space="preserve">
+    <value>Hardware</value>
+  </data>
+  <data name="Settings.StoreIntro" xml:space="preserve">
+    <value>These print on every receipt and on X and Z readings. Copy them exactly from your BIR registration and Permit to Use.</value>
+  </data>
+  <data name="Settings.StoreName" xml:space="preserve">
+    <value>Store name</value>
+  </data>
+  <data name="Settings.Operator" xml:space="preserve">
+    <value>Registered owner / operator</value>
+  </data>
+  <data name="Settings.Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Settings.Tin" xml:space="preserve">
+    <value>VAT Reg TIN</value>
+  </data>
+  <data name="Settings.Provider" xml:space="preserve">
+    <value>POS provider name</value>
+  </data>
+  <data name="Settings.Accreditation" xml:space="preserve">
+    <value>POS accreditation no.</value>
+  </data>
+  <data name="Settings.Footer" xml:space="preserve">
+    <value>Receipt footer</value>
+  </data>
+  <data name="Settings.TerminalFieldsHint" xml:space="preserve">
+    <value>Machine ID (MIN), serial no. and Permit to Use no. are set per counter in Hardware.</value>
+  </data>
+  <data name="Settings.VatRegistered" xml:space="preserve">
+    <value>VAT registered</value>
+  </data>
+  <data name="Settings.VatRegisteredSub" xml:space="preserve">
+    <value>Shows VATable sales and VAT amount on receipts</value>
+  </data>
+  <data name="Settings.PricesIncludeVat" xml:space="preserve">
+    <value>Prices include VAT</value>
+  </data>
+  <data name="Settings.PricesIncludeVatSub" xml:space="preserve">
+    <value>Shelf and tier prices are VAT-inclusive</value>
+  </data>
+  <data name="Settings.VatRate" xml:space="preserve">
+    <value>VAT rate</value>
+  </data>
+  <data name="Settings.VatRateSub" xml:space="preserve">
+    <value>Standard rate</value>
+  </data>
+  <data name="Settings.ScPwd" xml:space="preserve">
+    <value>Senior Citizen / PWD discount</value>
+  </data>
+  <data name="Settings.ScPwdSub" xml:space="preserve">
+    <value>Removes VAT first, then applies the discount on eligible items</value>
+  </data>
+  <data name="Settings.Bnpc" xml:space="preserve">
+    <value>SC / PWD on basic necessities</value>
+  </data>
+  <data name="Settings.BnpcSub" xml:space="preserve">
+    <value>For groceries flagged as basic necessities or prime commodities</value>
+  </data>
+  <data name="Settings.ManualMax" xml:space="preserve">
+    <value>Manual discount limit for managers</value>
+  </data>
+  <data name="Settings.ManualMaxSub" xml:space="preserve">
+    <value>Higher discounts need the owner</value>
+  </data>
+  <data name="Settings.MarginFloor" xml:space="preserve">
+    <value>Margin warning floor</value>
+  </data>
+  <data name="Settings.MarginFloorSub" xml:space="preserve">
+    <value>Warns when a tier price leaves less margin than this</value>
+  </data>
+  <data name="Settings.Shortage" xml:space="preserve">
+    <value>Shortage needing a manager PIN</value>
+  </data>
+  <data name="Settings.ShortageSub" xml:space="preserve">
+    <value>Closing a shift with a bigger cash shortage asks for a manager PIN</value>
+  </data>
+  <data name="Settings.Permissions" xml:space="preserve">
+    <value>Permissions</value>
+  </data>
+  <data name="Settings.Permission" xml:space="preserve">
+    <value>Permission</value>
+  </data>
+  <data name="Settings.CellAria" xml:space="preserve">
+    <value>{0} for {1}: {2}. Tap to change.</value>
+  </data>
+  <data name="Settings.MatrixHint" xml:space="preserve">
+    <value>Tap a cell to switch between Allowed, Manager PIN and Not allowed. The owner can always do everything.</value>
+  </data>
+  <data name="Settings.SavePermissions" xml:space="preserve">
+    <value>Save permissions</value>
+  </data>
+  <data name="Settings.People" xml:space="preserve">
+    <value>People</value>
+  </data>
+  <data name="Settings.AddPerson" xml:space="preserve">
+    <value>+ Add person</value>
+  </data>
+  <data name="Settings.AddPersonSave" xml:space="preserve">
+    <value>Add person</value>
+  </data>
+  <data name="Settings.PersonName" xml:space="preserve">
+    <value>Name shown at the counter</value>
+  </data>
+  <data name="Settings.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Settings.Email" xml:space="preserve">
+    <value>Email (for back office sign in)</value>
+  </data>
+  <data name="Settings.EmailHint" xml:space="preserve">
+    <value>Managers can sign in to the back office with email and password.</value>
+  </data>
+  <data name="Settings.Password" xml:space="preserve">
+    <value>Password (at least 8 characters)</value>
+  </data>
+  <data name="Settings.Pin" xml:space="preserve">
+    <value>4-digit PIN</value>
+  </data>
+  <data name="Settings.NewPin" xml:space="preserve">
+    <value>New 4-digit PIN</value>
+  </data>
+  <data name="Settings.ResetPin" xml:space="preserve">
+    <value>Reset PIN</value>
+  </data>
+  <data name="Settings.ResetPinFor" xml:space="preserve">
+    <value>Reset PIN for {0}</value>
+  </data>
+  <data name="Settings.Deactivate" xml:space="preserve">
+    <value>Deactivate</value>
+  </data>
+  <data name="Settings.Activate" xml:space="preserve">
+    <value>Activate</value>
+  </data>
+  <data name="Settings.LastIn" xml:space="preserve">
+    <value>last in {0} {1}</value>
+  </data>
+  <data name="Settings.NeverIn" xml:space="preserve">
+    <value>never signed in</value>
+  </data>
+  <data name="Settings.Inactive" xml:space="preserve">
+    <value>inactive</value>
+  </data>
+  <data name="Settings.PersonAdded" xml:space="preserve">
+    <value>{0} was added.</value>
+  </data>
+  <data name="Settings.PinReset" xml:space="preserve">
+    <value>PIN for {0} was reset.</value>
+  </data>
+  <data name="Settings.Deactivated" xml:space="preserve">
+    <value>{0} can no longer sign in.</value>
+  </data>
+  <data name="Settings.Activated" xml:space="preserve">
+    <value>{0} can sign in again.</value>
+  </data>
+  <data name="Perm.Allowed" xml:space="preserve">
+    <value>Allowed</value>
+  </data>
+  <data name="Perm.Pin" xml:space="preserve">
+    <value>Manager PIN</value>
+  </data>
+  <data name="Perm.Denied" xml:space="preserve">
+    <value>Not allowed</value>
+  </data>
+  <data name="Perm.Sell" xml:space="preserve">
+    <value>Sell and take payment</value>
+  </data>
+  <data name="Perm.ScPwdDiscount" xml:space="preserve">
+    <value>Apply SC / PWD discount</value>
+  </data>
+  <data name="Perm.ManualDiscount" xml:space="preserve">
+    <value>Manual discount</value>
+  </data>
+  <data name="Perm.VoidLine" xml:space="preserve">
+    <value>Void a line</value>
+  </data>
+  <data name="Perm.Refund" xml:space="preserve">
+    <value>Refund a sale</value>
+  </data>
+  <data name="Perm.NoSaleDrawer" xml:space="preserve">
+    <value>Open drawer with no sale</value>
+  </data>
+  <data name="Perm.OverrideTier" xml:space="preserve">
+    <value>Override price tier</value>
+  </data>
+  <data name="Perm.EditProducts" xml:space="preserve">
+    <value>Edit products and prices</value>
+  </data>
+  <data name="Perm.ManageStock" xml:space="preserve">
+    <value>Receive and adjust stock</value>
+  </data>
+  <data name="Perm.ViewReports" xml:space="preserve">
+    <value>View reports and profit</value>
+  </data>
+  <data name="Perm.ManageSettings" xml:space="preserve">
+    <value>Manage people and settings</value>
+  </data>
+  <data name="Hw.NoTerminals" xml:space="preserve">
+    <value>No counters are set up yet.</value>
+  </data>
+  <data name="Hw.Counter" xml:space="preserve">
+    <value>Counter</value>
+  </data>
+  <data name="Hw.CounterName" xml:space="preserve">
+    <value>Counter name</value>
+  </data>
+  <data name="Hw.Min" xml:space="preserve">
+    <value>Machine ID no. (MIN)</value>
+  </data>
+  <data name="Hw.Serial" xml:space="preserve">
+    <value>Serial no.</value>
+  </data>
+  <data name="Hw.Ptu" xml:space="preserve">
+    <value>Permit to Use no.</value>
+  </data>
+  <data name="Hw.Connection" xml:space="preserve">
+    <value>Connection</value>
+  </data>
+  <data name="Hw.ScannerConnection" xml:space="preserve">
+    <value>USB · keyboard mode</value>
+  </data>
+  <data name="Hw.Suffix" xml:space="preserve">
+    <value>Suffix</value>
+  </data>
+  <data name="Hw.TestScan" xml:space="preserve">
+    <value>Test scan</value>
+  </data>
+  <data name="Hw.TestScanPlaceholder" xml:space="preserve">
+    <value>Click here and scan a barcode</value>
+  </data>
+  <data name="Hw.ScanHint" xml:space="preserve">
+    <value>Scan any barcode to test. It should appear within a second.</value>
+  </data>
+  <data name="Hw.LastRead" xml:space="preserve">
+    <value>Last read: {0}</value>
+  </data>
+  <data name="Hw.Paper58" xml:space="preserve">
+    <value>58 mm</value>
+  </data>
+  <data name="Hw.Paper80" xml:space="preserve">
+    <value>80 mm</value>
+  </data>
+  <data name="Hw.PrinterName" xml:space="preserve">
+    <value>Printer</value>
+  </data>
+  <data name="Hw.PickPrinter" xml:space="preserve">
+    <value>Pick a printer</value>
+  </data>
+  <data name="Hw.BrowserPrintDialog" xml:space="preserve">
+    <value>Browser print dialog</value>
+  </data>
+  <data name="Hw.AutoCut" xml:space="preserve">
+    <value>Auto-cut after each receipt</value>
+  </data>
+  <data name="Hw.PrinterHint" xml:space="preserve">
+    <value>Out of paper and offline warnings show on the counter screen and the status bar.</value>
+  </data>
+  <data name="Hw.TestPrint" xml:space="preserve">
+    <value>Print test receipt</value>
+  </data>
+  <data name="Hw.TestPrinted" xml:space="preserve">
+    <value>Test receipt sent to the printer.</value>
+  </data>
+  <data name="Hw.TestFailed" xml:space="preserve">
+    <value>Test print failed: {0}</value>
+  </data>
+  <data name="Hw.DrawerViaPrinter" xml:space="preserve">
+    <value>Drawer connected through the printer (RJ11)</value>
+  </data>
+  <data name="Hw.OpensOn" xml:space="preserve">
+    <value>Opens on</value>
+  </data>
+  <data name="Hw.OpensOnValue" xml:space="preserve">
+    <value>Cash and split-with-cash sales</value>
+  </data>
+  <data name="Hw.ManualOpen" xml:space="preserve">
+    <value>Manual open</value>
+  </data>
+  <data name="Hw.ManualOpenValue" xml:space="preserve">
+    <value>Manager PIN, logged</value>
+  </data>
+  <data name="Hw.DrawerHint" xml:space="preserve">
+    <value>At the counter, opening the drawer without a sale asks for a manager PIN and is logged.</value>
+  </data>
+  <data name="Hw.TestDrawer" xml:space="preserve">
+    <value>Test open drawer</value>
+  </data>
+  <data name="Hw.DrawerOpened" xml:space="preserve">
+    <value>Drawer kick sent.</value>
+  </data>
+  <data name="Common.Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Nav.Inventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="Nav.Labels" xml:space="preserve">
+    <value>Barcode labels</value>
+  </data>
+  <data name="Nav.Suppliers" xml:space="preserve">
+    <value>Suppliers + POs</value>
+  </data>
+  <data name="Nav.ExpiredLots" xml:space="preserve">
+    <value>{0} expired lots</value>
+  </data>
+  <data name="Access.Denied" xml:space="preserve">
+    <value>You don't have access to {0}. Ask the owner to allow “{1}” for your role in Settings.</value>
+  </data>
+  <data name="Picker.NoMatch" xml:space="preserve">
+    <value>No product matches “{0}”.</value>
+  </data>
+  <data name="Picker.NotFound" xml:space="preserve">
+    <value>No product has barcode {0}.</value>
+  </data>
+  <data name="Print.Failed" xml:space="preserve">
+    <value>Could not print. Check the printer and try again.</value>
+  </data>
+  <data name="Print.Unsupported" xml:space="preserve">
+    <value>Printing is not available on this device.</value>
+  </data>
+  <data name="Inventory.Title" xml:space="preserve">
+    <value>Inventory · Mini Grocery POS</value>
+  </data>
+  <data name="Inventory.Heading" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="Inventory.Sub" xml:space="preserve">
+    <value>Stock value at cost {0} · {1} products</value>
+  </data>
+  <data name="Inventory.SubOffline" xml:space="preserve">
+    <value>Stock value unavailable while offline</value>
+  </data>
+  <data name="Inventory.Tasks" xml:space="preserve">
+    <value>Inventory tasks</value>
+  </data>
+  <data name="Inventory.TabIn" xml:space="preserve">
+    <value>Stock in</value>
+  </data>
+  <data name="Inventory.TabAdj" xml:space="preserve">
+    <value>Adjustments</value>
+  </data>
+  <data name="Inventory.TabCount" xml:space="preserve">
+    <value>Stock count</value>
+  </data>
+  <data name="Inventory.TabMove" xml:space="preserve">
+    <value>Movement history</value>
+  </data>
+  <data name="Inventory.TabExp" xml:space="preserve">
+    <value>Expiry</value>
+  </data>
+  <data name="Inventory.Forbidden" xml:space="preserve">
+    <value>Your role can't change stock. Ask the owner to allow “Receive and adjust stock” in Settings.</value>
+  </data>
+  <data name="Inventory.Showing" xml:space="preserve">
+    <value>Showing {0}–{1} of {2}</value>
+  </data>
+  <data name="StockIn.Details" xml:space="preserve">
+    <value>Delivery details</value>
+  </data>
+  <data name="StockIn.Supplier" xml:space="preserve">
+    <value>Supplier</value>
+  </data>
+  <data name="StockIn.PickSupplier" xml:space="preserve">
+    <value>Pick a supplier</value>
+  </data>
+  <data name="StockIn.SupplierRequired" xml:space="preserve">
+    <value>Pick the supplier this delivery came from.</value>
+  </data>
+  <data name="StockIn.AgainstPo" xml:space="preserve">
+    <value>Against PO</value>
+  </data>
+  <data name="StockIn.NoPo" xml:space="preserve">
+    <value>No PO</value>
+  </data>
+  <data name="StockIn.NoOpenPo" xml:space="preserve">
+    <value>No open PO</value>
+  </data>
+  <data name="StockIn.InvoiceNo" xml:space="preserve">
+    <value>Supplier invoice no.</value>
+  </data>
+  <data name="StockIn.Received" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="StockIn.ScanIn" xml:space="preserve">
+    <value>Scan items in</value>
+  </data>
+  <data name="StockIn.ScanLabel" xml:space="preserve">
+    <value>Scan or search items to receive</value>
+  </data>
+  <data name="StockIn.ScanPlaceholder" xml:space="preserve">
+    <value>Scan a barcode or type a product name</value>
+  </data>
+  <data name="StockIn.EmptyTitle" xml:space="preserve">
+    <value>Nothing received yet</value>
+  </data>
+  <data name="StockIn.EmptyBody" xml:space="preserve">
+    <value>Pick a supplier and an open PO to fill the lines, or scan items in one by one.</value>
+  </data>
+  <data name="StockIn.Lines" xml:space="preserve">
+    <value>Items received</value>
+  </data>
+  <data name="StockIn.ColProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="StockIn.ColOrdered" xml:space="preserve">
+    <value>Ordered</value>
+  </data>
+  <data name="StockIn.ColReceived" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="StockIn.ColUnit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="StockIn.ColBase" xml:space="preserve">
+    <value>= Base qty</value>
+  </data>
+  <data name="StockIn.ColCost" xml:space="preserve">
+    <value>Cost / unit</value>
+  </data>
+  <data name="StockIn.ColExpiry" xml:space="preserve">
+    <value>Expiry</value>
+  </data>
+  <data name="StockIn.ColLineCost" xml:space="preserve">
+    <value>Line cost</value>
+  </data>
+  <data name="StockIn.Less" xml:space="preserve">
+    <value>One less {0}</value>
+  </data>
+  <data name="StockIn.More" xml:space="preserve">
+    <value>One more {0}</value>
+  </data>
+  <data name="StockIn.ReceivedOf" xml:space="preserve">
+    <value>Received quantity of {0}</value>
+  </data>
+  <data name="StockIn.UnitOf" xml:space="preserve">
+    <value>Unit for {0}</value>
+  </data>
+  <data name="StockIn.CostOf" xml:space="preserve">
+    <value>Cost per unit of {0}</value>
+  </data>
+  <data name="StockIn.ExpiryOf" xml:space="preserve">
+    <value>Expiry date of {0}</value>
+  </data>
+  <data name="StockIn.UnitPack" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="StockIn.NoExpiry" xml:space="preserve">
+    <value>No expiry</value>
+  </data>
+  <data name="StockIn.RemoveLine" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="StockIn.Short" xml:space="preserve">
+    <value>{0}: {1} short. The PO stays open for the balance.</value>
+  </data>
+  <data name="StockIn.TotalAtCost" xml:space="preserve">
+    <value>Total at cost</value>
+  </data>
+  <data name="StockIn.SaveDraft" xml:space="preserve">
+    <value>Save draft</value>
+  </data>
+  <data name="StockIn.Post" xml:space="preserve">
+    <value>Post to stock</value>
+  </data>
+  <data name="StockIn.Posting" xml:space="preserve">
+    <value>Posting…</value>
+  </data>
+  <data name="StockIn.Posted" xml:space="preserve">
+    <value>{0} posted to stock · {1} lines · {2} at cost.</value>
+  </data>
+  <data name="StockIn.DraftSaved" xml:space="preserve">
+    <value>Draft {0} saved. Post it when the delivery is checked.</value>
+  </data>
+  <data name="StockIn.Drafts" xml:space="preserve">
+    <value>Drafts</value>
+  </data>
+  <data name="StockIn.DraftContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="StockIn.DraftOpen" xml:space="preserve">
+    <value>Open now</value>
+  </data>
+  <data name="StockIn.DraftGone" xml:space="preserve">
+    <value>That draft is no longer available.</value>
+  </data>
+  <data name="StockIn.FixErrors" xml:space="preserve">
+    <value>Check the highlighted fields.</value>
+  </data>
+  <data name="StockIn.QtyInvalid" xml:space="preserve">
+    <value>Enter 0 or more.</value>
+  </data>
+  <data name="StockIn.CostInvalid" xml:space="preserve">
+    <value>Enter a cost of 0 or more.</value>
+  </data>
+  <data name="StockIn.ExpiryRequired" xml:space="preserve">
+    <value>This product tracks expiry: enter the date on the pack.</value>
+  </data>
+  <data name="StockIn.Conflict" xml:space="preserve">
+    <value>This receipt can't be saved now. It may already be posted, or the PO is no longer open.</value>
+  </data>
+  <data name="StockIn.PoNotFound" xml:space="preserve">
+    <value>That purchase order could not be found.</value>
+  </data>
+  <data name="StockIn.PoNotOpen" xml:space="preserve">
+    <value>{0} is {1}. Only sent or partly received POs can be received.</value>
+  </data>
+  <data name="StockIn.PoNothingLeft" xml:space="preserve">
+    <value>Everything on {0} has been received.</value>
+  </data>
+  <data name="StockIn.ProductsFailed" xml:space="preserve">
+    <value>Some product details could not be loaded. Check the connection and try again.</value>
+  </data>
+  <data name="Adj.New" xml:space="preserve">
+    <value>New adjustment</value>
+  </data>
+  <data name="Adj.Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Adj.Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Adj.ProductPlaceholder" xml:space="preserve">
+    <value>Search or scan a product</value>
+  </data>
+  <data name="Adj.ChangeProduct" xml:space="preserve">
+    <value>Choose another product</value>
+  </data>
+  <data name="Adj.ProductRequired" xml:space="preserve">
+    <value>Pick the product.</value>
+  </data>
+  <data name="Adj.QtyRemove" xml:space="preserve">
+    <value>Qty to remove</value>
+  </data>
+  <data name="Adj.QtySigned" xml:space="preserve">
+    <value>Qty (+ found, − missing)</value>
+  </data>
+  <data name="Adj.QtyRequired" xml:space="preserve">
+    <value>Enter a quantity other than 0.</value>
+  </data>
+  <data name="Adj.QtyPositive" xml:space="preserve">
+    <value>Enter how many to remove (a positive number).</value>
+  </data>
+  <data name="Adj.Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Adj.NotePlaceholder" xml:space="preserve">
+    <value>e.g. Cracked bottles from delivery</value>
+  </data>
+  <data name="Adj.Save" xml:space="preserve">
+    <value>Save adjustment</value>
+  </data>
+  <data name="Adj.SavePin" xml:space="preserve">
+    <value>Save · manager PIN</value>
+  </data>
+  <data name="Adj.LiveOff" xml:space="preserve">
+    <value>Value written off at cost: {0}. Stock after: {1}.</value>
+  </data>
+  <data name="Adj.LiveOffLow" xml:space="preserve">
+    <value>Value written off at cost: {0}. Stock after: {1} (below reorder level {2}).</value>
+  </data>
+  <data name="Adj.LiveOn" xml:space="preserve">
+    <value>Value added at cost: {0}. Stock after: {1}.</value>
+  </data>
+  <data name="Adj.LiveOnLow" xml:space="preserve">
+    <value>Value added at cost: {0}. Stock after: {1} (below reorder level {2}).</value>
+  </data>
+  <data name="Adj.Saved" xml:space="preserve">
+    <value>{0} saved · {1} · {2} {3} · {4} at cost.</value>
+  </data>
+  <data name="Adj.NeedsPinNow" xml:space="preserve">
+    <value>This adjustment needs a manager PIN.</value>
+  </data>
+  <data name="Adj.ApprovalRejected" xml:space="preserve">
+    <value>The approval was not accepted. Ask the manager to enter their PIN again.</value>
+  </data>
+  <data name="Adj.PinTitle" xml:space="preserve">
+    <value>Approve stock adjustment</value>
+  </data>
+  <data name="Adj.PinSubject" xml:space="preserve">
+    <value>{0}: {1} {2}</value>
+  </data>
+  <data name="Adj.PinDetail" xml:space="preserve">
+    <value>Value at cost {0}</value>
+  </data>
+  <data name="Adj.PinApprove" xml:space="preserve">
+    <value>Approve adjustment · Enter</value>
+  </data>
+  <data name="Adj.History" xml:space="preserve">
+    <value>Recent adjustments</value>
+  </data>
+  <data name="Adj.ColDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Adj.ColProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Adj.ColReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Adj.ColQty" xml:space="preserve">
+    <value>Qty</value>
+  </data>
+  <data name="Adj.ColValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="Adj.ColBy" xml:space="preserve">
+    <value>By</value>
+  </data>
+  <data name="Adj.ColApproved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="Adj.NoneTitle" xml:space="preserve">
+    <value>No adjustments yet</value>
+  </data>
+  <data name="Adj.NoneBody" xml:space="preserve">
+    <value>Damaged, expired, lost and found stock you record here shows up in this list.</value>
+  </data>
+  <data name="Reason.Damaged" xml:space="preserve">
+    <value>Damaged</value>
+  </data>
+  <data name="Reason.Expired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="Reason.LostStolen" xml:space="preserve">
+    <value>Lost / stolen</value>
+  </data>
+  <data name="Reason.FoundCorrection" xml:space="preserve">
+    <value>Found / correction</value>
+  </data>
+  <data name="Reason.Found" xml:space="preserve">
+    <value>Found</value>
+  </data>
+  <data name="Count.Heading" xml:space="preserve">
+    <value>Count #{0} · {1}</value>
+  </data>
+  <data name="Count.StartedLive" xml:space="preserve">
+    <value>Started {0} by {1} · selling continues, sales during the count are adjusted for</value>
+  </data>
+  <data name="Count.Started" xml:space="preserve">
+    <value>Started {0} by {1}</value>
+  </data>
+  <data name="Count.Progress" xml:space="preserve">
+    <value>{0} of {1} products counted</value>
+  </data>
+  <data name="Count.Fraction" xml:space="preserve">
+    <value>{0} / {1} counted</value>
+  </data>
+  <data name="Count.ScanNext" xml:space="preserve">
+    <value>Scan next item</value>
+  </data>
+  <data name="Count.ScanPlaceholder" xml:space="preserve">
+    <value>Scan the next item's barcode</value>
+  </data>
+  <data name="Count.Finish" xml:space="preserve">
+    <value>Finish + post variances</value>
+  </data>
+  <data name="Count.Cancel" xml:space="preserve">
+    <value>Cancel count</value>
+  </data>
+  <data name="Count.AllCounts" xml:space="preserve">
+    <value>All counts</value>
+  </data>
+  <data name="Count.Lines" xml:space="preserve">
+    <value>Count lines</value>
+  </data>
+  <data name="Count.ColProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Count.ColSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Count.ColCounted" xml:space="preserve">
+    <value>Counted</value>
+  </data>
+  <data name="Count.ColVariance" xml:space="preserve">
+    <value>Variance</value>
+  </data>
+  <data name="Count.ColValue" xml:space="preserve">
+    <value>Value at cost</value>
+  </data>
+  <data name="Count.ExpectedAt" xml:space="preserve">
+    <value>{0} at count</value>
+  </data>
+  <data name="Count.CountedOf" xml:space="preserve">
+    <value>Counted quantity of {0}</value>
+  </data>
+  <data name="Count.NotCounted" xml:space="preserve">
+    <value>Not counted</value>
+  </data>
+  <data name="Count.NotInCount" xml:space="preserve">
+    <value>{0} is not in this count.</value>
+  </data>
+  <data name="Count.QtyInvalid" xml:space="preserve">
+    <value>Enter 0 or more for {0}.</value>
+  </data>
+  <data name="Count.SaveOffline" xml:space="preserve">
+    <value>Could not save the count for {0}: the server can't be reached. Type it again when you're back online.</value>
+  </data>
+  <data name="Count.Closed" xml:space="preserve">
+    <value>This count is no longer open.</value>
+  </data>
+  <data name="Count.InProgress" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="Count.Posted" xml:space="preserve">
+    <value>Posted</value>
+  </data>
+  <data name="Count.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Count.ListTitle" xml:space="preserve">
+    <value>Stock counts</value>
+  </data>
+  <data name="Count.StartButton" xml:space="preserve">
+    <value>Start count</value>
+  </data>
+  <data name="Count.Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Count.View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Count.NoneTitle" xml:space="preserve">
+    <value>No stock counts yet</value>
+  </data>
+  <data name="Count.NoneBody" xml:space="preserve">
+    <value>Count an aisle or a category while the store stays open. Sales during the count are adjusted for.</value>
+  </data>
+  <data name="Count.StartTitle" xml:space="preserve">
+    <value>Start a stock count</value>
+  </data>
+  <data name="Count.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Count.NamePlaceholder" xml:space="preserve">
+    <value>e.g. Canned goods aisle</value>
+  </data>
+  <data name="Count.Scope" xml:space="preserve">
+    <value>What to count</value>
+  </data>
+  <data name="Count.ScopeCategory" xml:space="preserve">
+    <value>A category</value>
+  </data>
+  <data name="Count.ScopeProducts" xml:space="preserve">
+    <value>Picked products</value>
+  </data>
+  <data name="Count.ScopeAll" xml:space="preserve">
+    <value>Everything</value>
+  </data>
+  <data name="Count.Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Count.PickCategory" xml:space="preserve">
+    <value>Pick a category</value>
+  </data>
+  <data name="Count.CategoryRequired" xml:space="preserve">
+    <value>Pick the category to count.</value>
+  </data>
+  <data name="Count.Products" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="Count.AddProduct" xml:space="preserve">
+    <value>Add a product to count</value>
+  </data>
+  <data name="Count.AddProductPlaceholder" xml:space="preserve">
+    <value>Scan or search products to add</value>
+  </data>
+  <data name="Count.RemoveProduct" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="Count.ProductsRequired" xml:space="preserve">
+    <value>Add at least one product.</value>
+  </data>
+  <data name="Count.AllHint" xml:space="preserve">
+    <value>Every active product is added to the count.</value>
+  </data>
+  <data name="Count.SellingContinues" xml:space="preserve">
+    <value>Selling continues during the count; sales between the start and each line's count are adjusted for.</value>
+  </data>
+  <data name="Count.Start" xml:space="preserve">
+    <value>Start count</value>
+  </data>
+  <data name="Count.Overlap" xml:space="preserve">
+    <value>Some of these products are already in a count that is in progress.</value>
+  </data>
+  <data name="Count.StartedBanner" xml:space="preserve">
+    <value>Count #{0} started with {1} products.</value>
+  </data>
+  <data name="Count.PostTitle" xml:space="preserve">
+    <value>Post count #{0}?</value>
+  </data>
+  <data name="Count.PostBody" xml:space="preserve">
+    <value>Stock is set to what you counted for {0} products. Total variance at cost: {1}.</value>
+  </data>
+  <data name="Count.PostBodySkipped" xml:space="preserve">
+    <value>Stock is set to what you counted for {0} products; {1} products not counted are left as they are. Total variance at cost: {2}.</value>
+  </data>
+  <data name="Count.PostConfirm" xml:space="preserve">
+    <value>Post variances</value>
+  </data>
+  <data name="Count.PostedBanner" xml:space="preserve">
+    <value>Count #{0} posted · {1} products adjusted.</value>
+  </data>
+  <data name="Count.CancelTitle" xml:space="preserve">
+    <value>Cancel count #{0}?</value>
+  </data>
+  <data name="Count.CancelBody" xml:space="preserve">
+    <value>What has been counted is discarded and stock stays as it is.</value>
+  </data>
+  <data name="Count.CancelConfirm" xml:space="preserve">
+    <value>Cancel count</value>
+  </data>
+  <data name="Count.KeepCounting" xml:space="preserve">
+    <value>Keep counting</value>
+  </data>
+  <data name="Count.CancelledBanner" xml:space="preserve">
+    <value>Count #{0} cancelled.</value>
+  </data>
+  <data name="Move.Pick" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Move.PickPlaceholder" xml:space="preserve">
+    <value>Search or scan a product</value>
+  </data>
+  <data name="Move.OnHandNow" xml:space="preserve">
+    <value>On hand now</value>
+  </data>
+  <data name="Move.EmptyTitle" xml:space="preserve">
+    <value>Pick a product</value>
+  </data>
+  <data name="Move.EmptyBody" xml:space="preserve">
+    <value>Search or scan a product to see every sale, delivery and adjustment that changed its stock.</value>
+  </data>
+  <data name="Move.NoneTitle" xml:space="preserve">
+    <value>No movements yet</value>
+  </data>
+  <data name="Move.NoneBody" xml:space="preserve">
+    <value>This product's stock hasn't changed since it was added.</value>
+  </data>
+  <data name="Move.Table" xml:space="preserve">
+    <value>Stock movements of {0}</value>
+  </data>
+  <data name="Move.ColDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Move.ColType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Move.ColRef" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="Move.ColIn" xml:space="preserve">
+    <value>In</value>
+  </data>
+  <data name="Move.ColOut" xml:space="preserve">
+    <value>Out</value>
+  </data>
+  <data name="Move.ColBalance" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="Move.ColBy" xml:space="preserve">
+    <value>By</value>
+  </data>
+  <data name="Move.Opening" xml:space="preserve">
+    <value>Opening</value>
+  </data>
+  <data name="Move.Sale" xml:space="preserve">
+    <value>Sale</value>
+  </data>
+  <data name="Move.Adjust" xml:space="preserve">
+    <value>Adjustment</value>
+  </data>
+  <data name="Move.StockIn" xml:space="preserve">
+    <value>Stock in</value>
+  </data>
+  <data name="Move.CountVariance" xml:space="preserve">
+    <value>Count</value>
+  </data>
+  <data name="Move.WriteOff" xml:space="preserve">
+    <value>Write-off</value>
+  </data>
+  <data name="Expiry.Expired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="Expiry.Within7" xml:space="preserve">
+    <value>Within 7 days</value>
+  </data>
+  <data name="Expiry.Within30" xml:space="preserve">
+    <value>Within 30 days</value>
+  </data>
+  <data name="Expiry.Lots" xml:space="preserve">
+    <value>{0} lots</value>
+  </data>
+  <data name="Expiry.ExpiredSub" xml:space="preserve">
+    <value>{0} at cost · pull from shelf</value>
+  </data>
+  <data name="Expiry.Within7Sub" xml:space="preserve">
+    <value>Mark down or return to supplier</value>
+  </data>
+  <data name="Expiry.Within30Sub" xml:space="preserve">
+    <value>Move to the front of the shelf</value>
+  </data>
+  <data name="Expiry.Table" xml:space="preserve">
+    <value>Lots expiring soon</value>
+  </data>
+  <data name="Expiry.ColProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Expiry.ColLot" xml:space="preserve">
+    <value>Lot · received</value>
+  </data>
+  <data name="Expiry.ColQty" xml:space="preserve">
+    <value>Qty left</value>
+  </data>
+  <data name="Expiry.ColExpires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="Expiry.ColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Expiry.ColAction" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Expiry.Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Expiry.OneDay" xml:space="preserve">
+    <value>1 day</value>
+  </data>
+  <data name="Expiry.Days" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="Expiry.WriteOff" xml:space="preserve">
+    <value>Write off</value>
+  </data>
+  <data name="Expiry.MarkDown" xml:space="preserve">
+    <value>Mark down</value>
+  </data>
+  <data name="Expiry.SellFirst" xml:space="preserve">
+    <value>Sell first</value>
+  </data>
+  <data name="Expiry.NoneTitle" xml:space="preserve">
+    <value>Nothing expiring in the next 30 days</value>
+  </data>
+  <data name="Expiry.NoneBody" xml:space="preserve">
+    <value>Lots of products that track expiry show up here a month before their date.</value>
+  </data>
+  <data name="Expiry.ConfirmTitle" xml:space="preserve">
+    <value>Write off this lot?</value>
+  </data>
+  <data name="Expiry.ConfirmBody" xml:space="preserve">
+    <value>{0} of {1} leave stock as expired. {2} at cost is written off.</value>
+  </data>
+  <data name="Expiry.PinTitle" xml:space="preserve">
+    <value>Approve write-off</value>
+  </data>
+  <data name="Expiry.PinSubject" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Expiry.PinDetail" xml:space="preserve">
+    <value>Expired stock, {0} at cost</value>
+  </data>
+  <data name="Expiry.PinApprove" xml:space="preserve">
+    <value>Approve write-off · Enter</value>
+  </data>
+  <data name="Expiry.WrittenOff" xml:space="preserve">
+    <value>{0} · wrote off {1} of {2} ({3} at cost).</value>
+  </data>
+  <data name="Expiry.NeedsPinNow" xml:space="preserve">
+    <value>Writing off needs a manager PIN for your role. Reload the page and try again.</value>
+  </data>
+  <data name="Suppliers.Title" xml:space="preserve">
+    <value>Suppliers + POs · Mini Grocery POS</value>
+  </data>
+  <data name="Suppliers.Heading" xml:space="preserve">
+    <value>Suppliers + purchase orders</value>
+  </data>
+  <data name="Suppliers.Sub" xml:space="preserve">
+    <value>{0} suppliers · {1} open POs · {2} on order</value>
+  </data>
+  <data name="Suppliers.AddSupplier" xml:space="preserve">
+    <value>+ Supplier</value>
+  </data>
+  <data name="Suppliers.NewPo" xml:space="preserve">
+    <value>+ New PO</value>
+  </data>
+  <data name="Suppliers.NewPoFor" xml:space="preserve">
+    <value>New PO for {0}</value>
+  </data>
+  <data name="Suppliers.List" xml:space="preserve">
+    <value>Suppliers</value>
+  </data>
+  <data name="Suppliers.Open" xml:space="preserve">
+    <value>{0} open</value>
+  </data>
+  <data name="Suppliers.OpenNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Suppliers.Edit" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="Suppliers.EditShort" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Suppliers.Delivers" xml:space="preserve">
+    <value>delivers {0}</value>
+  </data>
+  <data name="Suppliers.Inactive" xml:space="preserve">
+    <value>inactive</value>
+  </data>
+  <data name="Suppliers.NoneTitle" xml:space="preserve">
+    <value>Add your suppliers</value>
+  </data>
+  <data name="Suppliers.NoneBody" xml:space="preserve">
+    <value>Suppliers you order from, with their phone, email and terms. Products remember who they usually come from.</value>
+  </data>
+  <data name="Suppliers.PoSection" xml:space="preserve">
+    <value>Purchase order</value>
+  </data>
+  <data name="Suppliers.NoOpenTitle" xml:space="preserve">
+    <value>No open purchase orders with {0}</value>
+  </data>
+  <data name="Suppliers.NoOpenBody" xml:space="preserve">
+    <value>Start a PO to order low-stock items from this supplier.</value>
+  </data>
+  <data name="Suppliers.Recent" xml:space="preserve">
+    <value>Recent POs with this supplier</value>
+  </data>
+  <data name="Suppliers.RecentNone" xml:space="preserve">
+    <value>No purchase orders with this supplier yet.</value>
+  </data>
+  <data name="Suppliers.RecentExpected" xml:space="preserve">
+    <value>{0} · expected {1}</value>
+  </data>
+  <data name="Supplier.AddTitle" xml:space="preserve">
+    <value>Add supplier</value>
+  </data>
+  <data name="Supplier.EditTitle" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="Supplier.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Supplier.Categories" xml:space="preserve">
+    <value>What they supply</value>
+  </data>
+  <data name="Supplier.CategoriesPlaceholder" xml:space="preserve">
+    <value>e.g. Noodles, canned, household</value>
+  </data>
+  <data name="Supplier.Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Supplier.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Supplier.EmailHint" xml:space="preserve">
+    <value>Used to email purchase orders.</value>
+  </data>
+  <data name="Supplier.Delivery" xml:space="preserve">
+    <value>Delivery days</value>
+  </data>
+  <data name="Supplier.DeliveryPlaceholder" xml:space="preserve">
+    <value>e.g. Tue + Fri</value>
+  </data>
+  <data name="Supplier.Terms" xml:space="preserve">
+    <value>Payment terms</value>
+  </data>
+  <data name="Supplier.TermsPlaceholder" xml:space="preserve">
+    <value>e.g. 30-day terms</value>
+  </data>
+  <data name="Supplier.Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Supplier.Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Supplier.Add" xml:space="preserve">
+    <value>Add supplier</value>
+  </data>
+  <data name="Supplier.Save" xml:space="preserve">
+    <value>Save supplier</value>
+  </data>
+  <data name="Supplier.Duplicate" xml:space="preserve">
+    <value>Another supplier already has this name.</value>
+  </data>
+  <data name="Po.NewNumber" xml:space="preserve">
+    <value>New PO</value>
+  </data>
+  <data name="Po.Supplier" xml:space="preserve">
+    <value>Supplier</value>
+  </data>
+  <data name="Po.PickSupplier" xml:space="preserve">
+    <value>Pick a supplier</value>
+  </data>
+  <data name="Po.SupplierRequired" xml:space="preserve">
+    <value>Pick the supplier to order from.</value>
+  </data>
+  <data name="Po.Steps" xml:space="preserve">
+    <value>PO status</value>
+  </data>
+  <data name="Po.Step" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Po.Suggest" xml:space="preserve">
+    <value>{0} low-stock items usually come from this supplier. Quantities are set to reach each reorder qty.</value>
+  </data>
+  <data name="Po.SuggestAdd" xml:space="preserve">
+    <value>Add to this PO</value>
+  </data>
+  <data name="Po.SuggestAdded" xml:space="preserve">
+    <value>Added to this PO</value>
+  </data>
+  <data name="Po.Lines" xml:space="preserve">
+    <value>Order lines</value>
+  </data>
+  <data name="Po.ColProduct" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Po.ColOnHand" xml:space="preserve">
+    <value>On hand</value>
+  </data>
+  <data name="Po.ColOrder" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="Po.ColCost" xml:space="preserve">
+    <value>Cost / unit</value>
+  </data>
+  <data name="Po.ColTotal" xml:space="preserve">
+    <value>Line total</value>
+  </data>
+  <data name="Po.QtyOf" xml:space="preserve">
+    <value>Order quantity of {0}</value>
+  </data>
+  <data name="Po.UnitOf" xml:space="preserve">
+    <value>Order unit for {0}</value>
+  </data>
+  <data name="Po.CostOf" xml:space="preserve">
+    <value>Cost per unit of {0}</value>
+  </data>
+  <data name="Po.RemoveLine" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="Po.NoteOut" xml:space="preserve">
+    <value>Out of stock</value>
+  </data>
+  <data name="Po.NoteLow" xml:space="preserve">
+    <value>Low · reorder at {0}</value>
+  </data>
+  <data name="Po.AddedBy" xml:space="preserve">
+    <value>Added by {0}</value>
+  </data>
+  <data name="Po.ReceivedSoFar" xml:space="preserve">
+    <value>{0} received</value>
+  </data>
+  <data name="Po.NoLinesTitle" xml:space="preserve">
+    <value>No items on this PO yet</value>
+  </data>
+  <data name="Po.NoLinesBody" xml:space="preserve">
+    <value>Add the suggested low-stock items, or search and scan products below.</value>
+  </data>
+  <data name="Po.AddProduct" xml:space="preserve">
+    <value>Add a product to this PO</value>
+  </data>
+  <data name="Po.AddProductPlaceholder" xml:space="preserve">
+    <value>+ Add product · search or scan</value>
+  </data>
+  <data name="Po.Expected" xml:space="preserve">
+    <value>Expected delivery</value>
+  </data>
+  <data name="Po.FootExpected" xml:space="preserve">
+    <value>Expected delivery {0} · send by email or print</value>
+  </data>
+  <data name="Po.FootNoDate" xml:space="preserve">
+    <value>Set an expected delivery date · send by email or print</value>
+  </data>
+  <data name="Po.FootSentExpected" xml:space="preserve">
+    <value>Sent {0} · expected {1}</value>
+  </data>
+  <data name="Po.FootSent" xml:space="preserve">
+    <value>Sent {0}</value>
+  </data>
+  <data name="Po.FootExpectedOnly" xml:space="preserve">
+    <value>Expected {0}</value>
+  </data>
+  <data name="Po.Total" xml:space="preserve">
+    <value>PO total</value>
+  </data>
+  <data name="Po.Print" xml:space="preserve">
+    <value>Print PO</value>
+  </data>
+  <data name="Po.Receive" xml:space="preserve">
+    <value>Receive items</value>
+  </data>
+  <data name="Po.SaveDraft" xml:space="preserve">
+    <value>Save draft</value>
+  </data>
+  <data name="Po.Saved" xml:space="preserve">
+    <value>{0} saved as a draft.</value>
+  </data>
+  <data name="Po.Send" xml:space="preserve">
+    <value>Send to supplier</value>
+  </data>
+  <data name="Po.Resend" xml:space="preserve">
+    <value>Resend email</value>
+  </data>
+  <data name="Po.CancelPo" xml:space="preserve">
+    <value>Cancel PO</value>
+  </data>
+  <data name="Po.FixErrors" xml:space="preserve">
+    <value>Check the highlighted fields.</value>
+  </data>
+  <data name="Po.QtyInvalid" xml:space="preserve">
+    <value>Enter a quantity above 0.</value>
+  </data>
+  <data name="Po.CostInvalid" xml:space="preserve">
+    <value>Enter a cost of 0 or more.</value>
+  </data>
+  <data name="Po.NotDraft" xml:space="preserve">
+    <value>Only draft POs can be changed.</value>
+  </data>
+  <data name="Po.NotFound" xml:space="preserve">
+    <value>That purchase order could not be found.</value>
+  </data>
+  <data name="Po.ProductsFailed" xml:space="preserve">
+    <value>Some product details could not be loaded. Check the connection and try again.</value>
+  </data>
+  <data name="Po.SendTitle" xml:space="preserve">
+    <value>Send {0}</value>
+  </data>
+  <data name="Po.SendBody" xml:space="preserve">
+    <value>The PO is marked as sent to {0}. You can still print it.</value>
+  </data>
+  <data name="Po.ResendBody" xml:space="preserve">
+    <value>The PO is emailed to the supplier again.</value>
+  </data>
+  <data name="Po.SendEmail" xml:space="preserve">
+    <value>Email the PO to the supplier</value>
+  </data>
+  <data name="Po.SendEmailTo" xml:space="preserve">
+    <value>To {0}</value>
+  </data>
+  <data name="Po.SendNoEmail" xml:space="preserve">
+    <value>This supplier has no email address. Add one in Edit supplier to send POs by email.</value>
+  </data>
+  <data name="Po.SendConfirm" xml:space="preserve">
+    <value>Mark as sent</value>
+  </data>
+  <data name="Po.SendConfirmEmail" xml:space="preserve">
+    <value>Send email</value>
+  </data>
+  <data name="Po.ResendConfirm" xml:space="preserve">
+    <value>Resend email</value>
+  </data>
+  <data name="Po.SendConflict" xml:space="preserve">
+    <value>This PO can't be sent: it needs at least one item and must still be a draft.</value>
+  </data>
+  <data name="Po.SentEmail" xml:space="preserve">
+    <value>{0} sent. The email to {1} goes out in a moment.</value>
+  </data>
+  <data name="Po.SentMarked" xml:space="preserve">
+    <value>{0} marked as sent.</value>
+  </data>
+  <data name="Po.CancelTitle" xml:space="preserve">
+    <value>Cancel {0}?</value>
+  </data>
+  <data name="Po.CancelBody" xml:space="preserve">
+    <value>The supplier won't deliver against a cancelled PO. Items already received stay in stock.</value>
+  </data>
+  <data name="Po.CancelConfirm" xml:space="preserve">
+    <value>Cancel PO</value>
+  </data>
+  <data name="Po.KeepPo" xml:space="preserve">
+    <value>Keep PO</value>
+  </data>
+  <data name="Po.Cancelled" xml:space="preserve">
+    <value>{0} cancelled.</value>
+  </data>
+  <data name="Po.CancelConflict" xml:space="preserve">
+    <value>Only draft or sent POs can be cancelled.</value>
+  </data>
+  <data name="Po.Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Po.PackOf" xml:space="preserve">
+    <value>of {0}</value>
+  </data>
+  <data name="Po.PrintHeading" xml:space="preserve">
+    <value>PURCHASE ORDER</value>
+  </data>
+  <data name="Po.PrintDate" xml:space="preserve">
+    <value>Date: {0}</value>
+  </data>
+  <data name="Po.PrintSupplier" xml:space="preserve">
+    <value>Supplier</value>
+  </data>
+  <data name="Po.PrintTerms" xml:space="preserve">
+    <value>Payment terms</value>
+  </data>
+  <data name="Po.PrintExpected" xml:space="preserve">
+    <value>Expected delivery</value>
+  </data>
+  <data name="Po.PrintSku" xml:space="preserve">
+    <value>SKU</value>
+  </data>
+  <data name="Po.PrintTin" xml:space="preserve">
+    <value>VAT Reg TIN: {0}</value>
+  </data>
+  <data name="Po.PrintPreparedBy" xml:space="preserve">
+    <value>Prepared by {0}</value>
+  </data>
+  <data name="Po.PrintReceivedBy" xml:space="preserve">
+    <value>Received by (supplier)</value>
+  </data>
+  <data name="PoStatus.Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="PoStatus.Sent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="PoStatus.PartlyReceived" xml:space="preserve">
+    <value>Partly received</value>
+  </data>
+  <data name="PoStatus.Received" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="PoStatus.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Labels.Title" xml:space="preserve">
+    <value>Barcode labels · Mini Grocery POS</value>
+  </data>
+  <data name="Labels.Heading" xml:space="preserve">
+    <value>Barcode labels</value>
+  </data>
+  <data name="Labels.Count" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Labels.Print" xml:space="preserve">
+    <value>Print {0} labels · Ctrl+P</value>
+  </data>
+  <data name="Labels.PrintTitle" xml:space="preserve">
+    <value>Labels</value>
+  </data>
+  <data name="Labels.Printed" xml:space="preserve">
+    <value>Sent {0} labels to the printer ({1}).</value>
+  </data>
+  <data name="Labels.Products" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="Labels.AddOrScan" xml:space="preserve">
+    <value>+ Add or scan</value>
+  </data>
+  <data name="Labels.AddPlaceholder" xml:space="preserve">
+    <value>Scan a barcode or type a product name</value>
+  </data>
+  <data name="Labels.EmptyTitle" xml:space="preserve">
+    <value>Pick products to label</value>
+  </data>
+  <data name="Labels.EmptyBody" xml:space="preserve">
+    <value>Select products in Products and choose Print labels, or add them here by name or barcode.</value>
+  </data>
+  <data name="Labels.NoBarcode" xml:space="preserve">
+    <value>No barcode — generate one in Products</value>
+  </data>
+  <data name="Labels.NoBarcodeShort" xml:space="preserve">
+    <value>No barcode</value>
+  </data>
+  <data name="Labels.MissingWarn" xml:space="preserve">
+    <value>{0} products have no barcode. Their labels print without bars until you generate one in Products.</value>
+  </data>
+  <data name="Labels.Fewer" xml:space="preserve">
+    <value>Fewer copies of {0}</value>
+  </data>
+  <data name="Labels.More" xml:space="preserve">
+    <value>More copies of {0}</value>
+  </data>
+  <data name="Labels.CopiesOf" xml:space="preserve">
+    <value>{1} copies of {0}</value>
+  </data>
+  <data name="Labels.Remove" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="Labels.Size" xml:space="preserve">
+    <value>Label size</value>
+  </data>
+  <data name="Labels.Size38" xml:space="preserve">
+    <value>38 × 25 mm roll</value>
+  </data>
+  <data name="Labels.Size38Sub" xml:space="preserve">
+    <value>Thermal label printer · item stickers</value>
+  </data>
+  <data name="Labels.Size50" xml:space="preserve">
+    <value>50 × 30 mm roll</value>
+  </data>
+  <data name="Labels.Size50Sub" xml:space="preserve">
+    <value>Thermal label printer · bigger price</value>
+  </data>
+  <data name="Labels.SizeA4" xml:space="preserve">
+    <value>A4 sheet · 3 × 8</value>
+  </data>
+  <data name="Labels.SizeA4Sub" xml:space="preserve">
+    <value>Regular printer · 70 × 37 mm sticker paper</value>
+  </data>
+  <data name="Labels.SizeShelf" xml:space="preserve">
+    <value>Shelf price tag</value>
+  </data>
+  <data name="Labels.SizeShelfSub" xml:space="preserve">
+    <value>A4 cut sheet · price first</value>
+  </data>
+  <data name="Labels.ShowTier" xml:space="preserve">
+    <value>Show wholesale price</value>
+  </data>
+  <data name="Labels.Tier" xml:space="preserve">
+    <value>{0}+ {1}</value>
+  </data>
+  <data name="Labels.Preview" xml:space="preserve">
+    <value>Print preview</value>
+  </data>
+  <data name="Labels.PreviewOf" xml:space="preserve">
+    <value>Preview · {0}</value>
+  </data>
+  <data name="Labels.PreviewEmpty" xml:space="preserve">
+    <value>Add products and copies to see the labels here.</value>
+  </data>
+  <data name="Labels.AndMore" xml:space="preserve">
+    <value>and {0} more</value>
+  </data>
+  <data name="Products.PrintLabels" xml:space="preserve">
+    <value>Print labels</value>
+  </data>
+  <data name="Products.ChangeCategory" xml:space="preserve">
+    <value>Change category</value>
+  </data>
+  <data name="Products.CreatePo" xml:space="preserve">
+    <value>Create PO</value>
+  </data>
+  <data name="Products.CategoryTitle" xml:space="preserve">
+    <value>Change category of {0} products</value>
+  </data>
+  <data name="Products.CategoryApply" xml:space="preserve">
+    <value>Change category</value>
+  </data>
+  <data name="Products.CategoryMoved" xml:space="preserve">
+    <value>Moved {0} products to {1}.</value>
+  </data>
+  <data name="Products.CategoryCleared" xml:space="preserve">
+    <value>Removed the category from {0} products.</value>
+  </data>
+  <data name="ProductEdit.NewCategory" xml:space="preserve">
+    <value>+ New category</value>
+  </data>
+  <data name="ProductEdit.NewCategoryName" xml:space="preserve">
+    <value>New category name</value>
+  </data>
+  <data name="ProductEdit.AddCategory" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="ProductEdit.CategoryNameRequired" xml:space="preserve">
+    <value>Type a name for the category.</value>
+  </data>
+  <data name="ProductEdit.CategoryExists" xml:space="preserve">
+    <value>A category with this name already exists.</value>
+  </data>
+  <data name="ProductEdit.PreferredSupplier" xml:space="preserve">
+    <value>Preferred supplier</value>
+  </data>
+  <data name="ProductEdit.NoSupplier" xml:space="preserve">
+    <value>No preferred supplier</value>
+  </data>
+  <data name="ProductEdit.CurrentSupplier" xml:space="preserve">
+    <value>Current supplier</value>
+  </data>
+  <data name="ProductEdit.SupplierHint" xml:space="preserve">
+    <value>Purchase orders to this supplier suggest this product when it runs low.</value>
+  </data>
+  <data name="ProductEdit.SuppliersUnavailable" xml:space="preserve">
+    <value>Suppliers could not be loaded; the current choice is kept.</value>
+  </data>
+  <data name="Expiry.OneLot" xml:space="preserve">
+    <value>1 lot</value>
+  </data>
+  <data name="Labels.NProducts" xml:space="preserve">
+    <value>{0} products</value>
+  </data>
+  <data name="Labels.OneProduct" xml:space="preserve">
+    <value>1 product</value>
+  </data>
+  <data name="Labels.NLabels" xml:space="preserve">
+    <value>{0} labels</value>
+  </data>
+  <data name="Labels.OneLabel" xml:space="preserve">
+    <value>1 label</value>
+  </data>
+  <data name="Labels.PrintOne" xml:space="preserve">
+    <value>Print 1 label · Ctrl+P</value>
+  </data>
+  <data name="Labels.MissingWarnOne" xml:space="preserve">
+    <value>1 product has no barcode. Its labels print without bars until you generate one in Products.</value>
+  </data>
+  <data name="Labels.PrintedOne" xml:space="preserve">
+    <value>Sent 1 label to the printer ({0}).</value>
+  </data>
+  <data name="Po.SuggestOne" xml:space="preserve">
+    <value>1 low-stock item usually comes from this supplier. The quantity is set to reach its reorder qty.</value>
+  </data>
+  <data name="Po.ThisPo" xml:space="preserve">
+    <value>this PO</value>
+  </data>
+  <data name="Products.CategoryTitleOne" xml:space="preserve">
+    <value>Change category of 1 product</value>
+  </data>
+  <data name="Products.CategoryMovedOne" xml:space="preserve">
+    <value>Moved 1 product to {0}.</value>
+  </data>
+  <data name="Products.CategoryClearedOne" xml:space="preserve">
+    <value>Removed the category from 1 product.</value>
+  </data>
+  <data name="StockIn.PostedOne" xml:space="preserve">
+    <value>{0} posted to stock · 1 line · {1} at cost.</value>
+  </data>
+  <data name="Count.PostedBannerOne" xml:space="preserve">
+    <value>Count #{0} posted · 1 product adjusted.</value>
+  </data>
+  <data name="Count.StartedBannerOne" xml:space="preserve">
+    <value>Count #{0} started with 1 product.</value>
+  </data>
+  <data name="Inventory.ReadOnly" xml:space="preserve">
+    <value>View only: your role can look at stock and record adjustments with a manager PIN. Receiving, counts and lot flags need “Receive and adjust stock” set to Allowed.</value>
+  </data>
+  <data name="StockIn.ReadOnlyTitle" xml:space="preserve">
+    <value>Receiving needs full stock access</value>
+  </data>
+  <data name="StockIn.ReadOnlyBody" xml:space="preserve">
+    <value>Ask a manager to receive this delivery, or ask the owner to allow “Receive and adjust stock” for your role in Settings.</value>
+  </data>
+  <data name="StockIn.NothingReceived" xml:space="preserve">
+    <value>Enter a received quantity for at least one item before posting.</value>
+  </data>
+  <data name="Expiry.FlagNeedsAllowed" xml:space="preserve">
+    <value>Marking lots needs “Receive and adjust stock” set to Allowed.</value>
+  </data>
+  <data name="Suppliers.ReadOnly" xml:space="preserve">
+    <value>View only: changing suppliers and purchase orders needs “Receive and adjust stock” set to Allowed.</value>
+  </data>
+  <data name="Suppliers.ReadOnlyNewTitle" xml:space="preserve">
+    <value>Purchase orders are view only for your role</value>
+  </data>
+  <data name="Perm.PaidOut" xml:space="preserve">
+    <value>Paid-out from the drawer</value>
+  </data>
+  <data name="Perm.EndOfDay" xml:space="preserve">
+    <value>End-of-day Z-reading</value>
+  </data>
+  <data name="Move.Return" xml:space="preserve">
+    <value>Return</value>
+  </data>
+  <data name="Receipt.ScPwdType" xml:space="preserve">
+    <value>ID type: {0}</value>
+  </data>
+  <data name="Discount.IdSenior" xml:space="preserve">
+    <value>Senior citizen</value>
+  </data>
+  <data name="Discount.IdPwd" xml:space="preserve">
+    <value>PWD</value>
+  </data>
+  <data name="Discount.IdType" xml:space="preserve">
+    <value>ID shown</value>
+  </data>
+  <data name="Discount.IdTypeRequired" xml:space="preserve">
+    <value>Pick Senior citizen or PWD.</value>
+  </data>
+  <data name="Shift.Refunds" xml:space="preserve">
+    <value>Refunds ({0})</value>
+  </data>
+  <data name="Shift.NonCashRefunds" xml:space="preserve">
+    <value>Non-cash refunds</value>
+  </data>
+  <data name="Slip.ApprovedBy" xml:space="preserve">
+    <value>Approved by</value>
+  </data>
+  <data name="RefundSlip.Title" xml:space="preserve">
+    <value>REFUND SLIP</value>
+  </data>
+  <data name="RefundSlip.No" xml:space="preserve">
+    <value>RF No.</value>
+  </data>
+  <data name="RefundSlip.OriginalSi" xml:space="preserve">
+    <value>Original SI No.</value>
+  </data>
+  <data name="RefundSlip.SaleDate" xml:space="preserve">
+    <value>Sale date</value>
+  </data>
+  <data name="RefundSlip.DiscountShare" xml:space="preserve">
+    <value>Less discount share</value>
+  </data>
+  <data name="RefundSlip.Total" xml:space="preserve">
+    <value>REFUND</value>
+  </data>
+  <data name="RefundSlip.Method" xml:space="preserve">
+    <value>Refunded by</value>
+  </data>
+  <data name="RefundSlip.Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="RefundSlip.Restocked" xml:space="preserve">
+    <value>Returned to stock</value>
+  </data>
+  <data name="RefundSlip.CustomerSign" xml:space="preserve">
+    <value>Customer signature:</value>
+  </data>
+  <data name="RefundSlip.KeepWithInvoice" xml:space="preserve">
+    <value>Keep this slip with the sales invoice.</value>
+  </data>
+  <data name="PaidOutSlip.Title" xml:space="preserve">
+    <value>PAID OUT</value>
+  </data>
+  <data name="PaidOutSlip.Amount" xml:space="preserve">
+    <value>AMOUNT</value>
+  </data>
+  <data name="PaidOutSlip.ReceivedBy" xml:space="preserve">
+    <value>Received by:</value>
+  </data>
+  <data name="ZReading.Title" xml:space="preserve">
+    <value>Z-READING · END OF DAY</value>
+  </data>
+  <data name="ZReading.Preview" xml:space="preserve">
+    <value>PREVIEW · NOT SAVED</value>
+  </data>
+  <data name="ZReading.ZCounter" xml:space="preserve">
+    <value>Z counter</value>
+  </data>
+  <data name="ZReading.ResetCounter" xml:space="preserve">
+    <value>Reset counter</value>
+  </data>
+  <data name="ZReading.BusinessDate" xml:space="preserve">
+    <value>Business date</value>
+  </data>
+  <data name="ZReading.ReportDate" xml:space="preserve">
+    <value>Report date</value>
+  </data>
+  <data name="ZReading.Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="ZReading.End" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="ZReading.BeginSi" xml:space="preserve">
+    <value>Beg. SI No.</value>
+  </data>
+  <data name="ZReading.EndSi" xml:space="preserve">
+    <value>End SI No.</value>
+  </data>
+  <data name="ZReading.BeginReturn" xml:space="preserve">
+    <value>Beg. return No.</value>
+  </data>
+  <data name="ZReading.EndReturn" xml:space="preserve">
+    <value>End return No.</value>
+  </data>
+  <data name="ZReading.Returns" xml:space="preserve">
+    <value>Returns</value>
+  </data>
+  <data name="ZReading.Shifts" xml:space="preserve">
+    <value>Shifts closed</value>
+  </data>
+  <data name="ZReading.Accumulated" xml:space="preserve">
+    <value>ACCUMULATED SALES</value>
+  </data>
+  <data name="ZReading.PreviousAccumulated" xml:space="preserve">
+    <value>Previous reading</value>
+  </data>
+  <data name="ZReading.SalesForTheDay" xml:space="preserve">
+    <value>Sales for the day</value>
+  </data>
+  <data name="ZReading.PresentAccumulated" xml:space="preserve">
+    <value>Present reading</value>
+  </data>
+  <data name="ZReading.Breakdown" xml:space="preserve">
+    <value>BREAKDOWN OF SALES</value>
+  </data>
+  <data name="ZReading.Gross" xml:space="preserve">
+    <value>Gross amount</value>
+  </data>
+  <data name="ZReading.LessDiscount" xml:space="preserve">
+    <value>Less discount</value>
+  </data>
+  <data name="ZReading.LessReturn" xml:space="preserve">
+    <value>Less return</value>
+  </data>
+  <data name="ZReading.LessVatAdjustment" xml:space="preserve">
+    <value>Less VAT adjustment</value>
+  </data>
+  <data name="ZReading.Net" xml:space="preserve">
+    <value>Net amount</value>
+  </data>
+  <data name="ZReading.Discounts" xml:space="preserve">
+    <value>DISCOUNT SUMMARY</value>
+  </data>
+  <data name="ZReading.SeniorDiscount" xml:space="preserve">
+    <value>SC discount ({0})</value>
+  </data>
+  <data name="ZReading.PwdDiscount" xml:space="preserve">
+    <value>PWD discount ({0})</value>
+  </data>
+  <data name="ZReading.UnspecifiedDiscount" xml:space="preserve">
+    <value>SC/PWD, ID type not recorded</value>
+  </data>
+  <data name="ZReading.OtherDiscount" xml:space="preserve">
+    <value>Other discount</value>
+  </data>
+  <data name="ZReading.VatAdjustments" xml:space="preserve">
+    <value>VAT ADJUSTMENT</value>
+  </data>
+  <data name="ZReading.SeniorVat" xml:space="preserve">
+    <value>SC VAT exemption</value>
+  </data>
+  <data name="ZReading.PwdVat" xml:space="preserve">
+    <value>PWD VAT exemption</value>
+  </data>
+  <data name="ZReading.UnspecifiedVat" xml:space="preserve">
+    <value>SC/PWD VAT exemption, not recorded</value>
+  </data>
+  <data name="ZReading.VatOnReturns" xml:space="preserve">
+    <value>VAT on returns</value>
+  </data>
+  <data name="ZReading.Transactions" xml:space="preserve">
+    <value>TRANSACTION SUMMARY</value>
+  </data>
+  <data name="ZReading.RefundBy" xml:space="preserve">
+    <value>{0} refunds ({1})</value>
+  </data>
+  <data name="ZReading.OpeningFund" xml:space="preserve">
+    <value>Opening fund</value>
+  </data>
+  <data name="ZReading.CashInDrawer" xml:space="preserve">
+    <value>Cash in drawer</value>
+  </data>
+  <data name="ZReading.ShortOver" xml:space="preserve">
+    <value>Short / over</value>
+  </data>
+  <data name="ZReading.PreparedBy" xml:space="preserve">
+    <value>Prepared by</value>
+  </data>
+  <data name="ZReading.Reprints" xml:space="preserve">
+    <value>Reprints</value>
+  </data>
+  <data name="Refund.ReasonDamaged" xml:space="preserve">
+    <value>Damaged / spoiled</value>
+  </data>
+  <data name="Refund.ReasonWrongItem" xml:space="preserve">
+    <value>Wrong item</value>
+  </data>
+  <data name="Refund.ReasonChangedMind" xml:space="preserve">
+    <value>Changed mind</value>
+  </data>
+  <data name="Find.DidYouMeanBefore" xml:space="preserve">
+    <value>Did you mean</value>
+  </data>
+  <data name="Find.DidYouMeanAfter" xml:space="preserve">
+    <value>?</value>
+  </data>
+  <data name="Find.UseSuggestion" xml:space="preserve">
+    <value>Use suggestion · Enter</value>
+  </data>
+  <data name="Menu.SalesHistory" xml:space="preserve">
+    <value>Sales history</value>
+  </data>
+  <data name="Menu.SalesHistorySub" xml:space="preserve">
+    <value>Today's sales on this counter · reprint or refund</value>
+  </data>
+  <data name="Menu.PaidOut" xml:space="preserve">
+    <value>Paid out</value>
+  </data>
+  <data name="Menu.PaidOutSub" xml:space="preserve">
+    <value>Take cash out for a store expense</value>
+  </data>
+  <data name="Menu.EndOfDay" xml:space="preserve">
+    <value>End of day</value>
+  </data>
+  <data name="Menu.EndOfDaySub" xml:space="preserve">
+    <value>Close the shift and run the Z-reading</value>
+  </data>
+  <data name="PaidOut.Title" xml:space="preserve">
+    <value>Paid out</value>
+  </data>
+  <data name="PaidOut.Intro" xml:space="preserve">
+    <value>Cash taken out of the drawer for a store expense. It comes off the expected cash at close.</value>
+  </data>
+  <data name="PaidOut.NeedsPin" xml:space="preserve">
+    <value>Manager PIN</value>
+  </data>
+  <data name="PaidOut.Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="PaidOut.AmountInvalid" xml:space="preserve">
+    <value>Enter an amount above ₱0.00.</value>
+  </data>
+  <data name="PaidOut.Description" xml:space="preserve">
+    <value>What is it for?</value>
+  </data>
+  <data name="PaidOut.DescriptionPlaceholder" xml:space="preserve">
+    <value>e.g. Ice delivery</value>
+  </data>
+  <data name="PaidOut.DescriptionRequired" xml:space="preserve">
+    <value>Describe the expense (at least 2 characters).</value>
+  </data>
+  <data name="PaidOut.NoteDrawer" xml:space="preserve">
+    <value>The drawer opens and a paid-out slip prints. Put the receipt from the supplier in the drawer.</value>
+  </data>
+  <data name="PaidOut.NoteNoDrawer" xml:space="preserve">
+    <value>A paid-out slip prints. Open the drawer with its key.</value>
+  </data>
+  <data name="PaidOut.Submit" xml:space="preserve">
+    <value>Pay out</value>
+  </data>
+  <data name="PaidOut.Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="PaidOut.PinTitle" xml:space="preserve">
+    <value>Approve paid-out</value>
+  </data>
+  <data name="PaidOut.PinSubject" xml:space="preserve">
+    <value>Paid out {0}</value>
+  </data>
+  <data name="PaidOut.PinApprove" xml:space="preserve">
+    <value>Approve paid-out</value>
+  </data>
+  <data name="PaidOut.Denied" xml:space="preserve">
+    <value>Your role can't take cash out of the drawer.</value>
+  </data>
+  <data name="PaidOut.Forbidden" xml:space="preserve">
+    <value>This paid-out needs a manager's approval.</value>
+  </data>
+  <data name="PaidOut.NoShift" xml:space="preserve">
+    <value>No shift is open on this counter.</value>
+  </data>
+  <data name="PaidOut.Done" xml:space="preserve">
+    <value>Paid out {0} · {1}</value>
+  </data>
+  <data name="PaidOut.PrintFailed" xml:space="preserve">
+    <value>The slip did not print.</value>
+  </data>
+  <data name="Refund.Title" xml:space="preserve">
+    <value>Refund from SI {0}</value>
+  </data>
+  <data name="Refund.Eyebrow" xml:space="preserve">
+    <value>Refund</value>
+  </data>
+  <data name="Refund.EyebrowPin" xml:space="preserve">
+    <value>Refund · needs manager PIN</value>
+  </data>
+  <data name="Refund.Today" xml:space="preserve">
+    <value>today</value>
+  </data>
+  <data name="Refund.SoldLine" xml:space="preserve">
+    <value>Sold {0} {1} by {2} · paid {3}</value>
+  </data>
+  <data name="Refund.Lines" xml:space="preserve">
+    <value>Items to refund</value>
+  </data>
+  <data name="Refund.PickLine" xml:space="preserve">
+    <value>Refund {0}</value>
+  </data>
+  <data name="Refund.Fewer" xml:space="preserve">
+    <value>Refund fewer {0}</value>
+  </data>
+  <data name="Refund.More" xml:space="preserve">
+    <value>Refund more {0}</value>
+  </data>
+  <data name="Refund.QtyOf" xml:space="preserve">
+    <value>Quantity of {0} to refund</value>
+  </data>
+  <data name="Refund.FullyRefunded" xml:space="preserve">
+    <value>Refunded</value>
+  </data>
+  <data name="Refund.Each" xml:space="preserve">
+    <value>{0} each</value>
+  </data>
+  <data name="Refund.EachTier" xml:space="preserve">
+    <value>{0} each ({1})</value>
+  </data>
+  <data name="Refund.QtyOfSold" xml:space="preserve">
+    <value>{0} of {1} {2}</value>
+  </data>
+  <data name="Refund.AlreadyRefunded" xml:space="preserve">
+    <value>{0} refunded before</value>
+  </data>
+  <data name="Refund.Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Refund.ReturnToStock" xml:space="preserve">
+    <value>Return item to stock (leave off for damaged)</value>
+  </data>
+  <data name="Refund.RefundIn" xml:space="preserve">
+    <value>Refund in {0}</value>
+  </data>
+  <data name="Refund.DiscountShare" xml:space="preserve">
+    <value>Includes the sale's discount share of {0}.</value>
+  </data>
+  <data name="Refund.PriceNote" xml:space="preserve">
+    <value>Refund uses the tier price paid ({0}), not today's retail price.</value>
+  </data>
+  <data name="Refund.PriceNoteNone" xml:space="preserve">
+    <value>Pick the items and quantities the customer is returning.</value>
+  </data>
+  <data name="Refund.DrawerNote" xml:space="preserve">
+    <value>Drawer opens after approval. A refund slip prints.</value>
+  </data>
+  <data name="Refund.Method" xml:space="preserve">
+    <value>Refund method</value>
+  </data>
+  <data name="Refund.MethodNotPaid" xml:space="preserve">
+    <value>The sale was not paid by {0}, or that amount is already refunded.</value>
+  </data>
+  <data name="Refund.WalletRef" xml:space="preserve">
+    <value>Reference no. (13 digits)</value>
+  </data>
+  <data name="Refund.WalletRefInvalid" xml:space="preserve">
+    <value>Enter the 13-digit reference number.</value>
+  </data>
+  <data name="Refund.CardRef" xml:space="preserve">
+    <value>Card refund reference</value>
+  </data>
+  <data name="Refund.CardRefInvalid" xml:space="preserve">
+    <value>Enter the card refund reference (4 to 40 characters).</value>
+  </data>
+  <data name="Refund.Approve" xml:space="preserve">
+    <value>Approve refund</value>
+  </data>
+  <data name="Refund.Submit" xml:space="preserve">
+    <value>Refund {0}</value>
+  </data>
+  <data name="Refund.Saving" xml:space="preserve">
+    <value>Refunding…</value>
+  </data>
+  <data name="Refund.PinTitle" xml:space="preserve">
+    <value>Approve refund</value>
+  </data>
+  <data name="Refund.PinSubject" xml:space="preserve">
+    <value>Refund {0} from SI {1}</value>
+  </data>
+  <data name="Refund.Denied" xml:space="preserve">
+    <value>Your role can't give refunds.</value>
+  </data>
+  <data name="Refund.Forbidden" xml:space="preserve">
+    <value>This refund needs a manager's approval.</value>
+  </data>
+  <data name="Refund.Conflict" xml:space="preserve">
+    <value>The refund could not be saved. Check the open shift and the amount, then try again.</value>
+  </data>
+  <data name="Sales.SiTitle" xml:space="preserve">
+    <value>SI {0}</value>
+  </data>
+  <data name="Sales.FullyRefunded" xml:space="preserve">
+    <value>Fully refunded</value>
+  </data>
+  <data name="Sales.Refunded" xml:space="preserve">
+    <value>{0} refunded</value>
+  </data>
+  <data name="Sales.Reprint" xml:space="preserve">
+    <value>Reprint receipt</value>
+  </data>
+  <data name="Sales.Refund" xml:space="preserve">
+    <value>Refund items</value>
+  </data>
+  <data name="Sales.RefundsTitle" xml:space="preserve">
+    <value>Refunds</value>
+  </data>
+  <data name="Sales.RfNo" xml:space="preserve">
+    <value>RF {0}</value>
+  </data>
+  <data name="Sales.ReprintShort" xml:space="preserve">
+    <value>Reprint</value>
+  </data>
+  <data name="Sales.ReprintRefundAria" xml:space="preserve">
+    <value>Reprint refund slip RF {0}</value>
+  </data>
+  <data name="Sales.NothingToRefund" xml:space="preserve">
+    <value>Everything on this sale is already refunded.</value>
+  </data>
+  <data name="CounterSales.Title" xml:space="preserve">
+    <value>Sales history · Mini Grocery POS</value>
+  </data>
+  <data name="CounterSales.Back" xml:space="preserve">
+    <value>Back to sale</value>
+  </data>
+  <data name="CounterSales.Heading" xml:space="preserve">
+    <value>Sales history</value>
+  </data>
+  <data name="CounterSales.Sub" xml:space="preserve">
+    <value>Today on {0}</value>
+  </data>
+  <data name="CounterSales.List" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="CounterSales.SearchPlaceholder" xml:space="preserve">
+    <value>Scan the receipt barcode or type the SI no.</value>
+  </data>
+  <data name="CounterSales.SearchingFor" xml:space="preserve">
+    <value>SI search: {0}</value>
+  </data>
+  <data name="CounterSales.ShowToday" xml:space="preserve">
+    <value>Show today</value>
+  </data>
+  <data name="CounterSales.NoneToday" xml:space="preserve">
+    <value>No sales yet today</value>
+  </data>
+  <data name="CounterSales.NoneTodayBody" xml:space="preserve">
+    <value>Sales rung up on this counter today show here.</value>
+  </data>
+  <data name="CounterSales.NoMatch" xml:space="preserve">
+    <value>No sale with SI "{0}"</value>
+  </data>
+  <data name="CounterSales.NoMatchBody" xml:space="preserve">
+    <value>Check the number on the receipt. Only this counter's sales are searched.</value>
+  </data>
+  <data name="CounterSales.More" xml:space="preserve">
+    <value>Showing the latest {0} of {1}. Search by SI no. to find an older sale.</value>
+  </data>
+  <data name="CounterSales.Detail" xml:space="preserve">
+    <value>Sale</value>
+  </data>
+  <data name="CounterSales.PickTitle" xml:space="preserve">
+    <value>Pick a sale</value>
+  </data>
+  <data name="CounterSales.PickBody" xml:space="preserve">
+    <value>Choose a sale on the left, or scan the barcode at the bottom of the receipt.</value>
+  </data>
+  <data name="CounterSales.Lines" xml:space="preserve">
+    <value>{0} lines</value>
+  </data>
+  <data name="CounterSales.Reprinted" xml:space="preserve">
+    <value>SI {0} reprinted.</value>
+  </data>
+  <data name="CounterSales.RefundReprinted" xml:space="preserve">
+    <value>Refund slip RF {0} reprinted.</value>
+  </data>
+  <data name="CounterSales.RefundDone" xml:space="preserve">
+    <value>Refunded {0} · RF {1}.</value>
+  </data>
+  <data name="CounterSales.SlipFailed" xml:space="preserve">
+    <value>The refund slip did not print; reprint it from the list.</value>
+  </data>
+  <data name="CounterSales.OpenDrawerByHand" xml:space="preserve">
+    <value>Open the drawer with its key.</value>
+  </data>
+  <data name="Reports.Transactions" xml:space="preserve">
+    <value>{0} transactions</value>
+  </data>
+  <data name="Reports.ShowTable" xml:space="preserve">
+    <value>Show as table</value>
+  </data>
+  <data name="Reports.HideTable" xml:space="preserve">
+    <value>Hide table</value>
+  </data>
+  <data name="Reports.ColDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Reports.ColNetSales" xml:space="preserve">
+    <value>Net sales</value>
+  </data>
+  <data name="Reports.ColTransactions" xml:space="preserve">
+    <value>Transactions</value>
+  </data>
+  <data name="Reports.ChartAria" xml:space="preserve">
+    <value>{0}: from {1} to {2}, between {3} and {4} a day</value>
+  </data>
+  <data name="Reports.PointAria" xml:space="preserve">
+    <value>{0}: {1} net sales, {2} transactions</value>
+  </data>
+  <data name="Nav.Reports" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="Reports.Title" xml:space="preserve">
+    <value>Reports · Mini Grocery POS</value>
+  </data>
+  <data name="Reports.Tabs" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="Reports.TabOverview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Reports.TabSales" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="Reports.TabZ" xml:space="preserve">
+    <value>Z-readings</value>
+  </data>
+  <data name="Reports.Heading" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="Reports.Range" xml:space="preserve">
+    <value>Date range</value>
+  </data>
+  <data name="Reports.RangeToday" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Reports.Range7" xml:space="preserve">
+    <value>7 days</value>
+  </data>
+  <data name="Reports.Range30" xml:space="preserve">
+    <value>30 days</value>
+  </data>
+  <data name="Reports.RangeCustom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Reports.Counter" xml:space="preserve">
+    <value>Counter</value>
+  </data>
+  <data name="Reports.AllCounters" xml:space="preserve">
+    <value>All counters</value>
+  </data>
+  <data name="Reports.AllCountersLower" xml:space="preserve">
+    <value>all counters</value>
+  </data>
+  <data name="Reports.Export" xml:space="preserve">
+    <value>Export CSV</value>
+  </data>
+  <data name="Reports.Exporting" xml:space="preserve">
+    <value>Exporting…</value>
+  </data>
+  <data name="Reports.ExportLines" xml:space="preserve">
+    <value>Sales lines</value>
+  </data>
+  <data name="Reports.ExportLinesSub" xml:space="preserve">
+    <value>One row per item sold, for the range and counter shown</value>
+  </data>
+  <data name="Reports.ExportDaily" xml:space="preserve">
+    <value>Daily summary</value>
+  </data>
+  <data name="Reports.ExportDailySub" xml:space="preserve">
+    <value>One row per day: totals, VAT and payment methods</value>
+  </data>
+  <data name="Reports.ExportFailed" xml:space="preserve">
+    <value>The export could not be downloaded.</value>
+  </data>
+  <data name="Reports.From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Reports.To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Reports.Apply" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Reports.CustomRequired" xml:space="preserve">
+    <value>Pick both dates.</value>
+  </data>
+  <data name="Reports.CustomOrder" xml:space="preserve">
+    <value>The start date is after the end date.</value>
+  </data>
+  <data name="Reports.CustomTooLong" xml:space="preserve">
+    <value>Pick a range of at most 366 days.</value>
+  </data>
+  <data name="Reports.RangeInvalidTitle" xml:space="preserve">
+    <value>That range can't be shown</value>
+  </data>
+  <data name="Reports.RangeInvalid" xml:space="preserve">
+    <value>Pick a range of at most 366 days, with the start before the end.</value>
+  </data>
+  <data name="Reports.Updated" xml:space="preserve">
+    <value>updated {0}</value>
+  </data>
+  <data name="Reports.TodayOn" xml:space="preserve">
+    <value>Today, {0}</value>
+  </data>
+  <data name="Reports.EmptyTodayTitle" xml:space="preserve">
+    <value>No sales yet today</value>
+  </data>
+  <data name="Reports.EmptyTitle" xml:space="preserve">
+    <value>No sales in this period</value>
+  </data>
+  <data name="Reports.EmptyTodayOpened" xml:space="preserve">
+    <value>The store opened at {0}. Numbers fill in as soon as the first sale syncs.</value>
+  </data>
+  <data name="Reports.EmptyBody" xml:space="preserve">
+    <value>Numbers fill in as soon as the first sale syncs.</value>
+  </data>
+  <data name="Reports.SeeYesterday" xml:space="preserve">
+    <value>See yesterday</value>
+  </data>
+  <data name="Reports.KpiSalesToday" xml:space="preserve">
+    <value>Sales today</value>
+  </data>
+  <data name="Reports.KpiSales" xml:space="preserve">
+    <value>Net sales</value>
+  </data>
+  <data name="Reports.KpiTransactions" xml:space="preserve">
+    <value>Transactions</value>
+  </data>
+  <data name="Reports.KpiBasket" xml:space="preserve">
+    <value>Average basket</value>
+  </data>
+  <data name="Reports.KpiProfit" xml:space="preserve">
+    <value>Gross profit</value>
+  </data>
+  <data name="Reports.MarginLine" xml:space="preserve">
+    <value>{0} margin</value>
+  </data>
+  <data name="Reports.PointsUp" xml:space="preserve">
+    <value>up {0} pts</value>
+  </data>
+  <data name="Reports.PointsDown" xml:space="preserve">
+    <value>down {0} pts</value>
+  </data>
+  <data name="Reports.PointsSame" xml:space="preserve">
+    <value>no change</value>
+  </data>
+  <data name="Reports.VsWeekday" xml:space="preserve">
+    <value>vs last {0}</value>
+  </data>
+  <data name="Reports.VsPrevious" xml:space="preserve">
+    <value>vs previous {0} days</value>
+  </data>
+  <data name="Reports.NoComparison" xml:space="preserve">
+    <value>Nothing to compare yet</value>
+  </data>
+  <data name="Reports.DailyTitle" xml:space="preserve">
+    <value>Daily sales · last 14 days</value>
+  </data>
+  <data name="Reports.TopToday" xml:space="preserve">
+    <value>Top sellers today</value>
+  </data>
+  <data name="Reports.Top" xml:space="preserve">
+    <value>Top sellers</value>
+  </data>
+  <data name="Reports.TopNone" xml:space="preserve">
+    <value>Nothing sold in this period.</value>
+  </data>
+  <data name="Reports.MarginTitle" xml:space="preserve">
+    <value>Profit margin by category</value>
+  </data>
+  <data name="Reports.MarginSub" xml:space="preserve">
+    <value>After tier prices</value>
+  </data>
+  <data name="Reports.MarginThin" xml:space="preserve">
+    <value>{0} run below {1} margin.</value>
+  </data>
+  <data name="Reports.Uncategorised" xml:space="preserve">
+    <value>Uncategorised</value>
+  </data>
+  <data name="Reports.CashierTitle" xml:space="preserve">
+    <value>Sales by cashier</value>
+  </data>
+  <data name="Reports.NoShifts" xml:space="preserve">
+    <value>No shifts in this period.</value>
+  </data>
+  <data name="Reports.ShiftFrom" xml:space="preserve">
+    <value>From {0}</value>
+  </data>
+  <data name="Reports.ShiftSpan" xml:space="preserve">
+    <value>{0} to {1}</value>
+  </data>
+  <data name="Reports.ShiftSales" xml:space="preserve">
+    <value>{0} sales</value>
+  </data>
+  <data name="Reports.ShiftOpen" xml:space="preserve">
+    <value>shift open</value>
+  </data>
+  <data name="Reports.Short" xml:space="preserve">
+    <value>{0} short</value>
+  </data>
+  <data name="Reports.Over" xml:space="preserve">
+    <value>{0} over</value>
+  </data>
+  <data name="Reports.Balanced" xml:space="preserve">
+    <value>balanced</value>
+  </data>
+  <data name="Reports.LowTitle" xml:space="preserve">
+    <value>Low stock</value>
+  </data>
+  <data name="Reports.CreatePo" xml:space="preserve">
+    <value>Create PO</value>
+  </data>
+  <data name="Reports.LowNone" xml:space="preserve">
+    <value>Nothing is below its reorder level.</value>
+  </data>
+  <data name="Reports.ExpTitle" xml:space="preserve">
+    <value>Expiring soon</value>
+  </data>
+  <data name="Reports.ViewAll" xml:space="preserve">
+    <value>View all</value>
+  </data>
+  <data name="Reports.ExpNone" xml:space="preserve">
+    <value>No lots expire in the next 30 days.</value>
+  </data>
+  <data name="Files.Saved" xml:space="preserve">
+    <value>{0} downloaded.</value>
+  </data>
+  <data name="Files.SavedTo" xml:space="preserve">
+    <value>{0} saved to {1}.</value>
+  </data>
+  <data name="Files.SaveFailed" xml:space="preserve">
+    <value>{0} could not be saved.</value>
+  </data>
+  <data name="SalesTab.Heading" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="SalesTab.Sub" xml:space="preserve">
+    <value>Every counter's sales invoices. Open one to see the receipt or reprint it.</value>
+  </data>
+  <data name="SalesTab.Cashier" xml:space="preserve">
+    <value>Cashier</value>
+  </data>
+  <data name="SalesTab.AllCashiers" xml:space="preserve">
+    <value>All cashiers</value>
+  </data>
+  <data name="SalesTab.SiNo" xml:space="preserve">
+    <value>SI no.</value>
+  </data>
+  <data name="SalesTab.SiPlaceholder" xml:space="preserve">
+    <value>e.g. 418</value>
+  </data>
+  <data name="SalesTab.Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="SalesTab.NoneTitle" xml:space="preserve">
+    <value>No sales found</value>
+  </data>
+  <data name="SalesTab.NoneBody" xml:space="preserve">
+    <value>Try a wider date range or another counter.</value>
+  </data>
+  <data name="SalesTab.ColSi" xml:space="preserve">
+    <value>SI no.</value>
+  </data>
+  <data name="SalesTab.ColDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="SalesTab.ColCounter" xml:space="preserve">
+    <value>Counter</value>
+  </data>
+  <data name="SalesTab.ColCashier" xml:space="preserve">
+    <value>Cashier</value>
+  </data>
+  <data name="SalesTab.ColCustomer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="SalesTab.ColLines" xml:space="preserve">
+    <value>Lines</value>
+  </data>
+  <data name="SalesTab.ColTotal" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="SalesTab.ColRefunded" xml:space="preserve">
+    <value>Refunded</value>
+  </data>
+  <data name="SalesTab.ColPaid" xml:space="preserve">
+    <value>Paid by</value>
+  </data>
+  <data name="SalesTab.DetailTitle" xml:space="preserve">
+    <value>Sale</value>
+  </data>
+  <data name="SalesTab.RefundAtCounter" xml:space="preserve">
+    <value>Refunds are done at a counter: open Sales history from the counter menu (F1).</value>
+  </data>
+  <data name="ZRun.Title" xml:space="preserve">
+    <value>End-of-day Z-reading</value>
+  </data>
+  <data name="ZRun.Intro" xml:space="preserve">
+    <value>The Z-reading closes the business day for this counter: it covers everything since the last Z-reading and adds today's sales to the accumulated total. It can't be undone.</value>
+  </data>
+  <data name="ZRun.Summary" xml:space="preserve">
+    <value>{0} · {1} transactions · net {2} · since {3}</value>
+  </data>
+  <data name="ZRun.NoActivity" xml:space="preserve">
+    <value>no activity</value>
+  </data>
+  <data name="ZRun.PreviewAria" xml:space="preserve">
+    <value>Z-reading preview</value>
+  </data>
+  <data name="ZRun.Run" xml:space="preserve">
+    <value>Run Z-reading</value>
+  </data>
+  <data name="ZRun.Running" xml:space="preserve">
+    <value>Running…</value>
+  </data>
+  <data name="ZRun.PinTitle" xml:space="preserve">
+    <value>Approve end of day</value>
+  </data>
+  <data name="ZRun.PinSubject" xml:space="preserve">
+    <value>Z-reading for {0}</value>
+  </data>
+  <data name="ZRun.PinApprove" xml:space="preserve">
+    <value>Approve Z-reading</value>
+  </data>
+  <data name="ZRun.Denied" xml:space="preserve">
+    <value>Your role can't run the end-of-day reading.</value>
+  </data>
+  <data name="ZRun.Conflict" xml:space="preserve">
+    <value>The Z-reading can't run now. Close every open shift on this counter first.</value>
+  </data>
+  <data name="ZRun.Forbidden" xml:space="preserve">
+    <value>The end-of-day reading needs a manager's approval.</value>
+  </data>
+  <data name="ZTab.Heading" xml:space="preserve">
+    <value>Z-readings</value>
+  </data>
+  <data name="ZTab.Sub" xml:space="preserve">
+    <value>End-of-day readings per counter. Every figure is stored when the reading runs; a reprint never recomputes.</value>
+  </data>
+  <data name="ZTab.Run" xml:space="preserve">
+    <value>Run Z-reading</value>
+  </data>
+  <data name="ZTab.PickCounter" xml:space="preserve">
+    <value>Pick a counter to run its Z-reading. Every shift on it must be closed.</value>
+  </data>
+  <data name="ZTab.NoneTitle" xml:space="preserve">
+    <value>No Z-readings yet</value>
+  </data>
+  <data name="ZTab.NoneBody" xml:space="preserve">
+    <value>Run one at the end of the day from the counter, or here for a counter with no open shift.</value>
+  </data>
+  <data name="ZTab.ColNo" xml:space="preserve">
+    <value>Z no.</value>
+  </data>
+  <data name="ZTab.ColDate" xml:space="preserve">
+    <value>Business date</value>
+  </data>
+  <data name="ZTab.ColCounter" xml:space="preserve">
+    <value>Counter</value>
+  </data>
+  <data name="ZTab.ColRun" xml:space="preserve">
+    <value>Run at</value>
+  </data>
+  <data name="ZTab.ColTx" xml:space="preserve">
+    <value>Trans.</value>
+  </data>
+  <data name="ZTab.ColNet" xml:space="preserve">
+    <value>Net amount</value>
+  </data>
+  <data name="ZTab.ColAccumulated" xml:space="preserve">
+    <value>Accumulated</value>
+  </data>
+  <data name="ZTab.ColBy" xml:space="preserve">
+    <value>By</value>
+  </data>
+  <data name="ZTab.ViewTitle" xml:space="preserve">
+    <value>Z-reading</value>
+  </data>
+  <data name="ZTab.ViewHeading" xml:space="preserve">
+    <value>Z-reading {0} · {1}</value>
+  </data>
+  <data name="ZTab.Reprint" xml:space="preserve">
+    <value>Reprint</value>
+  </data>
+  <data name="ZTab.Printed" xml:space="preserve">
+    <value>Z-reading {0} · {1} sent to the printer.</value>
+  </data>
+  <data name="ShiftClose.ZTab" xml:space="preserve">
+    <value>Z-reading · end of day</value>
+  </data>
+  <data name="ShiftClose.CloseAndZ" xml:space="preserve">
+    <value>Close shift + run Z-reading</value>
+  </data>
+  <data name="ShiftClose.PaidOutOne" xml:space="preserve">
+    <value>Paid out · {0}</value>
+  </data>
+  <data name="ShiftClose.PaidOutMany" xml:space="preserve">
+    <value>Paid outs ({0})</value>
+  </data>
+  <data name="ShiftClose.ZAfterCount" xml:space="preserve">
+    <value>The Z-reading preview shows after you count the drawer.</value>
+  </data>
+  <data name="ShiftClose.ZPreviewTitle" xml:space="preserve">
+    <value>Z-reading preview</value>
+  </data>
+  <data name="ShiftClose.ZPreviewSub" xml:space="preserve">
+    <value>Everything since the last Z-reading</value>
+  </data>
+  <data name="ShiftClose.ZPinDetail" xml:space="preserve">
+    <value>The shift is closed. Approve to run the end-of-day reading.</value>
+  </data>
+  <data name="ShiftClose.ClosedNoZTitle" xml:space="preserve">
+    <value>Shift closed · Z-reading not run yet</value>
+  </data>
+  <data name="ShiftClose.ClosedNoZBody" xml:space="preserve">
+    <value>The X-reading printed and the shift is closed. Run the Z-reading now, or later from the shift opening screen.</value>
+  </data>
+  <data name="ShiftClose.RetryZ" xml:space="preserve">
+    <value>Run Z-reading</value>
+  </data>
+  <data name="ShiftClose.ZNotRun" xml:space="preserve">
+    <value>The Z-reading was not run.</value>
+  </data>
+  <data name="ShiftOpen.RunZ" xml:space="preserve">
+    <value>Run end-of-day Z-reading</value>
+  </data>
+  <data name="ShiftOpen.ZDone" xml:space="preserve">
+    <value>Z-reading {0} saved and printed.</value>
+  </data>
+  <data name="ShiftOpen.ZPrintFailed" xml:space="preserve">
+    <value>Z-reading {0} saved but did not print. Reprint it from Reports › Z-readings.</value>
+  </data>
+  <data name="Import.Title" xml:space="preserve">
+    <value>Import products from CSV</value>
+  </data>
+  <data name="Import.Template" xml:space="preserve">
+    <value>Download CSV template</value>
+  </data>
+  <data name="Import.Intro" xml:space="preserve">
+    <value>Use the template's columns (sku, name and retail_price are required). Rows are matched by SKU: new SKUs are added, existing ones updated. Nothing changes until you confirm.</value>
+  </data>
+  <data name="Import.Choose" xml:space="preserve">
+    <value>Choose a CSV file</value>
+  </data>
+  <data name="Import.Chosen" xml:space="preserve">
+    <value>File: {0}</value>
+  </data>
+  <data name="Import.Checking" xml:space="preserve">
+    <value>Checking the file…</value>
+  </data>
+  <data name="Import.Rows" xml:space="preserve">
+    <value>{0} rows</value>
+  </data>
+  <data name="Import.Creates" xml:space="preserve">
+    <value>{0} new</value>
+  </data>
+  <data name="Import.Updates" xml:space="preserve">
+    <value>{0} updates</value>
+  </data>
+  <data name="Import.Unchanged" xml:space="preserve">
+    <value>{0} unchanged</value>
+  </data>
+  <data name="Import.Errors" xml:space="preserve">
+    <value>{0} errors</value>
+  </data>
+  <data name="Import.NewCategories" xml:space="preserve">
+    <value>New categories to create: {0}</value>
+  </data>
+  <data name="Import.RowsTable" xml:space="preserve">
+    <value>Rows in the file</value>
+  </data>
+  <data name="Import.ColLine" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="Import.ColSku" xml:space="preserve">
+    <value>SKU</value>
+  </data>
+  <data name="Import.ColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Import.ColAction" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Import.ColDetails" xml:space="preserve">
+    <value>Errors and changes</value>
+  </data>
+  <data name="Import.ActCreate" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Import.ActUpdate" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Import.ActUnchanged" xml:space="preserve">
+    <value>Same</value>
+  </data>
+  <data name="Import.ActError" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Import.FixFirst" xml:space="preserve">
+    <value>Fix the errors in the file and choose it again. Nothing is imported while any row has an error.</value>
+  </data>
+  <data name="Import.Confirm" xml:space="preserve">
+    <value>Confirm import</value>
+  </data>
+  <data name="Import.Importing" xml:space="preserve">
+    <value>Importing…</value>
+  </data>
+  <data name="Import.TooBig" xml:space="preserve">
+    <value>The file is larger than 2 MB. Split it into smaller files.</value>
+  </data>
+  <data name="Import.ReadFailed" xml:space="preserve">
+    <value>The file could not be read. Choose it again.</value>
+  </data>
+  <data name="Import.Done" xml:space="preserve">
+    <value>Imported: {0} new, {1} updated, {2} unchanged.</value>
+  </data>
+  <data name="Import.DoneCategories" xml:space="preserve">
+    <value>New categories: {0}.</value>
+  </data>
+  <data name="Products.ImportCsv" xml:space="preserve">
+    <value>Import CSV</value>
+  </data>
+  <data name="Products.ExportCsv" xml:space="preserve">
+    <value>Export CSV</value>
+  </data>
+  <data name="Products.Template" xml:space="preserve">
+    <value>Download CSV template</value>
+  </data>
+  <data name="Products.FirstImportBody" xml:space="preserve">
+    <value>Import a spreadsheet, or scan items one by one. Retail and wholesale prices can be added later.</value>
+  </data>
+  <data name="Refund.PriceNoteRetail" xml:space="preserve">
+    <value>Refund uses the price the customer paid, not today's retail price.</value>
+  </data>
+  <data name="Checkout.EServices" xml:space="preserve">
+    <value>GCash · Load · Bills</value>
+  </data>
+  <data name="Checkout.EServicesDenied" xml:space="preserve">
+    <value>E-services are turned off for your role.</value>
+  </data>
+  <data name="Perm.EServices" xml:space="preserve">
+    <value>E-services (GCash, load, bills)</value>
+  </data>
+  <data name="Perm.ManageWallets" xml:space="preserve">
+    <value>Manage e-service wallets</value>
+  </data>
+  <data name="Nav.Wallets" xml:space="preserve">
+    <value>Wallets</value>
+  </data>
+  <data name="Settings.TabEServices" xml:space="preserve">
+    <value>E-services</value>
+  </data>
+  <data name="Reports.KpiEServices" xml:space="preserve">
+    <value>E-services fees + load margin</value>
+  </data>
+  <data name="Reports.KpiEServicesSub" xml:space="preserve">
+    <value>Not part of sales · tracked separately</value>
+  </data>
+  <data name="Shift.EServicesNet" xml:space="preserve">
+    <value>E-services cash (net)</value>
+  </data>
+  <data name="Shift.EServicesCount" xml:space="preserve">
+    <value>E-services</value>
+  </data>
+  <data name="Shift.EServicesIncome" xml:space="preserve">
+    <value>E-services fees + load margin</value>
+  </data>
+  <data name="ZReading.EServices" xml:space="preserve">
+    <value>E-SERVICES (INFO ONLY)</value>
+  </data>
+  <data name="ZReading.EServiceLine" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="ZReading.EServiceIncome" xml:space="preserve">
+    <value>Fees + margin</value>
+  </data>
+  <data name="ZReading.EServiceDrawer" xml:space="preserve">
+    <value>Drawer cash (net)</value>
+  </data>
+  <data name="ZReading.EServicesIncome" xml:space="preserve">
+    <value>E-services income</value>
+  </data>
+  <data name="ZReading.EServicesNote" xml:space="preserve">
+    <value>Not part of gross or net sales.</value>
+  </data>
+  <data name="EService.Type.CashIn" xml:space="preserve">
+    <value>GCash cash in</value>
+  </data>
+  <data name="EService.Type.CashOut" xml:space="preserve">
+    <value>GCash cash out</value>
+  </data>
+  <data name="EService.Type.Load" xml:space="preserve">
+    <value>Prepaid load</value>
+  </data>
+  <data name="EService.Type.Bills" xml:space="preserve">
+    <value>Bills payment</value>
+  </data>
+  <data name="EService.Wallet.StoreGCash" xml:space="preserve">
+    <value>Store GCash</value>
+  </data>
+  <data name="EService.Wallet.Load" xml:space="preserve">
+    <value>Load wallet</value>
+  </data>
+  <data name="EService.Wallet.Bills" xml:space="preserve">
+    <value>Bills wallet</value>
+  </data>
+  <data name="EService.Network.GlobeTm" xml:space="preserve">
+    <value>Globe / TM</value>
+  </data>
+  <data name="EService.Network.SmartTnt" xml:space="preserve">
+    <value>Smart / TNT</value>
+  </data>
+  <data name="EService.Network.Dito" xml:space="preserve">
+    <value>DITO</value>
+  </data>
+  <data name="EService.Network.Gomo" xml:space="preserve">
+    <value>GOMO</value>
+  </data>
+  <data name="ESlip.Title.CashIn" xml:space="preserve">
+    <value>GCASH CASH IN</value>
+  </data>
+  <data name="ESlip.Title.CashOut" xml:space="preserve">
+    <value>GCASH CASH OUT</value>
+  </data>
+  <data name="ESlip.Title.Load" xml:space="preserve">
+    <value>PREPAID LOAD</value>
+  </data>
+  <data name="ESlip.Title.Bills" xml:space="preserve">
+    <value>BILLS PAYMENT</value>
+  </data>
+  <data name="ESlip.NotInvoice" xml:space="preserve">
+    <value>NOT A SALES INVOICE</value>
+  </data>
+  <data name="ESlip.NotInvoiceFooter" xml:space="preserve">
+    <value>THIS IS NOT A SALES INVOICE</value>
+  </data>
+  <data name="ESlip.GCashNo" xml:space="preserve">
+    <value>GCash no.</value>
+  </data>
+  <data name="ESlip.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ESlip.MobileNo" xml:space="preserve">
+    <value>Mobile no.</value>
+  </data>
+  <data name="ESlip.Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="ESlip.Product" xml:space="preserve">
+    <value>Load</value>
+  </data>
+  <data name="ESlip.Biller" xml:space="preserve">
+    <value>Biller</value>
+  </data>
+  <data name="ESlip.AccountNo" xml:space="preserve">
+    <value>Account no.</value>
+  </data>
+  <data name="ESlip.AccountName" xml:space="preserve">
+    <value>Account name</value>
+  </data>
+  <data name="ESlip.DueDate" xml:space="preserve">
+    <value>Due date</value>
+  </data>
+  <data name="ESlip.RefNo" xml:space="preserve">
+    <value>Ref no.</value>
+  </data>
+  <data name="ESlip.Amount.CashIn" xml:space="preserve">
+    <value>Sent to GCash</value>
+  </data>
+  <data name="ESlip.Amount.CashOut" xml:space="preserve">
+    <value>Received in GCash</value>
+  </data>
+  <data name="ESlip.Amount.Load" xml:space="preserve">
+    <value>Load amount</value>
+  </data>
+  <data name="ESlip.Amount.Bills" xml:space="preserve">
+    <value>Bill amount</value>
+  </data>
+  <data name="ESlip.Fee" xml:space="preserve">
+    <value>Service fee</value>
+  </data>
+  <data name="ESlip.ConvenienceFee" xml:space="preserve">
+    <value>Convenience fee</value>
+  </data>
+  <data name="ESlip.FeeDeducted" xml:space="preserve">
+    <value>Fee deducted from cash given</value>
+  </data>
+  <data name="ESlip.FeeOnTop" xml:space="preserve">
+    <value>Fee paid in cash on top</value>
+  </data>
+  <data name="ESlip.Collected" xml:space="preserve">
+    <value>CASH RECEIVED</value>
+  </data>
+  <data name="ESlip.Given" xml:space="preserve">
+    <value>CASH GIVEN</value>
+  </data>
+  <data name="ESlip.Posting" xml:space="preserve">
+    <value>Posting: 1 to 3 banking days.</value>
+  </data>
+  <data name="ESlip.ReceivedBy" xml:space="preserve">
+    <value>Cash received by:</value>
+  </data>
+  <data name="ESlip.Keep" xml:space="preserve">
+    <value>Keep this slip for your records.</value>
+  </data>
+  <data name="ES.Title" xml:space="preserve">
+    <value>E-services</value>
+  </data>
+  <data name="ES.Heading" xml:space="preserve">
+    <value>E-services</value>
+  </data>
+  <data name="ES.HeadingSub" xml:space="preserve">
+    <value>Not part of the sales invoice · tracked separately in the drawer count</value>
+  </data>
+  <data name="ES.BackToCheckout" xml:space="preserve">
+    <value>Checkout</value>
+  </data>
+  <data name="ES.OfflineBanner" xml:space="preserve">
+    <value>You're offline. E-services need the network to record; nothing is lost while you wait.</value>
+  </data>
+  <data name="ES.DeniedTitle" xml:space="preserve">
+    <value>E-services are turned off</value>
+  </data>
+  <data name="ES.DeniedBody" xml:space="preserve">
+    <value>Your role can't record GCash, load or bills. Ask the owner to allow it in Settings › Roles.</value>
+  </data>
+  <data name="ES.Service" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="ES.Tab.CashIn" xml:space="preserve">
+    <value>GCash Cash In</value>
+  </data>
+  <data name="ES.Tab.CashOut" xml:space="preserve">
+    <value>GCash Cash Out</value>
+  </data>
+  <data name="ES.Tab.Load" xml:space="preserve">
+    <value>Prepaid Load</value>
+  </data>
+  <data name="ES.Tab.Bills" xml:space="preserve">
+    <value>Pay Bills</value>
+  </data>
+  <data name="ES.TabSub.CashIn" xml:space="preserve">
+    <value>Customer gives cash</value>
+  </data>
+  <data name="ES.TabSub.CashOut" xml:space="preserve">
+    <value>Customer gets cash</value>
+  </data>
+  <data name="ES.TabSub.Load" xml:space="preserve">
+    <value>Regular load + promos</value>
+  </data>
+  <data name="ES.TabSub.Bills" xml:space="preserve">
+    <value>Utilities, gov’t, internet</value>
+  </data>
+  <data name="ES.BalancesNow" xml:space="preserve">
+    <value>Balances now</value>
+  </data>
+  <data name="ES.DrawerCash" xml:space="preserve">
+    <value>Cash in drawer</value>
+  </data>
+  <data name="ES.Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="ES.Transactions" xml:space="preserve">
+    <value>Transactions</value>
+  </data>
+  <data name="ES.Income" xml:space="preserve">
+    <value>Fees + load margin</value>
+  </data>
+  <data name="ES.StoreGCash" xml:space="preserve">
+    <value>Store GCash {0}</value>
+  </data>
+  <data name="ES.StepIn1" xml:space="preserve">
+    <value>Collect cash plus the fee from the customer.</value>
+  </data>
+  <data name="ES.StepIn2" xml:space="preserve">
+    <value>Send the amount from the store phone to the customer number.</value>
+  </data>
+  <data name="ES.StepIn3" xml:space="preserve">
+    <value>Ask the customer to read back the name, then enter the reference no.</value>
+  </data>
+  <data name="ES.StepOut1" xml:space="preserve">
+    <value>Customer sends the amount to the store GCash number.</value>
+  </data>
+  <data name="ES.StepOut2" xml:space="preserve">
+    <value>Wait for the payment to show on the store phone. Do not rely on the customer screen.</value>
+  </data>
+  <data name="ES.StepOut3" xml:space="preserve">
+    <value>Enter the reference no., then give the cash.</value>
+  </data>
+  <data name="ES.CustomerNumber" xml:space="preserve">
+    <value>Customer GCash number</value>
+  </data>
+  <data name="ES.SenderNumber" xml:space="preserve">
+    <value>Sender GCash number</value>
+  </data>
+  <data name="ES.NameShown" xml:space="preserve">
+    <value>Name shown in GCash</value>
+  </data>
+  <data name="ES.SenderName" xml:space="preserve">
+    <value>Sender name on payment</value>
+  </data>
+  <data name="ES.MobileNumber" xml:space="preserve">
+    <value>Mobile number</value>
+  </data>
+  <data name="ES.Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="ES.NetworkHint" xml:space="preserve">
+    <value>Network picked from the number prefix. Change it if the customer ported their number.</value>
+  </data>
+  <data name="ES.NetworkUnknown" xml:space="preserve">
+    <value>Pick the network</value>
+  </data>
+  <data name="ES.LoadType" xml:space="preserve">
+    <value>Load type</value>
+  </data>
+  <data name="ES.RegularLoad" xml:space="preserve">
+    <value>Regular load</value>
+  </data>
+  <data name="ES.Promos" xml:space="preserve">
+    <value>Promos</value>
+  </data>
+  <data name="ES.Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="ES.CategoryAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="ES.Biller" xml:space="preserve">
+    <value>Biller</value>
+  </data>
+  <data name="ES.BillersFailed" xml:space="preserve">
+    <value>Couldn't load the billers.</value>
+  </data>
+  <data name="ES.PromosFailed" xml:space="preserve">
+    <value>Couldn't load the promos.</value>
+  </data>
+  <data name="ES.NoBillers" xml:space="preserve">
+    <value>No billers yet. The owner adds them in Settings › E-services.</value>
+  </data>
+  <data name="ES.NoPromos" xml:space="preserve">
+    <value>No promos for this network.</value>
+  </data>
+  <data name="ES.AccountNoDefault" xml:space="preserve">
+    <value>Account no.</value>
+  </data>
+  <data name="ES.AccountName" xml:space="preserve">
+    <value>Account name</value>
+  </data>
+  <data name="ES.DueDate" xml:space="preserve">
+    <value>Due date</value>
+  </data>
+  <data name="ES.AmountCashIn" xml:space="preserve">
+    <value>Amount to send</value>
+  </data>
+  <data name="ES.AmountCashOut" xml:space="preserve">
+    <value>Amount received in store GCash</value>
+  </data>
+  <data name="ES.AmountLoad" xml:space="preserve">
+    <value>Regular load</value>
+  </data>
+  <data name="ES.AmountPromo" xml:space="preserve">
+    <value>Promo</value>
+  </data>
+  <data name="ES.AmountBills" xml:space="preserve">
+    <value>Amount to pay</value>
+  </data>
+  <data name="ES.FeeHint" xml:space="preserve">
+    <value>Fee {0} per ₱500</value>
+  </data>
+  <data name="ES.AmountHintBills" xml:space="preserve">
+    <value>{0} · amount due on the bill</value>
+  </data>
+  <data name="ES.AmountHintBillsNone" xml:space="preserve">
+    <value>Amount due on the bill</value>
+  </data>
+  <data name="ES.FeeHandling" xml:space="preserve">
+    <value>Fee handling</value>
+  </data>
+  <data name="ES.FeeDeduct" xml:space="preserve">
+    <value>Deduct fee from cash given</value>
+  </data>
+  <data name="ES.FeeOnTop" xml:space="preserve">
+    <value>Customer pays fee on top</value>
+  </data>
+  <data name="ES.Summary" xml:space="preserve">
+    <value>Transaction summary</value>
+  </data>
+  <data name="ES.SendToCustomer" xml:space="preserve">
+    <value>Send to customer</value>
+  </data>
+  <data name="ES.CashInFee" xml:space="preserve">
+    <value>Cash-in fee</value>
+  </data>
+  <data name="ES.CashOutFee" xml:space="preserve">
+    <value>Cash-out fee</value>
+  </data>
+  <data name="ES.FeeInCash" xml:space="preserve">
+    <value>Customer pays fee in cash</value>
+  </data>
+  <data name="ES.ReceivedInGCash" xml:space="preserve">
+    <value>Received in store GCash</value>
+  </data>
+  <data name="ES.DrawerAfter" xml:space="preserve">
+    <value>Drawer cash after</value>
+  </data>
+  <data name="ES.GCashAfter" xml:space="preserve">
+    <value>Store GCash after</value>
+  </data>
+  <data name="ES.LoadAmount" xml:space="preserve">
+    <value>Load amount</value>
+  </data>
+  <data name="ES.LoadDeducted" xml:space="preserve">
+    <value>Deducted from load wallet</value>
+  </data>
+  <data name="ES.LoadMargin" xml:space="preserve">
+    <value>Your margin ({0})</value>
+  </data>
+  <data name="ES.LoadAfter" xml:space="preserve">
+    <value>Load wallet after</value>
+  </data>
+  <data name="ES.BillAmount" xml:space="preserve">
+    <value>Bill amount</value>
+  </data>
+  <data name="ES.ConvenienceFee" xml:space="preserve">
+    <value>Convenience fee</value>
+  </data>
+  <data name="ES.BillsAfter" xml:space="preserve">
+    <value>Bills wallet after</value>
+  </data>
+  <data name="ES.Posting" xml:space="preserve">
+    <value>Posting</value>
+  </data>
+  <data name="ES.PostingValue" xml:space="preserve">
+    <value>1 to 3 banking days</value>
+  </data>
+  <data name="ES.WalletShort.StoreGCash" xml:space="preserve">
+    <value>Store GCash has only {0}. Top up the store wallet or lower the amount.</value>
+  </data>
+  <data name="ES.WalletShort.Load" xml:space="preserve">
+    <value>The load wallet has only {0}. Top it up or pick a lower amount.</value>
+  </data>
+  <data name="ES.WalletShort.Bills" xml:space="preserve">
+    <value>The bills wallet has only {0}. Top it up before paying this bill.</value>
+  </data>
+  <data name="ES.WalletLow.StoreGCash" xml:space="preserve">
+    <value>Store GCash will be under {0}. Cash it in at the bank or a partner soon.</value>
+  </data>
+  <data name="ES.WalletLow.Load" xml:space="preserve">
+    <value>The load wallet will be under {0}. Top it up soon.</value>
+  </data>
+  <data name="ES.WalletLow.Bills" xml:space="preserve">
+    <value>The bills wallet will be under {0}. Top it up soon.</value>
+  </data>
+  <data name="ES.DrawerShort" xml:space="preserve">
+    <value>The drawer has {0}. Ask a manager to add cash or lower the amount.</value>
+  </data>
+  <data name="ES.DrawerLow" xml:space="preserve">
+    <value>Drawer will drop below the {0} float. You may run short of change.</value>
+  </data>
+  <data name="ES.RefOnce" xml:space="preserve">
+    <value>Each reference no. can be used once. Duplicates are blocked.</value>
+  </data>
+  <data name="ES.LoadInfo" xml:space="preserve">
+    <value>Load is sent the moment you confirm. Read the number back to the customer first.</value>
+  </data>
+  <data name="ES.BillsWarn" xml:space="preserve">
+    <value>Check the account no. against the printed bill. Payments to a wrong account cannot be reversed here.</value>
+  </data>
+  <data name="ES.CollectFromCustomer" xml:space="preserve">
+    <value>Collect from customer</value>
+  </data>
+  <data name="ES.GiveCustomer" xml:space="preserve">
+    <value>Give customer</value>
+  </data>
+  <data name="ES.RefCashIn" xml:space="preserve">
+    <value>GCash reference no.</value>
+  </data>
+  <data name="ES.RefCashOut" xml:space="preserve">
+    <value>Reference no. from store phone</value>
+  </data>
+  <data name="ES.RefLoad" xml:space="preserve">
+    <value>Reference no. (filled after sending)</value>
+  </data>
+  <data name="ES.RefBills" xml:space="preserve">
+    <value>Reference no. (filled after paying)</value>
+  </data>
+  <data name="ES.RefPlaceholder" xml:space="preserve">
+    <value>13-digit reference</value>
+  </data>
+  <data name="ES.Confirm.CashIn" xml:space="preserve">
+    <value>Sent · record cash in</value>
+  </data>
+  <data name="ES.Confirm.CashOut" xml:space="preserve">
+    <value>Received · open drawer</value>
+  </data>
+  <data name="ES.Confirm.Load" xml:space="preserve">
+    <value>Send load</value>
+  </data>
+  <data name="ES.Confirm.Bills" xml:space="preserve">
+    <value>Pay bill</value>
+  </data>
+  <data name="ES.Recording" xml:space="preserve">
+    <value>Recording…</value>
+  </data>
+  <data name="ES.Blocked.StoreGCash" xml:space="preserve">
+    <value>Not enough GCash balance</value>
+  </data>
+  <data name="ES.Blocked.Load" xml:space="preserve">
+    <value>Not enough load balance</value>
+  </data>
+  <data name="ES.Blocked.Bills" xml:space="preserve">
+    <value>Not enough bills balance</value>
+  </data>
+  <data name="ES.BlockedDrawer" xml:space="preserve">
+    <value>Not enough cash in drawer</value>
+  </data>
+  <data name="ES.BlockedOffline" xml:space="preserve">
+    <value>Offline · reconnect to record</value>
+  </data>
+  <data name="ES.ErrAmount" xml:space="preserve">
+    <value>Enter an amount of at least ₱1.</value>
+  </data>
+  <data name="ES.ErrLoadAmount" xml:space="preserve">
+    <value>Pick a regular load amount.</value>
+  </data>
+  <data name="ES.ErrPromo" xml:space="preserve">
+    <value>Pick a promo.</value>
+  </data>
+  <data name="ES.ErrNumber" xml:space="preserve">
+    <value>Enter the 11-digit number starting with 09.</value>
+  </data>
+  <data name="ES.ErrReference" xml:space="preserve">
+    <value>Enter the reference no.</value>
+  </data>
+  <data name="ES.ErrNetwork" xml:space="preserve">
+    <value>Pick the network.</value>
+  </data>
+  <data name="ES.ErrBiller" xml:space="preserve">
+    <value>Pick a biller.</value>
+  </data>
+  <data name="ES.ErrAccountNo" xml:space="preserve">
+    <value>Enter the {0}.</value>
+  </data>
+  <data name="ES.ErrAccountName" xml:space="preserve">
+    <value>Enter the account name.</value>
+  </data>
+  <data name="ES.Offline" xml:space="preserve">
+    <value>You're offline. Nothing was recorded; press confirm again when the network is back.</value>
+  </data>
+  <data name="ES.Conflict" xml:space="preserve">
+    <value>This couldn't be recorded. Check the details and try again.</value>
+  </data>
+  <data name="ES.Forbidden" xml:space="preserve">
+    <value>You're not allowed to record e-services.</value>
+  </data>
+  <data name="ES.Done" xml:space="preserve">
+    <value>Recorded: {0} {1}</value>
+  </data>
+  <data name="ES.DoneRef" xml:space="preserve">
+    <value>ref {0}</value>
+  </data>
+  <data name="ES.PrintFailed" xml:space="preserve">
+    <value>The slip didn't print; check the printer.</value>
+  </data>
+  <data name="ES.DrawerOnConfirm" xml:space="preserve">
+    <value>Opens on confirm</value>
+  </data>
+  <data name="ES.NetworkNeeded" xml:space="preserve">
+    <value>needed for load and bills</value>
+  </data>
+  <data name="Wallets.PageTitle" xml:space="preserve">
+    <value>Wallets</value>
+  </data>
+  <data name="Wallets.Heading" xml:space="preserve">
+    <value>Wallets</value>
+  </data>
+  <data name="Wallets.Sub" xml:space="preserve">
+    <value>E-service money: store GCash, load and bills wallets</value>
+  </data>
+  <data name="Wallets.PinNote" xml:space="preserve">
+    <value>Changes need a manager PIN</value>
+  </data>
+  <data name="Wallets.EmptyTitle" xml:space="preserve">
+    <value>No wallets yet</value>
+  </data>
+  <data name="Wallets.EmptyBody" xml:space="preserve">
+    <value>The wallets are created when the API is set up.</value>
+  </data>
+  <data name="Wallets.Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Wallets.LowBelow" xml:space="preserve">
+    <value>Low below {0}</value>
+  </data>
+  <data name="Wallets.Updated" xml:space="preserve">
+    <value>updated {0}</value>
+  </data>
+  <data name="Wallets.TopUp" xml:space="preserve">
+    <value>Top up</value>
+  </data>
+  <data name="Wallets.Withdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="Wallets.Correct" xml:space="preserve">
+    <value>Correct balance</value>
+  </data>
+  <data name="Wallets.History" xml:space="preserve">
+    <value>Movement history</value>
+  </data>
+  <data name="Wallets.NoMoves" xml:space="preserve">
+    <value>No movements yet.</value>
+  </data>
+  <data name="Wallets.ColDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Wallets.ColType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Wallets.ColNote" xml:space="preserve">
+    <value>Note · ref</value>
+  </data>
+  <data name="Wallets.ColBy" xml:space="preserve">
+    <value>By</value>
+  </data>
+  <data name="Wallets.ColChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Wallets.ColAfter" xml:space="preserve">
+    <value>Balance after</value>
+  </data>
+  <data name="Wallets.LoadMore" xml:space="preserve">
+    <value>Load more</value>
+  </data>
+  <data name="Wallets.Done" xml:space="preserve">
+    <value>{0} saved: {1} is now {2}.</value>
+  </data>
+  <data name="Wallets.Type.Transaction" xml:space="preserve">
+    <value>E-service</value>
+  </data>
+  <data name="Wallets.Type.TopUp" xml:space="preserve">
+    <value>Top up</value>
+  </data>
+  <data name="Wallets.Type.Withdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="Wallets.Type.Correction" xml:space="preserve">
+    <value>Correction</value>
+  </data>
+  <data name="Wallets.Title.TopUp" xml:space="preserve">
+    <value>Top up {0}</value>
+  </data>
+  <data name="Wallets.Title.Withdraw" xml:space="preserve">
+    <value>Withdraw from {0}</value>
+  </data>
+  <data name="Wallets.Title.Correction" xml:space="preserve">
+    <value>Correct {0} balance</value>
+  </data>
+  <data name="Wallets.Action.TopUp" xml:space="preserve">
+    <value>Top up</value>
+  </data>
+  <data name="Wallets.Action.Withdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="Wallets.Action.Correction" xml:space="preserve">
+    <value>Correct</value>
+  </data>
+  <data name="Wallets.Submit.TopUp" xml:space="preserve">
+    <value>Top up</value>
+  </data>
+  <data name="Wallets.Submit.Withdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="Wallets.Submit.Correction" xml:space="preserve">
+    <value>Set balance</value>
+  </data>
+  <data name="Wallets.NotePlaceholder.TopUp" xml:space="preserve">
+    <value>e.g. Cash in at partner outlet</value>
+  </data>
+  <data name="Wallets.NotePlaceholder.Withdraw" xml:space="preserve">
+    <value>e.g. Cashed out to bank</value>
+  </data>
+  <data name="Wallets.NotePlaceholder.Correction" xml:space="preserve">
+    <value>e.g. Matched the GCash app balance</value>
+  </data>
+  <data name="Wallets.NeedsPin" xml:space="preserve">
+    <value>Needs manager PIN</value>
+  </data>
+  <data name="Wallets.Current" xml:space="preserve">
+    <value>Current balance {0}</value>
+  </data>
+  <data name="Wallets.Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Wallets.NewBalance" xml:space="preserve">
+    <value>New balance</value>
+  </data>
+  <data name="Wallets.Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Wallets.After" xml:space="preserve">
+    <value>Balance after</value>
+  </data>
+  <data name="Wallets.AmountInvalid" xml:space="preserve">
+    <value>Enter an amount above ₱0.00.</value>
+  </data>
+  <data name="Wallets.WithdrawTooMuch" xml:space="preserve">
+    <value>You can withdraw at most {0}.</value>
+  </data>
+  <data name="Wallets.SameBalance" xml:space="preserve">
+    <value>That is already the balance.</value>
+  </data>
+  <data name="Wallets.Denied" xml:space="preserve">
+    <value>Your role can't change wallet balances.</value>
+  </data>
+  <data name="Wallets.Forbidden" xml:space="preserve">
+    <value>You're not allowed to change wallet balances.</value>
+  </data>
+  <data name="Wallets.PinTitle" xml:space="preserve">
+    <value>Manager approval</value>
+  </data>
+  <data name="Wallets.PinSubject" xml:space="preserve">
+    <value>{0} {1} · {2}</value>
+  </data>
+  <data name="Wallets.PinApprove" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="EsSet.FeesTitle" xml:space="preserve">
+    <value>Fees and thresholds</value>
+  </data>
+  <data name="EsSet.Intro" xml:space="preserve">
+    <value>E-services are recorded at the counter and kept out of the sales invoice. These figures drive the counter's live summary; the server applies them too.</value>
+  </data>
+  <data name="EsSet.Fee" xml:space="preserve">
+    <value>GCash cash in / cash out fee</value>
+  </data>
+  <data name="EsSet.FeeSub" xml:space="preserve">
+    <value>Charged for every started ₱500</value>
+  </data>
+  <data name="EsSet.Margin" xml:space="preserve">
+    <value>Load margin</value>
+  </data>
+  <data name="EsSet.MarginSub" xml:space="preserve">
+    <value>The load wallet pays the price less this margin</value>
+  </data>
+  <data name="EsSet.LowGCash" xml:space="preserve">
+    <value>Store GCash low balance</value>
+  </data>
+  <data name="EsSet.LowLoad" xml:space="preserve">
+    <value>Load wallet low balance</value>
+  </data>
+  <data name="EsSet.LowBills" xml:space="preserve">
+    <value>Bills wallet low balance</value>
+  </data>
+  <data name="EsSet.LowSub" xml:space="preserve">
+    <value>The counter warns below this</value>
+  </data>
+  <data name="EsSet.GCashNumber" xml:space="preserve">
+    <value>Store GCash number</value>
+  </data>
+  <data name="EsSet.GCashNumberSub" xml:space="preserve">
+    <value>Shown masked at the counter, e.g. 0917 *** 4821</value>
+  </data>
+  <data name="EsSet.CheckFields" xml:space="preserve">
+    <value>Check the highlighted fields.</value>
+  </data>
+  <data name="EsSet.Billers" xml:space="preserve">
+    <value>Billers</value>
+  </data>
+  <data name="EsSet.AddBiller" xml:space="preserve">
+    <value>Add biller</value>
+  </data>
+  <data name="EsSet.NoBillers" xml:space="preserve">
+    <value>No billers yet.</value>
+  </data>
+  <data name="EsSet.Promos" xml:space="preserve">
+    <value>Load promos</value>
+  </data>
+  <data name="EsSet.AddPromo" xml:space="preserve">
+    <value>Add promo</value>
+  </data>
+  <data name="EsSet.NoPromos" xml:space="preserve">
+    <value>No load promos yet.</value>
+  </data>
+  <data name="EsSet.FeeValue" xml:space="preserve">
+    <value>Fee {0}</value>
+  </data>
+  <data name="EsSet.Inactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="EsSet.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="EsSet.EditAria" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="EsSet.EditTitle" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="EsSet.AllNetworks" xml:space="preserve">
+    <value>All networks</value>
+  </data>
+  <data name="EsSet.BillerName" xml:space="preserve">
+    <value>Biller name</value>
+  </data>
+  <data name="EsSet.Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="EsSet.CategoryPlaceholder" xml:space="preserve">
+    <value>e.g. Electricity</value>
+  </data>
+  <data name="EsSet.AccountLabel" xml:space="preserve">
+    <value>Account label</value>
+  </data>
+  <data name="EsSet.AccountLabelPlaceholder" xml:space="preserve">
+    <value>e.g. Customer account no. (CAN)</value>
+  </data>
+  <data name="EsSet.BillerFee" xml:space="preserve">
+    <value>Convenience fee (₱)</value>
+  </data>
+  <data name="EsSet.Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="EsSet.PromoLabel" xml:space="preserve">
+    <value>Promo name</value>
+  </data>
+  <data name="EsSet.PromoLabelPlaceholder" xml:space="preserve">
+    <value>e.g. Data 1GB</value>
+  </data>
+  <data name="EsSet.Validity" xml:space="preserve">
+    <value>Validity</value>
+  </data>
+  <data name="EsSet.ValidityPlaceholder" xml:space="preserve">
+    <value>e.g. 3 days</value>
+  </data>
+  <data name="EsSet.Price" xml:space="preserve">
+    <value>Price (₱)</value>
+  </data>
+  <data name="EsSet.Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="EsSet.Duplicate" xml:space="preserve">
+    <value>That name is already used.</value>
+  </data>
+  <data name="EsSet.Forbidden" xml:space="preserve">
+    <value>Only the owner can change e-service settings.</value>
+  </data>
+  <data name="Sync.OfflineBanner" xml:space="preserve">
+    <value>Offline. You can keep selling. {0} sales saved on this computer, will sync when the connection returns.</value>
+  </data>
+  <data name="Sync.LastSync" xml:space="preserve">
+    <value>Last sync {0}</value>
+  </data>
+  <data name="Sync.LastSyncNever" xml:space="preserve">
+    <value>Not synced yet</value>
+  </data>
+  <data name="Sync.ChipSynced" xml:space="preserve">
+    <value>synced</value>
+  </data>
+  <data name="Sync.ChipWaiting" xml:space="preserve">
+    <value>{0} sales waiting to sync</value>
+  </data>
+  <data name="Sync.ChipOnline" xml:space="preserve">
+    <value>Online · synced</value>
+  </data>
+  <data name="Sync.ChipOnlineSyncing" xml:space="preserve">
+    <value>Online · syncing</value>
+  </data>
+  <data name="Sync.ChipOffline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="Sync.ChipOfflineWaiting" xml:space="preserve">
+    <value>Offline · {0} sales waiting to sync</value>
+  </data>
+  <data name="Sync.PendingTitle" xml:space="preserve">
+    <value>{0} sales waiting to sync</value>
+  </data>
+  <data name="Sync.PendingBody" xml:space="preserve">
+    <value>Selling, receipts and the drawer keep working. Do not clear this computer's data until sync finishes.</value>
+  </data>
+  <data name="Sync.RetryNow" xml:space="preserve">
+    <value>Retry now</value>
+  </data>
+  <data name="Sync.ViewPending" xml:space="preserve">
+    <value>View pending</value>
+  </data>
+  <data name="Sync.HidePending" xml:space="preserve">
+    <value>Hide pending</value>
+  </data>
+  <data name="Sync.NoPending" xml:space="preserve">
+    <value>Nothing is waiting to sync.</value>
+  </data>
+  <data name="Sync.Syncing" xml:space="preserve">
+    <value>Syncing…</value>
+  </data>
+  <data name="Sync.SignInToSync" xml:space="preserve">
+    <value>Sign in at the counter to sync the saved sales.</value>
+  </data>
+  <data name="Sync.RejectedTitle" xml:space="preserve">
+    <value>Some saved operations need attention</value>
+  </data>
+  <data name="Sync.PriceChangedTitle" xml:space="preserve">
+    <value>{0} prices changed while this counter was offline</value>
+  </data>
+  <data name="Sync.PriceChangedBody" xml:space="preserve">
+    <value>Sales made offline keep the price the customer paid. New sales use the updated prices from now on.</value>
+  </data>
+  <data name="Sync.PriceChangeRow" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Sync.PriceChangeDelta" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="Sync.AckPriceChanges" xml:space="preserve">
+    <value>Got it · print new shelf labels</value>
+  </data>
+  <data name="Sync.NeedsInternet" xml:space="preserve">
+    <value>Needs internet</value>
+  </data>
+  <data name="Sync.Provisional" xml:space="preserve">
+    <value>Provisional · finalises on sync</value>
+  </data>
+  <data name="Sync.UpdateAvailable" xml:space="preserve">
+    <value>An update is available ({0}). Please update when convenient.</value>
+  </data>
+</root>

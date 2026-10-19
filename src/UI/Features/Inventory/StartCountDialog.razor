@@ -1,0 +1,146 @@
+@* Start a stock count for a category, picked products, or everything. *@
+@implements IDisposable
+@inject IInventoryClient Inventory
+@inject ICatalogClient Catalog
+
+<Modal Label="@L["Count.StartTitle"]" Width="560" OnDismiss="OnCancel" FocusOnOpen="false">
+    <EscapeKey OnEscape="OnCancel" />
+    <div class="sc-body">
+        <EditForm EditContext="_ctx" OnValidSubmit="StartAsync" FormName="start-count" class="dialog-form">
+            <ContractValidator @ref="_validator" Build="() => _form.ToRequest()" Extra="ExtraProblems" />
+            <span class="dialog-title">@L["Count.StartTitle"]</span>
+            <label class="field">@L["Count.Name"]
+                <InputText class="input" placeholder="@L["Count.NamePlaceholder"]" @bind-Value="_form.Name" />
+                <ValidationMessage For="() => _form.Name" />
+            </label>
+            <div class="field">
+                <span>@L["Count.Scope"]</span>
+                <div class="seg" role="group" aria-label="@L["Count.Scope"]">
+                    <button type="button" aria-pressed="@(_form.Scope == CountScope.Category ? "true" : "false")" @onclick="() => _form.Scope = CountScope.Category">@L["Count.ScopeCategory"]</button>
+                    <button type="button" aria-pressed="@(_form.Scope == CountScope.Products ? "true" : "false")" @onclick="() => _form.Scope = CountScope.Products">@L["Count.ScopeProducts"]</button>
+                    <button type="button" aria-pressed="@(_form.Scope == CountScope.Everything ? "true" : "false")" @onclick="() => _form.Scope = CountScope.Everything">@L["Count.ScopeAll"]</button>
+                </div>
+            </div>
+            @switch (_form.Scope)
+            {
+                case CountScope.Category:
+                    <label class="field">@L["Count.Category"]
+                        <InputSelect class="input" TValue="Guid?" @bind-Value="_form.CategoryId">
+                            <option value="">@L["Count.PickCategory"]</option>
+                            @foreach (var category in _categories)
+                            {
+                                <option @key="category.Id" value="@category.Id">@category.Name</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => _form.CategoryId" />
+                    </label>
+                    break;
+                case CountScope.Products:
+                    <div class="field">
+                        <span>@L["Count.Products"]</span>
+                        <ProductPicker Label="@L["Count.AddProduct"]" Placeholder="@L["Count.AddProductPlaceholder"]" OnPick="AddProduct" AutoFocus="true" />
+                        @if (_form.Products.Count > 0)
+                        {
+                            <div class="picked">
+                                @foreach (var (id, name) in _form.Products)
+                                {
+                                    <span @key="id" class="pick-chip">@name
+                                        <button type="button" aria-label="@L["Count.RemoveProduct", name]" @onclick="() => _form.Products.RemoveAll(p => p.Id == id)"><Icon Name="x" Size="14" /></button>
+                                    </span>
+                                }
+                            </div>
+                        }
+                        <ValidationMessage For="() => _form.Products" />
+                    </div>
+                    break;
+                default:
+                    <span class="field-hint">@L["Count.AllHint"]</span>
+                    break;
+            }
+            <span class="field-hint">@L["Count.SellingContinues"]</span>
+            @if (_error is not null)
+            {
+                <div class="banner banner-bad" role="alert"><span>@_error</span></div>
+            }
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-outline" @onclick="OnCancel">@L["Common.CancelEsc"]</button>
+                <button type="submit" class="btn btn-primary" disabled="@_busy">@L["Count.Start"]</button>
+            </div>
+        </EditForm>
+    </div>
+</Modal>
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private readonly StartCountForm _form = new();
+    private EditContext _ctx = default!;
+    private ContractValidator? _validator;
+    private IReadOnlyList<CategoryDto> _categories = [];
+    private string? _error;
+    private bool _busy;
+
+    [Parameter] public EventCallback<StockCountDto> OnStarted { get; set; }
+
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _ctx = new EditContext(_form);
+        var categories = await Catalog.GetCategoriesAsync(_cts.Token);
+        _categories = categories.IsOk ? categories.Value!.OrderBy(c => c.Name).ToList() : [];
+        if (_categories.Count == 0)
+        {
+            _form.Scope = CountScope.Products;
+        }
+    }
+
+    private void AddProduct(PickedProduct picked)
+    {
+        if (_form.Products.All(p => p.Id != picked.Product.Id))
+        {
+            _form.Products.Add((picked.Product.Id, picked.Product.Name));
+            _ctx.NotifyFieldChanged(new FieldIdentifier(_form, nameof(StartCountForm.Products)));
+        }
+    }
+
+    private IEnumerable<(FieldIdentifier Field, string Message)> ExtraProblems() =>
+        _form.Problems().Select(p => (new FieldIdentifier(_form, p.Field), (string)L[p.Key]));
+
+    private async Task StartAsync()
+    {
+        _busy = true;
+        _error = null;
+        var result = await Inventory.StartCountAsync(_form.ToRequest(), _cts.Token);
+        _busy = false;
+        switch (result.Status)
+        {
+            case ApiStatus.Ok:
+                await OnStarted.InvokeAsync(result.Value!);
+                break;
+            case ApiStatus.Cancelled:
+                break;
+            case ApiStatus.Conflict:
+                _error = result.Problem.Message ?? L["Count.Overlap"].Value;
+                break;
+            case ApiStatus.Invalid:
+                var unmatched = _validator?.ShowProblem(result.Problem) ?? [];
+                _error = ProblemText.Banner(result.Problem, unmatched, @"^(name|categoryId)$") ?? result.Problem.Message;
+                break;
+            case ApiStatus.Offline:
+                _error = L["State.OfflineBody"];
+                break;
+            case ApiStatus.Forbidden:
+                _error = L["Inventory.Forbidden"];
+                break;
+            default:
+                _error = result.Problem.Message ?? L["State.ErrorBody"].Value;
+                break;
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

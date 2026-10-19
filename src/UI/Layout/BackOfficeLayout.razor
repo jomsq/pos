@@ -1,0 +1,147 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject AuthSession Session
+@inject ThemeState Theme
+@inject NavigationManager Nav
+@inject AccessState Access
+@inject InventoryState Inventory
+
+<div class="bo">
+    <nav class="bo-nav" aria-label="@L["Nav.Label"]">
+        <div class="bo-brand">
+            <div class="brand-mark small" aria-hidden="true">MG</div>
+            <span class="bo-brand-name">@L["App.StoreShort"]</span>
+        </div>
+        <div class="bo-links">
+            <NavLink class="bo-link" href="counter" Match="NavLinkMatch.Prefix">@L["Nav.Checkout"]</NavLink>
+            <NavLink class="bo-link" href="products" Match="NavLinkMatch.Prefix">@L["Nav.Products"]</NavLink>
+            @if (_canStock)
+            {
+                <NavLink class="bo-link" href="inventory" Match="NavLinkMatch.Prefix">
+                    <span class="bo-link-text">@L["Nav.Inventory"]</span>
+                    @if (ExpiredLots > 0)
+                    {
+                        <span class="nav-badge" aria-label="@L["Nav.ExpiredLots", ExpiredLots]">@ExpiredLots</span>
+                    }
+                </NavLink>
+            }
+            @if (_canLabels)
+            {
+                <NavLink class="bo-link" href="labels" Match="NavLinkMatch.Prefix">@L["Nav.Labels"]</NavLink>
+            }
+            @if (_canStock)
+            {
+                <NavLink class="bo-link" href="suppliers" Match="NavLinkMatch.Prefix">@L["Nav.Suppliers"]</NavLink>
+            }
+            @if (_canReports)
+            {
+                <NavLink class="bo-link" href="reports" Match="NavLinkMatch.Prefix">@L["Nav.Reports"]</NavLink>
+            }
+            @if (_canWallets)
+            {
+                <NavLink class="bo-link" href="wallets" Match="NavLinkMatch.Prefix">@L["Nav.Wallets"]</NavLink>
+            }
+            <AuthorizeView Roles="Owner">
+                <NavLink class="bo-link" href="settings" Match="NavLinkMatch.Prefix">@L["Nav.Settings"]</NavLink>
+            </AuthorizeView>
+        </div>
+        <div class="spacer"></div>
+        <div class="bo-user">
+            <button type="button" class="btn btn-md btn-outline theme-btn" @onclick="Theme.ToggleAsync" aria-label="@ThemeLabel" title="@ThemeLabel">
+                <Icon Name="@ThemeIcon" Size="18" />
+                <span>@ThemeText</span>
+            </button>
+            <AuthorizeView>
+                <Authorized>
+                    <div class="bo-me">
+                        <span class="bo-avatar" aria-hidden="true">@JwtClaims.Initials(context.User.DisplayName())</span>
+                        <span class="bo-me-text">
+                            <span class="bo-me-name">@context.User.DisplayName()</span>
+                            <span class="bo-me-role">@RoleName(context.User.RoleOf())</span>
+                        </span>
+                    </div>
+                    <button type="button" class="btn btn-md btn-outline" @onclick="SignOutAsync">
+                        <Icon Name="logout" Size="18" />@L["Auth.SignOut"]
+                    </button>
+                </Authorized>
+            </AuthorizeView>
+        </div>
+    </nav>
+    <main class="bo-main">
+        <AccessNotice />
+        @Body
+    </main>
+</div>
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private bool _canStock;
+    private bool _canLabels;
+    private bool _canReports;
+    private bool _canWallets;
+
+    private int ExpiredLots => Inventory.Summary?.ExpiredLotCount ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Inventory.Changed += OnChanged;
+        Access.Changed += OnChanged;
+        await LoadAccessAsync();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // The same layout instance stays across sign-in and page changes: re-check who is signed in.
+        if (Access.User is null)
+        {
+            await LoadAccessAsync();
+        }
+    }
+
+    private async Task LoadAccessAsync()
+    {
+        await Access.EnsureLoadedAsync(_cts.Token);
+        _canStock = Access.ModeFor(PermissionKey.ManageStock) != PermissionMode.Denied;
+        _canLabels = Access.ModeFor(PermissionKey.EditProducts) != PermissionMode.Denied;
+        _canReports = Access.ModeFor(PermissionKey.ViewReports) != PermissionMode.Denied;
+        _canWallets = Access.ModeFor(PermissionKey.ManageWallets) != PermissionMode.Denied;
+        if (_canStock && Inventory.Summary is null)
+        {
+            await Inventory.RefreshAsync(_cts.Token);
+        }
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Inventory.Changed -= OnChanged;
+        Access.Changed -= OnChanged;
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+
+    private string ThemeIcon => Theme.Choice switch
+    {
+        ThemeChoice.Dark => "moon",
+        ThemeChoice.Light => "sun",
+        _ => "contrast",
+    };
+
+    private string ThemeText => Theme.Choice switch
+    {
+        ThemeChoice.Dark => L["Theme.Dark"],
+        ThemeChoice.Light => L["Theme.Light"],
+        _ => L["Theme.System"],
+    };
+
+    private string ThemeLabel => L["Theme.Toggle", ThemeText];
+
+    private string RoleName(UserRole? role) => role is null ? "" : L["Role." + role];
+
+    private async Task SignOutAsync()
+    {
+        await Session.SignOutAsync();
+        Nav.NavigateTo(Routes.Login, replace: true);
+    }
+}
