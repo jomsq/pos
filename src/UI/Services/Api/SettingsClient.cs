@@ -10,6 +10,9 @@ public interface ISettingsClient
 
     Task<ApiResult<StoreSettingsDto>> GetStoreAsync(CancellationToken ct = default);
 
+    /// <summary>GET /api/settings/branding (anonymous): the store name for the sign-in screens and sidebar.</summary>
+    Task<ApiResult<StoreBrandingDto>> GetBrandingAsync(CancellationToken ct = default);
+
     Task<ApiResult<StoreSettingsDto>> SaveStoreAsync(StoreSettingsDto settings, CancellationToken ct = default);
 
     Task<ApiResult<IReadOnlyList<PermissionDto>>> GetPermissionsAsync(CancellationToken ct = default);
@@ -32,6 +35,9 @@ public sealed class SettingsClient(HttpClient http, ApiHealth health) : ApiClien
 
     public Task<ApiResult<StoreSettingsDto>> GetStoreAsync(CancellationToken ct = default) =>
         GetAsync<StoreSettingsDto>("api/settings/store", ct);
+
+    public Task<ApiResult<StoreBrandingDto>> GetBrandingAsync(CancellationToken ct = default) =>
+        GetAsync<StoreBrandingDto>("api/settings/branding", ct);
 
     public Task<ApiResult<StoreSettingsDto>> SaveStoreAsync(StoreSettingsDto settings, CancellationToken ct = default) =>
         PutAsync<StoreSettingsDto>("api/settings/store", settings, ct);

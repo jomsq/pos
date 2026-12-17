@@ -200,7 +200,8 @@
         _searchCts?.Cancel();
         _busy = true;
         _message = null;
-        var result = await Catalog.ByBarcodeAsync(code, _cts.Token);
+        // Scanners send UPC-A as 12 digits; products store the EAN-13 form (leading 0).
+        var result = await Catalog.ByBarcodeAsync(Ean13.Normalize(code) ?? code, _cts.Token);
         _busy = false;
         switch (result.Status)
         {

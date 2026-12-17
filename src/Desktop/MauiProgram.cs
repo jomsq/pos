@@ -23,6 +23,10 @@ public static class MauiProgram
 
         // Embedded config: appsettings.json (Release, HTTPS) overridden by appsettings.Development.json in Debug.
         AddEmbeddedJson(builder, "Desktop.appsettings.json");
+#if WINDOWS
+        // Windows counters talk to the API running in Docker on the same PC (http://localhost:5000).
+        AddEmbeddedJson(builder, "Desktop.appsettings.Windows.json");
+#endif
 #if DEBUG
         AddEmbeddedJson(builder, "Desktop.appsettings.Development.json");
 #endif

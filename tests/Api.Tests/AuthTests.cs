@@ -163,6 +163,27 @@ public sealed class AuthTests(PosApiFactory factory)
     }
 
     [Fact]
+    public async Task Branding_Anonymous_ReturnsOnlyTheStoreName()
+    {
+        using var owner = await factory.OwnerClientAsync();
+        var store = await owner.GetFromJsonAsync<StoreSettingsDto>("/api/settings/store");
+
+        var response = await factory.CreateClient().GetAsync("/api/settings/branding");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var json = await response.Content.ReadAsStringAsync();
+        json.Should().Be($$"""{"storeName":"{{store!.StoreName}}"}""");
+    }
+
+    [Fact]
+    public async Task StoreSettings_Anonymous_StillUnauthorized()
+    {
+        var response = await factory.CreateClient().GetAsync("/api/settings/store");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task UpdatePermissions_LoweringOwner_BadRequest()
     {
         using var owner = await factory.OwnerClientAsync();

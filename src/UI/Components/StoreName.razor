@@ -1,0 +1,20 @@
+@implements IDisposable
+@inject StoreBrand Brand
+
+@* The store name from Settings (or its badge letters), falling back to App.StoreShort until it is known. *@
+@(Initials ? Brand.Initials ?? JwtClaims.Initials(L["App.StoreShort"]) : Brand.Name ?? L["App.StoreShort"])
+
+@code {
+    /// <summary>Show the badge letters ("AN") instead of the full name.</summary>
+    [Parameter] public bool Initials { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Brand.Changed += OnChanged;
+        await Brand.EnsureLoadedAsync();
+    }
+
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Brand.Changed -= OnChanged;
+}

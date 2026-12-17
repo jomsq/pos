@@ -72,6 +72,7 @@ public abstract class PosTestContext : BunitContext
 
         Terminals.GetCurrentAsync(default).ReturnsForAnyArgs(ApiResult<TerminalDto>.Success(TestData.Terminal));
         Settings.GetStoreAsync(default).ReturnsForAnyArgs(ApiResult<StoreSettingsDto>.Success(TestData.Store));
+        Settings.GetBrandingAsync(default).ReturnsForAnyArgs(ApiResult<StoreBrandingDto>.Success(new StoreBrandingDto(TestData.Store.StoreName)));
         Settings.GetPermissionsAsync(default).ReturnsForAnyArgs(ApiResult<IReadOnlyList<Contracts.Settings.PermissionDto>>.Success([]));
         Shifts.GetCurrentAsync(default).ReturnsForAnyArgs(ApiResult<ShiftDto>.Success(TestData.Shift));
         Sales.GetLastAsync(default).ReturnsForAnyArgs(ApiResult<Contracts.Sales.ReceiptDto>.Fail(ApiStatus.NoContent));
@@ -145,6 +146,7 @@ public abstract class PosTestContext : BunitContext
         Services.AddScoped<CartState>();
         Services.AddScoped<ConnectionState>();
         Services.AddScoped<ThemeState>();
+        Services.AddScoped<StoreBrand>();
         Services.AddScoped<ReceiptLayout>();
         Services.AddScoped<ReceiptPrinting>();
         Services.AddScoped<AuthSession>();

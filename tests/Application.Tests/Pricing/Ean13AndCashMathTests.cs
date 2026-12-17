@@ -17,6 +17,20 @@ public class Ean13AndCashMathTests
         Ean13.IsValid(code).Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData("769503412177", "0769503412177")]     // UPC-A as scanners send it: the leading 0 comes back
+    [InlineData("0769503412177", "0769503412177")]    // already EAN-13
+    [InlineData("4800016644290", "4800016644290")]
+    [InlineData(" 769503412177 ", "0769503412177")]   // trimmed first
+    [InlineData("769503412178", "769503412178")]      // wrong check digit: left alone, still invalid
+    [InlineData("12345", "12345")]
+    [InlineData("  ", null)]
+    [InlineData(null, null)]
+    public void Normalize_TurnsUpcAIntoEan13(string? code, string? expected)
+    {
+        Ean13.Normalize(code).Should().Be(expected);
+    }
+
     [Fact]
     public void InStore_FirstSequence_MatchesDesignRiceCode()
     {

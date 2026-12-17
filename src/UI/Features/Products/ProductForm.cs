@@ -87,7 +87,7 @@ public sealed class ProductForm
     {
         Name = Name.Trim(),
         Sku = Sku.Trim(),
-        Barcode = string.IsNullOrWhiteSpace(Barcode) ? null : Barcode.Trim(),
+        Barcode = Ean13.Normalize(Barcode),
         CategoryId = CategoryId,
         BaseUnit = BaseUnit.Trim(),
         CostPrice = CostPrice,
@@ -101,7 +101,7 @@ public sealed class ProductForm
         IsActive = IsActive,
         PreferredSupplierId = PreferredSupplierId,
         OpeningStock = isNew ? OpeningStock : null,
-        Units = Units.Select(u => new ProductUnitDto(u.Id, u.Name.Trim(), u.QtyInBase, string.IsNullOrWhiteSpace(u.Barcode) ? null : u.Barcode.Trim(), u.Sellable)).ToList(),
+        Units = Units.Select(u => new ProductUnitDto(u.Id, u.Name.Trim(), u.QtyInBase, Ean13.Normalize(u.Barcode), u.Sellable)).ToList(),
         Tiers = Tiers.Select((t, i) => new PriceTierDto(t.Id, i + 1, t.Name.Trim(), t.Mode, t.Mode == TierMode.MinQty ? t.MinQty : null, t.Price)).ToList(),
     };
 
@@ -111,7 +111,7 @@ public sealed class ProductForm
     /// <summary>Client checks that DataAnnotations cannot express (EAN-13 check digit, tier rows).</summary>
     public IEnumerable<(string Field, object Model, string Key)> Problems()
     {
-        if (!string.IsNullOrWhiteSpace(Barcode) && !Ean13.IsValid(Barcode.Trim()))
+        if (Ean13.Normalize(Barcode) is { } barcode && !Ean13.IsValid(barcode))
         {
             yield return (nameof(Barcode), this, "ProductEdit.BarcodeInvalid");
         }
@@ -128,7 +128,7 @@ public sealed class ProductForm
                 yield return (nameof(UnitRow.QtyInBase), unit, "ProductEdit.UnitQtyInvalid");
             }
 
-            if (!string.IsNullOrWhiteSpace(unit.Barcode) && !Ean13.IsValid(unit.Barcode.Trim()) && !IsGtin14(unit.Barcode.Trim()))
+            if (Ean13.Normalize(unit.Barcode) is { } unitCode && !Ean13.IsValid(unitCode) && !IsGtin14(unitCode))
             {
                 yield return (nameof(UnitRow.Barcode), unit, "ProductEdit.BarcodeInvalid");
             }

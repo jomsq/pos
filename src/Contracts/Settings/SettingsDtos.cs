@@ -25,6 +25,9 @@ public sealed record StoreSettingsDto
     [Range(0, 100_000)] public decimal ShortageApprovalThreshold { get; init; } = 20m;
 }
 
+/// <summary>What the sign-in screens show before anyone is signed in: only the store name (it is printed on every receipt).</summary>
+public sealed record StoreBrandingDto(string StoreName);
+
 public sealed record PermissionDto(UserRole Role, PermissionKey Key, PermissionMode Mode);
 
 public sealed record UpdatePermissionsRequest([property: Required] IReadOnlyList<PermissionDto> Permissions);

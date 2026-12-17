@@ -98,9 +98,21 @@ With a real, publicly-trusted certificate, step 1 is unnecessary.
 
 - **WebView2 runtime** is required. It is bundled in Windows 11. On Windows 10 install the
   Evergreen WebView2 runtime if missing.
-- **API must be reachable.** The production `ApiUrl` is baked into the embedded
-  `src/Desktop/appsettings.json` (Release) and must be **HTTPS** in production. It is never
-  taken from user input. Point it at the production API before you build the release.
+- **API must be reachable.** The `ApiUrl` is baked into the app when it is built and is never
+  taken from user input. Windows builds use `src/Desktop/appsettings.Windows.json`:
+  `http://localhost:5000`, because each Windows counter runs the API in Docker on the same PC.
+  Any API on another machine must be **HTTPS**: change that file before you build the release.
+  macOS builds use the shared `src/Desktop/appsettings.json`.
+- **Counter PC API: not production-ready yet.** Out of the box, `docker compose up -d` is a
+  development setup:
+  - `ASPNETCORE_ENVIRONMENT` defaults to `Development`, which seeds sample users with known
+    PINs/passwords and the fixed dev terminal key, and exposes OpenAPI.
+  - The API port is published on every network interface, so other machines on the store LAN
+    can reach the plain-HTTP API (including PIN login). To keep it on the PC only, set
+    `API_PORT=127.0.0.1:5000` in `.env` (Docker then binds `127.0.0.1:5000:8080`).
+  - With `ASPNETCORE_ENVIRONMENT=Production` the API neither migrates the database nor creates
+    a first owner account (only `Seed:Enabled`, which loads the same sample users). A
+    production first-run setup still has to be built before real store use.
 - **Offline selling** requires, on the terminal:
   1. The terminal registered as offline-capable (`OwnsSequence`), and
   2. A first **online sync** so the catalog is cached locally.

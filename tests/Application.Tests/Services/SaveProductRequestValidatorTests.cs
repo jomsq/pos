@@ -60,6 +60,31 @@ public class SaveProductRequestValidatorTests
     }
 
     [Fact]
+    public void Validate_ScannedUpcA_Passes()
+    {
+        // "0 769503412177" on the pack; scanners send it as 12 digits.
+        var result = _validator.Validate(Valid() with
+        {
+            Barcode = "769503412177",
+            Units = [new ProductUnitDto(null, "box", 72, "012345678905", true)],
+        });
+
+        result.IsValid.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Validate_SameCodeAsUpcAAndEan13_IsADuplicate()
+    {
+        var result = _validator.Validate(Valid() with
+        {
+            Barcode = "769503412177",
+            Units = [new ProductUnitDto(null, "box", 72, "0769503412177", true)],
+        });
+
+        result.Errors.Should().Contain(e => e.ErrorMessage.Contains("different barcodes"));
+    }
+
+    [Fact]
     public void Validate_SixTiers_Fails()
     {
         var tiers = Enumerable.Range(1, 6).Select(i => Tier(i, $"T{i}")).ToList();

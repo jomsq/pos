@@ -5,6 +5,7 @@ using Contracts.Inventory;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
+using Pricing;
 using UI.Components;
 using UI.Platform;
 using UI.Services;
@@ -266,7 +267,14 @@ public partial class ProductEdit : IAsyncDisposable
         }
     }
 
-    private void OnBarcodeChanged() => _savedMessage = null;
+    /// <summary>A scanned UPC-A arrives as 12 digits: show it with its leading 0 (EAN-13).</summary>
+    private void OnBarcodeChanged()
+    {
+        _savedMessage = null;
+        _form.Barcode = Ean13.Normalize(_form.Barcode);
+    }
+
+    private static void NormalizeUnitBarcode(UnitRow unit) => unit.Barcode = Ean13.Normalize(unit.Barcode);
 
     private async Task FocusBarcodeAsync()
     {

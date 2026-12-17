@@ -45,6 +45,32 @@ public sealed class ProductEditTests : PosTestContext
     }
 
     [Fact]
+    public void ProductEdit_ScannedUpcA_GetsLeadingZeroAndIsValid()
+    {
+        var cut = Render<ProductEdit>();
+        cut.WaitForAssertion(() => cut.Find("#barcode"));
+
+        // Pack shows "0 769503412177"; the scanner sends 12 digits.
+        cut.Find("#barcode").Change("769503412177");
+
+        cut.WaitForAssertion(() => cut.Find("#barcode").GetAttribute("value").Should().Be("0769503412177"));
+        cut.Find(".field-ok").TextContent.Should().Be("Valid EAN-13");
+    }
+
+    [Fact]
+    public void ProductForm_ToRequest_SavesUpcAAsEan13()
+    {
+        var form = new ProductForm { Name = "Imported Chips", Sku = "SNK-1", Barcode = "769503412177" };
+        form.Units.Add(new UnitRow { Name = "box", QtyInBase = 12, Barcode = " 012345678905 " });
+
+        var request = form.ToRequest(isNew: true);
+
+        request.Barcode.Should().Be("0769503412177");
+        request.Units.Should().ContainSingle().Which.Barcode.Should().Be("0012345678905");
+        form.Problems().Should().NotContain(p => p.Field == nameof(ProductForm.Barcode));
+    }
+
+    [Fact]
     public void ProductEdit_TierBelowMarginFloor_ShowsSoftWarning()
     {
         var product = new ProductDto(Guid.NewGuid(), "Pancit Canton Original 60g", "NDL-0060", "4800016644290", null, "pc",

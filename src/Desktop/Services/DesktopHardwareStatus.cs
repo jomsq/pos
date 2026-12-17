@@ -14,25 +14,23 @@ public sealed class DesktopHardwareStatus(IReceiptPrinter printer, INetworkStatu
         {
             printerItem = new HardwareItem(HardwareKind.Printer, HardwareState.NotAvailable);
         }
-        else if (string.IsNullOrWhiteSpace(settings.PrinterName))
-        {
-            printerItem = new HardwareItem(HardwareKind.Printer, HardwareState.NotConfigured);
-        }
         else
         {
+            // With no printer picked, the printer finds the installed receipt printer itself (Unsupported if none).
             var status = await printer.GetStatusAsync(settings, cancellationToken);
             printerItem = status switch
             {
                 PrinterStatus.Ok => new HardwareItem(HardwareKind.Printer, HardwareState.Ready, width),
                 PrinterStatus.OutOfPaper => new HardwareItem(HardwareKind.Printer, HardwareState.OutOfPaper),
                 PrinterStatus.Offline => new HardwareItem(HardwareKind.Printer, HardwareState.Offline),
+                _ when string.IsNullOrWhiteSpace(settings.PrinterName) => new HardwareItem(HardwareKind.Printer, HardwareState.NotConfigured),
                 _ => new HardwareItem(HardwareKind.Printer, HardwareState.NotAvailable),
             };
         }
 
         var drawer = !printer.Capabilities.SupportsDrawer
             ? HardwareState.NotAvailable
-            : settings.DrawerViaPrinter && !string.IsNullOrWhiteSpace(settings.PrinterName) ? HardwareState.ViaPrinter : HardwareState.NotConfigured;
+            : settings.DrawerViaPrinter && printerItem.State != HardwareState.NotConfigured ? HardwareState.ViaPrinter : HardwareState.NotConfigured;
 
         return
         [

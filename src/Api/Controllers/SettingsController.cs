@@ -16,6 +16,11 @@ public sealed class SettingsController(ISettingsService settings) : ControllerBa
     [HttpGet("store")]
     public Task<StoreSettingsDto> GetStore(CancellationToken ct) => settings.GetStoreAsync(ct);
 
+    /// <summary>Store name for the sign-in screens. Anonymous: it returns only what every receipt already shows.</summary>
+    [AllowAnonymous]
+    [HttpGet("branding")]
+    public Task<StoreBrandingDto> GetBranding(CancellationToken ct) => settings.GetBrandingAsync(ct);
+
     [Authorize(Policy = Policies.Owner)]
     [HttpPut("store")]
     public Task<StoreSettingsDto> UpdateStore(StoreSettingsDto request, CancellationToken ct) => settings.UpdateStoreAsync(request, ct);

@@ -1,5 +1,6 @@
 @implements IDisposable
 @inject ISettingsClient SettingsApi
+@inject StoreBrand Brand
 
 @if (_status is { } failure)
 {
@@ -129,6 +130,7 @@ else
         {
             _ok = true;
             _message = L["Common.Saved"];
+            await Brand.SetAsync(result.Value!.StoreName);
             return;
         }
 

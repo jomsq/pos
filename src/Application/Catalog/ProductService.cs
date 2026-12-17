@@ -161,9 +161,10 @@ public sealed class ProductService(
         {
             var term = q.Trim();
             var pattern = SearchPatterns.Contains(term);
+            var code = Ean13.Normalize(term); // a typed 12-digit UPC-A matches its stored EAN-13
             query = query.Where(p => EF.Functions.ILike(p.Name, pattern, SearchPatterns.Escape)
                                      || EF.Functions.ILike(p.Sku, pattern, SearchPatterns.Escape)
-                                     || p.Barcode == term || p.Units.Any(u => u.Barcode == term));
+                                     || p.Barcode == code || p.Units.Any(u => u.Barcode == code));
         }
 
         var products = await query.OrderBy(p => p.Name).Take(LookupLimit).AsSplitQuery().ToListAsync(ct);
@@ -189,7 +190,8 @@ public sealed class ProductService(
 
     public async Task<BarcodeLookupDto> ByBarcodeAsync(string code, CancellationToken ct)
     {
-        code = code.Trim();
+        // A scanned UPC-A arrives as 12 digits; products store its EAN-13 form (leading 0).
+        code = Ean13.Normalize(code) ?? "";
         var product = await db.Products.AsNoTracking().Include(p => p.Tiers)
             .FirstOrDefaultAsync(p => p.IsActive && p.Barcode == code, ct);
         if (product is not null)

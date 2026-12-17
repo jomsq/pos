@@ -13,6 +13,8 @@ description: How the installed desktop app (src/Desktop, .NET MAUI Blazor Hybrid
 ## Config
 - src/Desktop/appsettings.json (Release: production HTTPS ApiUrl) and appsettings.Development.json
   (Debug: http://localhost:5000), included as EmbeddedResource and loaded in MauiProgram with AddJsonStream.
+- src/Desktop/appsettings.Windows.json (Windows builds only, loaded after appsettings.json): ApiUrl
+  http://localhost:5000, because Windows counters run the API in Docker on the same PC. Loopback only.
 - These files ship inside the app: no secrets, ever.
 - macOS Debug only: allow http://localhost via an App Transport Security exception. Release is HTTPS only.
 

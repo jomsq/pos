@@ -76,7 +76,7 @@ else
                 {
                     <label class="field">@L["Hw.PrinterName"]
                         <InputSelect class="input" @bind-Value="_form.PrinterName">
-                            <option value="">@L["Hw.PickPrinter"]</option>
+                            <option value="">@(_autoPrinter is null ? L["Hw.PickPrinter"] : L["Hw.AutoPrinter", _autoPrinter])</option>
                             @foreach (var name in PrinterChoices)
                             {
                                 <option @key="name" value="@name">@name</option>
@@ -121,6 +121,9 @@ else
     private readonly CancellationTokenSource _cts = new();
     private IReadOnlyList<TerminalDto> _terminals = [];
     private IReadOnlyList<string> _printers = [];
+
+    /// <summary>The installed receipt printer used when none is picked (blank = automatic); null when none or several.</summary>
+    private string? _autoPrinter;
     private Guid? _terminalId;
     private TerminalForm _form = new();
     private EditContext? _ctx;
@@ -225,6 +228,7 @@ else
         if (Printer.Capabilities.SupportsPrinterSelection)
         {
             _printers = await Printer.GetPrintersAsync(_cts.Token);
+            _autoPrinter = ReceiptPrinterMatch.Pick(_printers);
         }
 
         await RefreshStatusAsync();

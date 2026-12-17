@@ -30,25 +30,36 @@ public sealed class EscPosPrinter : IReceiptPrinter
             : Task.FromResult(new PrintResult(PrinterStatus.Unsupported));
 
     public Task<PrinterStatus> GetStatusAsync(PrinterSettings settings, CancellationToken cancellationToken = default) =>
-        Task.Run(() =>
-        {
-            if (string.IsNullOrWhiteSpace(settings.PrinterName))
-            {
-                return PrinterStatus.Unsupported;
-            }
+        Task.Run(() => Check(settings).Status, cancellationToken);
 
-            var printer = RawPrinter.Enumerate().FirstOrDefault(p => string.Equals(p.Name, settings.PrinterName, StringComparison.OrdinalIgnoreCase));
-            return printer is null ? PrinterStatus.Offline : printer.Status;
-        }, cancellationToken);
+    /// <summary>
+    /// The printer to use and its status. The printer picked in Settings › Hardware wins (Offline when it is gone);
+    /// with none picked, the one installed receipt printer is used automatically (<see cref="ReceiptPrinterMatch"/>).
+    /// Unsupported when there is nothing to print to.
+    /// </summary>
+    private static (string? Name, PrinterStatus Status) Check(PrinterSettings settings)
+    {
+        var installed = RawPrinter.Enumerate().ToList();
+        var name = string.IsNullOrWhiteSpace(settings.PrinterName)
+            ? ReceiptPrinterMatch.Pick(installed.Select(p => p.Name))
+            : settings.PrinterName;
+        if (name is null)
+        {
+            return (null, PrinterStatus.Unsupported);
+        }
+
+        var printer = installed.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
+        return (name, printer is null ? PrinterStatus.Offline : printer.Status);
+    }
 
     private async Task<PrintResult> SendAsync(PrinterSettings settings, byte[] bytes, string docName, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(settings.PrinterName))
+        var (resolved, status) = await Task.Run(() => Check(settings), ct);
+        if (resolved is not { } name)
         {
-            return new PrintResult(PrinterStatus.Unsupported, "No receipt printer is selected in Settings › Hardware.");
+            return new PrintResult(PrinterStatus.Unsupported, "No receipt printer found automatically (none or several installed). Pick one in Settings › Hardware.");
         }
 
-        var status = await GetStatusAsync(settings, ct);
         if (status is PrinterStatus.Offline or PrinterStatus.OutOfPaper)
         {
             return new PrintResult(status);
@@ -56,7 +67,7 @@ public sealed class EscPosPrinter : IReceiptPrinter
 
         try
         {
-            await Task.Run(() => RawPrinter.Send(settings.PrinterName!, "Mini Grocery POS " + docName, bytes), ct);
+            await Task.Run(() => RawPrinter.Send(name, "Mini Grocery POS " + docName, bytes), ct);
             return PrintResult.Ok;
         }
         catch (Win32Exception ex)

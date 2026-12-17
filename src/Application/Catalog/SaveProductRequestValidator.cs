@@ -19,7 +19,7 @@ public sealed class SaveProductRequestValidator : AbstractValidator<SaveProductR
         RuleFor(x => x.CostPrice).GreaterThanOrEqualTo(0);
 
         RuleFor(x => x.Barcode)
-            .Must(Ean13.IsValid).WithMessage("Barcode must be a valid EAN-13 (13 digits with a correct check digit).")
+            .Must(c => Ean13.IsValid(Ean13.Normalize(c))).WithMessage("Barcode must be a valid EAN-13 (13 digits with a correct check digit) or UPC-A (12 digits).")
             .When(x => !string.IsNullOrWhiteSpace(x.Barcode));
 
         RuleForEach(x => x.Units).ChildRules(unit =>
@@ -27,7 +27,7 @@ public sealed class SaveProductRequestValidator : AbstractValidator<SaveProductR
             unit.RuleFor(u => u.Name).NotEmpty().MaximumLength(40);
             unit.RuleFor(u => u.QtyInBase).GreaterThan(0);
             unit.RuleFor(u => u.Barcode)
-                .Must(Ean13.IsValid).WithMessage("Unit barcode must be a valid EAN-13.")
+                .Must(c => Ean13.IsValid(Ean13.Normalize(c))).WithMessage("Unit barcode must be a valid EAN-13 or UPC-A.")
                 .When(u => !string.IsNullOrWhiteSpace(u.Barcode));
         });
 
@@ -59,11 +59,11 @@ public sealed class SaveProductRequestValidator : AbstractValidator<SaveProductR
         });
     }
 
-    /// <summary>Every non-empty barcode in the request (product and units), trimmed.</summary>
+    /// <summary>Every non-empty barcode in the request (product and units), as stored: trimmed, UPC-A as EAN-13.</summary>
     public static IReadOnlyList<string> Barcodes(SaveProductRequest request) =>
         new[] { request.Barcode }.Concat(request.Units.Select(u => u.Barcode))
-            .Where(b => !string.IsNullOrWhiteSpace(b))
-            .Select(b => b!.Trim())
+            .Select(Ean13.Normalize)
+            .OfType<string>()
             .ToList();
 
     private static bool HaveDistinctBarcodes(SaveProductRequest request)

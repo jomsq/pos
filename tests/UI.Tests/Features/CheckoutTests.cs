@@ -155,6 +155,20 @@ public sealed class CheckoutTests : PosTestContext
         Cart.Lines.Should().ContainSingle("the line stays until a manager approves");
     }
 
+    [Fact]
+    public void Checkout_ScanUpcA_LooksUpEan13WithLeadingZero()
+    {
+        Catalog.ByBarcodeAsync("0769503412177", Arg.Any<CancellationToken>())
+            .Returns(ApiResult<BarcodeLookupDto>.Success(new BarcodeLookupDto(TestData.Pancit, "pc", 1)));
+        var cut = Render<Checkout>();
+
+        // Pack shows "0 769503412177"; the scanner sends 12 digits.
+        Scan(cut, "769503412177");
+
+        cut.WaitForAssertion(() => Cart.Lines.Should().ContainSingle());
+        _ = Catalog.Received().ByBarcodeAsync("0769503412177", Arg.Any<CancellationToken>());
+    }
+
     private static void Scan(IRenderedComponent<Checkout> cut, string code)
     {
         var input = cut.Find("#scan");

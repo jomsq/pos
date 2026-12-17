@@ -66,6 +66,7 @@ public static class DependencyInjection
         services.AddScoped<CounterSession>();
         services.AddScoped<CartState>();
         services.AddScoped<ThemeState>();
+        services.AddScoped<StoreBrand>();
         services.AddScoped<ConnectionState>();
         services.AddScoped<ReceiptLayout>();
         services.AddScoped<ReceiptPrinting>();

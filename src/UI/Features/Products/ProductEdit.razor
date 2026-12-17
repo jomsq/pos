@@ -93,7 +93,7 @@ else
                             <button type="button" class="btn" disabled="@_generating" @onclick="GenerateAsync">@L["ProductEdit.Generate"]</button>
                         </div>
                         <ValidationMessage For="() => _form.Barcode" />
-                        @if (!string.IsNullOrWhiteSpace(_form.Barcode) && Ean13.IsValid(_form.Barcode.Trim()))
+                        @if (Ean13.IsValid(Ean13.Normalize(_form.Barcode)))
                         {
                             <span class="field-ok">@L["ProductEdit.BarcodeValid"]</span>
                         }
@@ -120,7 +120,7 @@ else
                             <span class="strong">=</span>
                             <InputNumber class="input unit-qty" aria-label="@L["ProductEdit.UnitQty"]" @bind-Value="unit.QtyInBase" />
                             <span class="dim">@Units.Plural(_form.BaseUnit, unit.QtyInBase)</span>
-                            <InputText class="input mono unit-barcode" inputmode="numeric" aria-label="@L["ProductEdit.UnitBarcode"]" placeholder="@L["ProductEdit.UnitBarcodePlaceholder"]" @bind-Value="unit.Barcode" />
+                            <InputText class="input mono unit-barcode" inputmode="numeric" aria-label="@L["ProductEdit.UnitBarcode"]" placeholder="@L["ProductEdit.UnitBarcodePlaceholder"]" @bind-Value="unit.Barcode" @bind-Value:after="() => NormalizeUnitBarcode(unit)" />
                             <label class="inline-check"><InputCheckbox @bind-Value="unit.Sellable" /> @L["ProductEdit.Sellable"]</label>
                             <button type="button" class="icon-btn" aria-label="@L["ProductEdit.RemoveUnit", unit.Name]" @onclick="() => _form.Units.Remove(unit)"><Icon Name="x" Size="18" /></button>
                             <div class="row-errors">

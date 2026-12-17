@@ -93,6 +93,9 @@ public partial class Checkout
 
     private bool ShowPrinterToast => !_toastDismissed && Counter.PrinterStatus is PrinterStatus.Offline or PrinterStatus.OutOfPaper;
 
+    /// <summary>Store name from Settings (already loaded with the counter, also offline); "Mini Grocery" if blank.</summary>
+    private string StoreName => string.IsNullOrWhiteSpace(Counter.Store.StoreName) ? L["App.StoreShort"] : Counter.Store.StoreName;
+
     private string ShiftLine
     {
         get
@@ -295,6 +298,8 @@ public partial class Checkout
             return;
         }
 
+        // Scanners send UPC-A as 12 digits; products store the EAN-13 form (leading 0), online and offline.
+        text = Ean13.Normalize(text)!;
         _scanBusy = true;
         var result = await Catalog.ByBarcodeAsync(text, Ct);
         _scanBusy = false;

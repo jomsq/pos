@@ -6,6 +6,7 @@ using Domain.Entities;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Pricing;
 
 namespace Application.Catalog;
 
@@ -649,7 +650,7 @@ public sealed class ProductImportService(
 
         var changes = new List<string>();
         changes.AddRange(Text(ProductCsv.Name, p.Name, r.Name.Trim()));
-        changes.AddRange(Text(ProductCsv.Barcode, p.Barcode, string.IsNullOrWhiteSpace(r.Barcode) ? null : r.Barcode.Trim()));
+        changes.AddRange(Text(ProductCsv.Barcode, p.Barcode, Ean13.Normalize(r.Barcode)));
         if (p.CategoryId != r.CategoryId)
         {
             changes.Add($"{ProductCsv.Category} {Category(p.CategoryId)} → {Category(r.CategoryId)}");
@@ -682,7 +683,7 @@ public sealed class ProductImportService(
         {
             var before = string.Join("; ", p.Units.OrderBy(u => u.QtyInBase).ThenBy(u => u.Name).Select(u => DescribeUnit(u.Name, u.QtyInBase, u.Barcode, u.Sellable)));
             var after = string.Join("; ", r.Units.OrderBy(u => u.QtyInBase).ThenBy(u => u.Name.Trim())
-                .Select(u => DescribeUnit(u.Name.Trim(), u.QtyInBase, string.IsNullOrWhiteSpace(u.Barcode) ? null : u.Barcode.Trim(), u.Sellable)));
+                .Select(u => DescribeUnit(u.Name.Trim(), u.QtyInBase, Ean13.Normalize(u.Barcode), u.Sellable)));
             changes.AddRange(Text("units", before, after));
         }
 

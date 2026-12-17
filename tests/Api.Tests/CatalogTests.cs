@@ -110,6 +110,22 @@ public sealed class CatalogTests(PosApiFactory factory)
     }
 
     [Fact]
+    public async Task CreateProduct_ScannedUpcA_StoredAsEan13AndFoundBothWays()
+    {
+        using var owner = await factory.OwnerClientAsync();
+        var first12 = "0" + Random.Shared.NextInt64(10_000_000_000, 99_999_999_999).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var ean13 = first12 + Ean13.CheckDigit(first12);
+        var upcA = ean13[1..]; // what the scanner sends: 12 digits, no leading 0
+
+        var response = await owner.PostAsJsonAsync("/api/products", NewProduct(barcode: upcA));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        (await response.Content.ReadFromJsonAsync<ProductDto>())!.Barcode.Should().Be(ean13);
+        (await owner.GetFromJsonAsync<BarcodeLookupDto>($"/api/products/by-barcode/{upcA}"))!.Product.Barcode.Should().Be(ean13);
+        (await owner.GetFromJsonAsync<BarcodeLookupDto>($"/api/products/by-barcode/{ean13}"))!.Product.Barcode.Should().Be(ean13);
+    }
+
+    [Fact]
     public async Task ByBarcode_Unknown_NotFound()
     {
         using var owner = await factory.OwnerClientAsync();

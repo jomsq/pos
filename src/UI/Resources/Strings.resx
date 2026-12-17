@@ -2010,6 +2010,9 @@
   <data name="Hw.PickPrinter" xml:space="preserve">
     <value>Pick a printer</value>
   </data>
+  <data name="Hw.AutoPrinter" xml:space="preserve">
+    <value>Automatic: {0}</value>
+  </data>
   <data name="Hw.BrowserPrintDialog" xml:space="preserve">
     <value>Browser print dialog</value>
   </data>

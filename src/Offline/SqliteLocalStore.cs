@@ -253,7 +253,7 @@ public sealed class SqliteLocalStore : ILocalStore, IAsyncDisposable, IDisposabl
             cmd.CommandText =
                 "SELECT p.json, b.unit_name, b.qty_in_base FROM barcodes b " +
                 "JOIN products p ON p.id = b.product_id WHERE b.code = $code;";
-            cmd.Parameters.AddWithValue("$code", code);
+            cmd.Parameters.AddWithValue("$code", Pricing.Ean13.Normalize(code) ?? "");
             using var reader = cmd.ExecuteReader();
             if (!reader.Read())
             {

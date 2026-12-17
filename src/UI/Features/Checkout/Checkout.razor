@@ -7,9 +7,9 @@
 <div class="counter-screen">
     <header class="counter-header top">
         <div class="brand">
-            <div class="brand-mark" aria-hidden="true">MG</div>
+            <div class="brand-mark" aria-hidden="true">@JwtClaims.Initials(StoreName)</div>
             <div class="brand-text">
-                <span class="brand-name">@L["Checkout.StoreCounter", L["App.StoreShort"], Counter.CounterName]</span>
+                <span class="brand-name">@L["Checkout.StoreCounter", StoreName, Counter.CounterName]</span>
                 <span class="brand-sub">@ShiftLine</span>
             </div>
         </div>

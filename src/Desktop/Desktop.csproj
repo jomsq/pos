@@ -56,9 +56,11 @@
 
   <ItemGroup>
     <!-- Embedded config, loaded in MauiProgram with AddJsonStream. No secrets: these ship inside the app. -->
-    <Content Remove="appsettings.json;appsettings.Development.json" />
-    <None Remove="appsettings.json;appsettings.Development.json" />
+    <Content Remove="appsettings.json;appsettings.Development.json;appsettings.Windows.json" />
+    <None Remove="appsettings.json;appsettings.Development.json;appsettings.Windows.json" />
     <EmbeddedResource Include="appsettings.json" LogicalName="Desktop.appsettings.json" />
+    <!-- Windows counters run the API in Docker on the same PC: loopback HTTP only, never a remote server. -->
+    <EmbeddedResource Include="appsettings.Windows.json" LogicalName="Desktop.appsettings.Windows.json" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'" />
     <EmbeddedResource Include="appsettings.Development.json" LogicalName="Desktop.appsettings.Development.json" Condition="'$(Configuration)' == 'Debug'" />
   </ItemGroup>
 

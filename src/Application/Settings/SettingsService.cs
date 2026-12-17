@@ -9,6 +9,7 @@ namespace Application.Settings;
 public interface ISettingsService
 {
     Task<StoreSettingsDto> GetStoreAsync(CancellationToken ct);
+    Task<StoreBrandingDto> GetBrandingAsync(CancellationToken ct);
     Task<StoreSettingsDto> UpdateStoreAsync(StoreSettingsDto request, CancellationToken ct);
     Task<IReadOnlyList<PermissionDto>> GetPermissionsAsync(CancellationToken ct);
     Task<IReadOnlyList<PermissionDto>> UpdatePermissionsAsync(UpdatePermissionsRequest request, CancellationToken ct);
@@ -18,6 +19,12 @@ public sealed class SettingsService(IAppDbContext db, ICatalogVersion catalogVer
 {
     public async Task<StoreSettingsDto> GetStoreAsync(CancellationToken ct) =>
         ToDto(await db.StoreSettings.AsNoTracking().OrderBy(s => s.Id).FirstAsync(ct));
+
+    public async Task<StoreBrandingDto> GetBrandingAsync(CancellationToken ct) =>
+        await db.StoreSettings.AsNoTracking()
+            .OrderBy(s => s.Id)
+            .Select(s => new StoreBrandingDto(s.StoreName))
+            .FirstAsync(ct);
 
     public async Task<StoreSettingsDto> UpdateStoreAsync(StoreSettingsDto r, CancellationToken ct)
     {

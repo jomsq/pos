@@ -15,6 +15,23 @@ public static class Ean13
         return CheckDigit(code[..12]) == code[12] - '0';
     }
 
+    /// <summary>
+    /// Trims a barcode and turns a 12-digit UPC-A into its EAN-13 form by putting the leading 0 back.
+    /// Scanners send UPC-A codes (EAN-13s that start with 0, e.g. "0 769503412177") as 12 digits without that 0.
+    /// Only a 12-digit code whose check digit is valid is changed; anything else comes back trimmed, so invalid codes
+    /// still fail validation. Blank returns null.
+    /// </summary>
+    public static string? Normalize(string? code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            return null;
+        }
+
+        var trimmed = code.Trim();
+        return trimmed.Length == 12 && IsValid("0" + trimmed) ? "0" + trimmed : trimmed;
+    }
+
     /// <summary>Check digit for the first 12 digits.</summary>
     public static int CheckDigit(string first12)
     {

@@ -3,6 +3,7 @@ using Contracts.Catalog;
 using Contracts.Common;
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Pricing;
 
 namespace Application.Catalog;
 
@@ -14,7 +15,7 @@ public static class ProductRules
     {
         product.Name = r.Name.Trim();
         product.Sku = r.Sku.Trim();
-        product.Barcode = string.IsNullOrWhiteSpace(r.Barcode) ? null : r.Barcode.Trim();
+        product.Barcode = Ean13.Normalize(r.Barcode);
         product.CategoryId = r.CategoryId;
         product.BaseUnit = r.BaseUnit.Trim();
         product.CostPrice = r.CostPrice;
@@ -35,7 +36,7 @@ public static class ProductRules
         Id = Guid.CreateVersion7(),
         Name = u.Name.Trim(),
         QtyInBase = u.QtyInBase,
-        Barcode = string.IsNullOrWhiteSpace(u.Barcode) ? null : u.Barcode.Trim(),
+        Barcode = Ean13.Normalize(u.Barcode),
         Sellable = u.Sellable,
     };
 
