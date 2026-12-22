@@ -5242,7 +5242,7 @@
     <value>Got it · print new shelf labels</value>
   </data>
   <data name="Sync.NeedsInternet" xml:space="preserve">
-    <value>Needs internet</value>
+    <value>Needs the server</value>
   </data>
   <data name="Sync.Provisional" xml:space="preserve">
     <value>Provisional · finalises on sync</value>

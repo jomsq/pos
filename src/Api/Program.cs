@@ -118,6 +118,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+// The client apps poll this while the server is unreachable, to notice when it is back. No database
+// call: it answers as soon as the web server listens, which is after migrations have finished.
+app.MapGet("/api/health", () => Results.Ok()).AllowAnonymous();
+
 // An unmatched /api path would otherwise reach no endpoint, and the fallback authorization policy
 // applies to endpoint-less requests too, so it would answer 401. Controller attribute routes are
 // more specific than this catch-all, so real endpoints still win.

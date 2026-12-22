@@ -141,6 +141,8 @@ public abstract class PosTestContext : BunitContext
         Services.AddSingleton(Substitute.For<IHttpClientFactory>());
 
         Services.AddSingleton<ApiHealth>();
+        // Never probes: tests drive ApiHealth themselves.
+        Services.AddSingleton(sp => new ApiReconnector(sp.GetRequiredService<ApiHealth>(), _ => Task.FromResult(false), Timeout.InfiniteTimeSpan));
         Services.AddSingleton<TokenService>();
         Services.AddScoped<CounterSession>();
         Services.AddScoped<CartState>();

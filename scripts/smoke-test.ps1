@@ -88,6 +88,8 @@ Write-Host ""
 # --- the API ---------------------------------------------------------------
 Write-Host "API:"
 Test-Endpoint -Path "/api/meta/client-version" -ExpectStatus 200 -ExpectTypeLike "application/json*" | Out-Null
+# The counter and back office poll this, with no token, to notice the server is back after an outage.
+Test-Endpoint -Path "/api/health"              -ExpectStatus 200 | Out-Null
 # The fallback authorization policy must still protect everything that is not AllowAnonymous.
 Test-Endpoint -Path "/api/settings/store"      -ExpectStatus 401 | Out-Null
 # Unknown API paths must 404, not 401 (no endpoint) and not HTML (the SPA fallback).

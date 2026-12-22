@@ -6,6 +6,7 @@ using Contracts.Shifts;
 using Microsoft.Extensions.Logging;
 using Offline;
 using UI.Platform;
+using UI.Services.Api;
 
 namespace Desktop.Services;
 
@@ -73,12 +74,14 @@ public sealed class DesktopOfflineApprovals(ILocalStore store, OfflinePin pin) :
 
 /// <summary>
 /// Drives the sync engine for the installed desktop app: starts its background loop on launch, triggers a sync when
-/// the network returns, and primes <see cref="DesktopOfflineCapability"/> from the cached terminal after each sync.
+/// the network returns or the server answers again, and primes <see cref="DesktopOfflineCapability"/> from the
+/// cached terminal after each sync.
 /// Started from <c>App</c> (MAUI has no generic host running hosted services here).
 /// </summary>
 public sealed class BackgroundSyncService(
     ISyncService sync,
     INetworkStatus network,
+    ApiHealth health,
     ILocalStore store,
     DesktopOfflineCapability capability,
     ILogger<BackgroundSyncService> logger) : IAsyncDisposable
@@ -95,6 +98,7 @@ public sealed class BackgroundSyncService(
         _started = true;
         sync.Changed += OnSyncChanged;
         network.Changed += OnNetworkChanged;
+        health.Changed += OnHealthChanged;
         await network.InitializeAsync(cancellationToken);
 
         try
@@ -112,6 +116,16 @@ public sealed class BackgroundSyncService(
     private void OnNetworkChanged(bool online)
     {
         if (online)
+        {
+            _ = SyncNowAsync();
+        }
+    }
+
+    // The server answers again (ApiReconnector or any API call): upload what was queued meanwhile now, not at
+    // the next timer tick. With the API on this PC this is the only "reconnect" there is.
+    private void OnHealthChanged()
+    {
+        if (health.IsReachable)
         {
             _ = SyncNowAsync();
         }
@@ -150,6 +164,7 @@ public sealed class BackgroundSyncService(
         {
             sync.Changed -= OnSyncChanged;
             network.Changed -= OnNetworkChanged;
+            health.Changed -= OnHealthChanged;
         }
 
         return ValueTask.CompletedTask;

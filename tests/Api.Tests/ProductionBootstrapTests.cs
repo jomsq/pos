@@ -114,6 +114,17 @@ public sealed class ProductionBootstrapTests(ProductionBootstrapFixture fixture)
         response.Content.Headers.ContentType?.MediaType.Should().NotBe("text/html");
     }
 
+    /// <summary>The apps poll this, with no token and no terminal key, to notice the server is back.</summary>
+    [Fact]
+    public async Task Health_answers_without_a_token()
+    {
+        using var client = fixture.Api.CreateClient();
+
+        var response = await client.GetAsync("/api/health");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
     /// <summary>
     /// "/" must not be answered by the fallback authorization policy. The test host has no wwwroot
     /// (the Blazor assets only exist in a publish), so this cannot assert 200 — but 401 here is

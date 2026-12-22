@@ -54,7 +54,17 @@ public static class MauiProgram
         builder.Services.AddSingleton<ITokenStore, SecureTokenStore>();
         builder.Services.AddSingleton<ITerminalStore, SecureTerminalStore>();
         builder.Services.AddSingleton<IPreferences, MauiPreferences>();
-        builder.Services.AddSingleton<INetworkStatus, MauiNetworkStatus>();
+        // The API on this same PC (the one-computer install): the network and internet state don't matter, only
+        // whether the API answers. A counter pointed at a remote server keeps the real connectivity check.
+        if (LocalServerNetworkStatus.IsLoopback(apiUrl))
+        {
+            builder.Services.AddSingleton<INetworkStatus, LocalServerNetworkStatus>();
+        }
+        else
+        {
+            builder.Services.AddSingleton<INetworkStatus, MauiNetworkStatus>();
+        }
+
         builder.Services.AddSingleton<IAppInfo, DesktopAppInfo>();
         builder.Services.AddSingleton<IHardwareStatus, DesktopHardwareStatus>();
         builder.Services.AddSingleton<IFileSaver, DesktopFileSaver>();

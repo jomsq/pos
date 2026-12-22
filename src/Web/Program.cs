@@ -22,7 +22,16 @@ builder.Services.AddSingleton<BrowserStorage>();
 builder.Services.AddSingleton<ITokenStore, BrowserTokenStore>();
 builder.Services.AddSingleton<ITerminalStore, BrowserTerminalStore>();
 builder.Services.AddSingleton<IPreferences, BrowserPreferences>();
-builder.Services.AddSingleton<INetworkStatus, BrowserNetworkStatus>();
+// Served by the API on this same PC: navigator.onLine doesn't matter, only whether the API answers.
+if (LocalServerNetworkStatus.IsLoopback(apiUrl))
+{
+    builder.Services.AddSingleton<INetworkStatus, LocalServerNetworkStatus>();
+}
+else
+{
+    builder.Services.AddSingleton<INetworkStatus, BrowserNetworkStatus>();
+}
+
 builder.Services.AddSingleton<IHotkeyService, BrowserHotkeyService>();
 builder.Services.AddSingleton<IReceiptPrinter, BrowserReceiptPrinter>();
 builder.Services.AddSingleton<IDocumentPrinter, BrowserDocumentPrinter>();

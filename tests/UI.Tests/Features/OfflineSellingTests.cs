@@ -119,9 +119,9 @@ public sealed class OfflineSellingTests : PosTestContext
         var backOffice = cut.FindAll("button.item").Single(b => b.TextContent.Contains("Back office") || b.TextContent.Contains("Back Office"));
 
         sales.HasAttribute("disabled").Should().BeTrue();
-        sales.TextContent.Should().Contain("Needs internet");
+        sales.TextContent.Should().Contain("Needs the server");
         backOffice.HasAttribute("disabled").Should().BeTrue();
-        backOffice.TextContent.Should().Contain("Needs internet");
+        backOffice.TextContent.Should().Contain("Needs the server");
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public sealed class OfflineSellingTests : PosTestContext
         {
             var button = cut.Find("button.eservices-btn");
             button.HasAttribute("disabled").Should().BeTrue();
-            button.TextContent.Should().Contain("Needs internet");
+            button.TextContent.Should().Contain("Needs the server");
         });
     }
 

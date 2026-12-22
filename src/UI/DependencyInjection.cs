@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddCascadingAuthenticationState();
 
         services.AddSingleton<ApiHealth>();
+        services.AddSingleton(sp => new ApiReconnector(sp.GetRequiredService<ApiHealth>(), sp.GetRequiredService<IHttpClientFactory>()));
         services.AddSingleton<TokenService>();
         services.AddTransient<AuthHandler>();
         services.AddTransient<TerminalKeyHandler>();

@@ -19,6 +19,11 @@ C:\POS\counter\Desktop.exe          ->  the counter app, calls http://localhost:
 The back office is served by the API itself, so the browser is same-origin with the API and
 **no CORS configuration is needed**. There is no nginx.
 
+**No internet needed.** Because both apps call `localhost`, they ignore the PC's network and internet
+state: selling, e-services, end of day and the back office work with the cable unplugged. They show
+"Offline" only when the POS service itself doesn't answer, poll `GET /api/health` every 5 seconds,
+and come back by themselves once it does. The only feature that needs the internet is outgoing email.
+
 ## 1. Prerequisites
 
 | What | Notes |
