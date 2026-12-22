@@ -45,15 +45,15 @@ public sealed class AccessState(AuthSession session, ISettingsClient settings, I
             return;
         }
 
-        _loading ??= LoadMatrixAsync(user.Id, ct);
-        try
+        // One load is shared by every caller, so it runs without any caller's token: a layout torn down mid-load
+        // (a redirect on reopen) used to cancel it for the page still on screen. Each caller stops waiting on its
+        // own token instead. A finished load is never reused: the cache check above decides whether to load again.
+        if (_loading is null || _loading.IsCompleted)
         {
-            await _loading;
+            _loading = LoadMatrixAsync(user.Id);
         }
-        finally
-        {
-            _loading = null;
-        }
+
+        await _loading.WaitAsync(ct);
     }
 
     public async Task<PermissionMode> ModeForAsync(PermissionKey key, CancellationToken ct = default)
@@ -91,9 +91,9 @@ public sealed class AccessState(AuthSession session, ISettingsClient settings, I
         Changed?.Invoke();
     }
 
-    private async Task LoadMatrixAsync(Guid userId, CancellationToken ct)
+    private async Task LoadMatrixAsync(Guid userId)
     {
-        var result = await settings.GetPermissionsAsync(ct);
+        var result = await settings.GetPermissionsAsync(CancellationToken.None);
         if (result.IsOk)
         {
             _matrix = result.Value!;

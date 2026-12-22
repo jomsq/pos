@@ -38,6 +38,7 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<PosDbContext>();
 
         services.AddScoped<DatabaseSeeder>();
+        services.AddScoped<FirstRunBootstrap>();
 
         // Email: requests queue messages; a background service sends them with Mailtrap.
         services.AddOptions<MailtrapOptions>().BindConfiguration(MailtrapOptions.Section);

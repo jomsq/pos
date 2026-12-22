@@ -37,6 +37,12 @@ public static class MauiProgram
         }
 
         builder.Services.AddMauiBlazorWebView();
+
+        // In Release too: an installed counter has no other record of why it failed. Warnings and errors from
+        // everything (Blazor logs a component crash here), plus this app's own Information entries.
+        builder.Logging.SetMinimumLevel(LogLevel.Warning);
+        builder.Logging.AddFilter("Desktop", LogLevel.Information);
+        builder.Logging.AddProvider(new FileLoggerProvider(Path.Combine(FileSystem.AppDataDirectory, "logs")));
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
         builder.Logging.AddDebug();

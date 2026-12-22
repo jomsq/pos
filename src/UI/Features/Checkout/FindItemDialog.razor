@@ -225,7 +225,6 @@
     public async ValueTask DisposeAsync()
     {
         await _cts.CancelAsync();
-        _cts.Dispose();
         _searchCts?.Dispose();
         if (_hotkeys is not null)
         {

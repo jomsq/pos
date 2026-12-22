@@ -1,5 +1,6 @@
 using Contracts.Auth;
 using Contracts.Catalog;
+using Contracts.Common;
 using Contracts.Settings;
 using Contracts.Shifts;
 using Microsoft.Extensions.Logging;

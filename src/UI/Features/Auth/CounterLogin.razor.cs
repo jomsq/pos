@@ -240,7 +240,6 @@ public partial class CounterLogin
         Network.Changed -= OnNetworkChanged;
         await _cts.CancelAsync();
         _timer?.Dispose();
-        _cts.Dispose();
         if (_hotkeys is not null)
         {
             await _hotkeys.DisposeAsync();

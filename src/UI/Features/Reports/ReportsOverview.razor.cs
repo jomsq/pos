@@ -370,6 +370,5 @@ public partial class ReportsOverview : IDisposable
     public void Dispose()
     {
         _cts.Cancel();
-        _cts.Dispose();
     }
 }

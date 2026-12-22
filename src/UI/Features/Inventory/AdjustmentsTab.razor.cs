@@ -219,6 +219,5 @@ public partial class AdjustmentsTab : IDisposable
     public void Dispose()
     {
         _cts.Cancel();
-        _cts.Dispose();
     }
 }

@@ -1,18 +1,30 @@
 using Desktop.Services;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using UI.Platform;
 using UI.Services.Api;
+using IAppInfo = UI.Platform.IAppInfo;
 
 namespace Desktop;
 
 public partial class App : Application
 {
     private readonly IServiceProvider _services;
+    private readonly ILogger<App> _logger;
 
     public App(IServiceProvider services)
     {
         _services = services;
+        _logger = services.GetRequiredService<ILogger<App>>();
         InitializeComponent();
+
+        // Failures that never reach Blazor's error handling; without these they leave no trace at all.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            _logger.LogCritical(e.ExceptionObject as Exception, "Unhandled exception (terminating: {Terminating})", e.IsTerminating);
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+            _logger.LogError(e.Exception, "Unobserved task exception");
+
+        _logger.LogInformation("Counter app {Version} starting", services.GetRequiredService<IAppInfo>().Version);
 
         // Start offline sync and run a soft update check once, without blocking startup.
         _ = StartBackgroundWorkAsync();
@@ -35,9 +47,10 @@ public partial class App : Application
         {
             await _services.GetRequiredService<BackgroundSyncService>().StartAsync();
         }
-        catch
+        catch (Exception ex)
         {
             // The background loop retries on its own; never crash the app on a startup sync hiccup.
+            _logger.LogWarning(ex, "Starting background sync failed");
         }
 
         await CheckForUpdateAsync();
@@ -69,9 +82,10 @@ public partial class App : Application
                     "OK");
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Offline or unreachable: skip silently; the check runs again next launch.
+            // Offline or unreachable: skip; the check runs again next launch.
+            _logger.LogWarning(ex, "Update check failed");
         }
     }
 

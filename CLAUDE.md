@@ -42,6 +42,17 @@ Mini Grocery POS: a point-of-sale for Philippine mini groceries. The counter app
 - Stop: `docker compose down`
 - Reset database (deletes data): `docker compose down -v`
 
+## Production on one Windows PC (no Docker)
+- One box runs PostgreSQL, the API, the back office and the counter app; see docs/running-windows.md.
+- The API serves the published Blazor app from its own wwwroot, so there is no nginx and no CORS.
+- Migrations run on every start. Sample data stays behind Development or `Seed:Enabled`.
+- The first Owner and counter come from the `Bootstrap` config section (FirstRunBootstrap); no endpoint can create them.
+- Deploy: `powershell -ExecutionPolicy Bypass -File scripts/deploy-windows.ps1`.
+- First-time service setup (elevated): `scripts/setup-windows-service.ps1`.
+- Verify a deploy: `scripts/smoke-test.ps1` (tests can't: the test host has no wwwroot).
+- Owner locked out: `scripts/reset-owner-password.ps1` (elevated); there is no other password reset.
+- Shared helpers for these scripts live in `scripts/windows-common.ps1`, so the password rules stay in one place.
+
 ## Desktop app
 - Start backend first: `docker compose up -d db api`
 - Windows: `dotnet build src/Desktop -t:Run -f net10.0-windows10.0.19041.0`

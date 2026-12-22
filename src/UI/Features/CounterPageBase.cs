@@ -47,13 +47,37 @@ public abstract class CounterPageBase : ComponentBase, IAsyncDisposable
         Counter.Changed += OnSessionChanged;
         Connection.Changed += OnSessionChanged;
         await Connection.InitializeAsync(Ct);
-        await LoadSessionAsync();
+        if (!_disposed)
+        {
+            await LoadSessionAsync();
+        }
     }
 
+    /// <summary>
+    /// A counter page can be torn down while this runs (a redirect on reopen replaces it). After every await it
+    /// stops if that happened, so a page nobody sees never redirects the live one or throws into the renderer.
+    /// </summary>
     protected async Task LoadSessionAsync()
+    {
+        try
+        {
+            await LoadSessionCoreAsync();
+        }
+        catch (OperationCanceledException) when (_disposed)
+        {
+            // Torn down mid-load; nothing to show.
+        }
+    }
+
+    private async Task LoadSessionCoreAsync()
     {
         LoadFailure = null;
         var user = await Session.GetUserAsync();
+        if (_disposed)
+        {
+            return;
+        }
+
         if (user is null || !user.IsCounterSession)
         {
             Nav.NavigateTo(Routes.CounterLogin, replace: true);
@@ -63,7 +87,7 @@ public abstract class CounterPageBase : ComponentBase, IAsyncDisposable
         if (!Counter.IsLoaded || Counter.User?.Id != user.Id)
         {
             var status = await Counter.LoadAsync(user, Ct);
-            if (status == ApiStatus.Cancelled)
+            if (_disposed || status == ApiStatus.Cancelled)
             {
                 return;
             }
@@ -82,7 +106,7 @@ public abstract class CounterPageBase : ComponentBase, IAsyncDisposable
         }
 
         Cart.Rates = Counter.Rates;
-        if (await OnCounterReadyAsync())
+        if (await OnCounterReadyAsync() && !_disposed)
         {
             Ready = true;
         }
@@ -124,7 +148,6 @@ public abstract class CounterPageBase : ComponentBase, IAsyncDisposable
         }
 
         await DisposeCoreAsync();
-        _cts.Dispose();
         GC.SuppressFinalize(this);
     }
 

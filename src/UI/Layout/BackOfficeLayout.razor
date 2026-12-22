@@ -98,9 +98,26 @@
         }
     }
 
+    /// <summary>
+    /// The layout is torn down mid-load whenever a redirect swaps it out (e.g. Home → Checkout when the counter
+    /// reopens), so a cancelled load is normal here and must not surface as an error.
+    /// </summary>
     private async Task LoadAccessAsync()
     {
-        await Access.EnsureLoadedAsync(_cts.Token);
+        try
+        {
+            await Access.EnsureLoadedAsync(_cts.Token);
+        }
+        catch (OperationCanceledException) when (_cts.IsCancellationRequested)
+        {
+            return;
+        }
+
+        if (_cts.IsCancellationRequested)
+        {
+            return;
+        }
+
         _canStock = Access.ModeFor(PermissionKey.ManageStock) != PermissionMode.Denied;
         _canLabels = Access.ModeFor(PermissionKey.EditProducts) != PermissionMode.Denied;
         _canReports = Access.ModeFor(PermissionKey.ViewReports) != PermissionMode.Denied;
@@ -118,7 +135,6 @@
         Inventory.Changed -= OnChanged;
         Access.Changed -= OnChanged;
         _cts.Cancel();
-        _cts.Dispose();
     }
 
     private string ThemeIcon => Theme.Choice switch

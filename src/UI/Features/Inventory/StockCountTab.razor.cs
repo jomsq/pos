@@ -316,6 +316,5 @@ public partial class StockCountTab : IDisposable
     public void Dispose()
     {
         _cts.Cancel();
-        _cts.Dispose();
     }
 }

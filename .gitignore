@@ -6,3 +6,4 @@ obj/
 *.user
 TestResults/
 *.proj.Backup.tmp
+appsettings.Production.json

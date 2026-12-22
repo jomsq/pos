@@ -289,7 +289,6 @@ public partial class RefundDialog
     public void Dispose()
     {
         _cts.Cancel();
-        _cts.Dispose();
     }
 
     [GeneratedRegex("^[0-9]{13}$")]

@@ -209,7 +209,6 @@ public partial class ApprovalDialog
     public async ValueTask DisposeAsync()
     {
         await _cts.CancelAsync();
-        _cts.Dispose();
         if (_hotkeys is not null)
         {
             await _hotkeys.DisposeAsync();

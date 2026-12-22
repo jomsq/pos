@@ -173,6 +173,5 @@ public partial class ExpiryTab : IDisposable
     public void Dispose()
     {
         _cts.Cancel();
-        _cts.Dispose();
     }
 }

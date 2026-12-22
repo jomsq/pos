@@ -1,22 +1,31 @@
 using Api;
 using Api.Auth;
 using Api.Errors;
+using Api.Hosting;
 using Application;
 using Application.Auth;
 using Application.Common;
 using Contracts.Common;
 using Infrastructure;
-using Infrastructure.Persistence;
-using Infrastructure.Seed;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// No-op unless the process really was started by the Windows service control manager, so
+// dotnet watch, the tests and the Docker image are unaffected. Also wires Event Log logging.
+if (OperatingSystem.IsWindows())
+{
+    builder.Services.AddWindowsService();
+}
+
+// Waits for PostgreSQL, migrates, seeds and bootstraps. Registered first so it is the first hosted service
+// to start; the web server always starts after every hosted service, so nothing is served before it is done.
+builder.Services.AddHostedService<DatabaseStartupService>();
 
 builder.Services.AddOptions<JwtOptions>().BindConfiguration(JwtOptions.Section).ValidateDataAnnotations().ValidateOnStart();
 builder.Services.AddOptions<CorsSettings>().BindConfiguration(CorsSettings.Section);
@@ -78,25 +87,50 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-if (!string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase))
+var inContainer = string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase);
+
+// Hosting:HttpsRedirect=false for a plain-HTTP deployment bound to loopback; without it every
+// request logs "failed to determine the https port for redirect".
+if (!inContainer && app.Configuration.GetValue("Hosting:HttpsRedirect", true))
 {
     app.UseHttpsRedirection();
 }
+
+// Serves the back office when src/Web has been published into wwwroot (see scripts/deploy-windows.ps1).
+// UseBlazorFrameworkFiles sets the content types for _framework assets, including the ICU .dat
+// globalization files that plain static files would reject. No-op in Docker: that image has no wwwroot.
+app.UseBlazorFrameworkFiles();
+// UseStaticFiles alone never serves a directory's default document, so without this "/" matches no
+// endpoint at all and the fallback authorization policy below answers it with 401.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+// Explicit, and it must stay BELOW the static files above. Mapping endpoints without calling this
+// makes WebApplication insert UseRouting at the very front of the pipeline, ahead of these
+// middlewares; routing then matches the catch-all fallback for every non-/api path, and
+// StaticFileMiddleware skips whenever an endpoint is already selected. The result is that no static
+// file is served at all: /_framework/** dies in the isolated branch UseBlazorFrameworkFiles creates
+// (it has no UseEndpoints of its own) and every other asset is answered with index.html.
+app.UseRouting();
 
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
-if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Seed:Enabled"))
-{
-    await using var scope = app.Services.CreateAsyncScope();
-    var db = scope.ServiceProvider.GetRequiredService<PosDbContext>();
-    await db.Database.MigrateAsync();
-    await scope.ServiceProvider.GetRequiredService<DatabaseSeeder>()
-        .SeedAsync(sampleData: true, devTerminalKey: app.Environment.IsDevelopment());
-}
+// An unmatched /api path would otherwise reach no endpoint, and the fallback authorization policy
+// applies to endpoint-less requests too, so it would answer 401. Controller attribute routes are
+// more specific than this catch-all, so real endpoints still win.
+app.Map("/api/{**rest}", () => Results.NotFound()).AllowAnonymous();
 
+// The back office is a client-routed SPA, so unknown paths return index.html. AllowAnonymous is
+// required: the fallback authorization policy above applies to endpoints, and this is one, so
+// without it index.html answers 401 and the app never loads. The constraint keeps /api paths on the
+// 404 above rather than serving them HTML.
+app.MapFallbackToFile("{*path:regex(^(?!api/).*$)}", "index.html").AllowAnonymous();
+
+// Migrations, seeding and the first-run bootstrap run in DatabaseStartupService, before the web server
+// starts listening.
 await app.RunAsync();
 
 /// <summary>Entry point; public so integration tests can use WebApplicationFactory&lt;Program&gt;.</summary>
